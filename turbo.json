@@ -12,6 +12,10 @@
     "@onacea/explorer#test": {
       "dependsOn": ["build"]
     },
+    "@onacea/postgres#test": {
+      "dependsOn": ["^build"],
+      "env": ["CI", "ONACEA_TEST_POSTGRES_URL"]
+    },
     "@onacea/typescript-plugin#test": {
       "dependsOn": ["build"]
     },
