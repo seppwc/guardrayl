@@ -1,5 +1,5 @@
-import { VERSION } from "onaceajs";
-import { ImportAliases } from "onaceajs/internal";
+import { VERSION } from "@onacea/core";
+import { ImportAliases } from "@onacea/core/internal";
 
 export interface AppFile {
   /** Relative to the app directory. */
@@ -23,7 +23,7 @@ function renderManifest(appName: string): string {
       build: "onacea build",
       start: "node dist/server.js",
     },
-    dependencies: { onaceajs: `^${VERSION}` },
+    dependencies: { "@onacea/core": `^${VERSION}` },
     devDependencies: {
       "@onacea/cli": `^${VERSION}`,
       "@onacea/compiler": `^${VERSION}`,
@@ -54,7 +54,7 @@ dist/
 .env
 `;
 
-const APP_DEFINITION = `import { app } from "onaceajs";
+const APP_DEFINITION = `import { app } from "@onacea/core";
 
 export const application = app({
   contexts: new URL("./contexts", import.meta.url),
@@ -63,7 +63,7 @@ export const application = app({
 });
 `;
 
-const SERVER_ENTRY = `import { serve } from "onaceajs";
+const SERVER_ENTRY = `import { serve } from "@onacea/core";
 import { application } from "./app.ts";
 
 const server = await serve(application, { port: Number(process.env.PORT ?? 3000) });
@@ -73,7 +73,7 @@ console.log(\`Listening on \${server.url}\`);
 process.once("SIGTERM", () => void server.close());
 `;
 
-const SAY_HELLO = `import { query, t } from "onaceajs";
+const SAY_HELLO = `import { query, t } from "@onacea/core";
 
 export const sayHello = query({
   access: "public",
@@ -99,7 +99,7 @@ export const sayHello = query({
 });
 `;
 
-const HOME_PAGE = `import { page, t } from "onaceajs";
+const HOME_PAGE = `import { page, t } from "@onacea/core";
 
 export const index = page({
   access: "public",

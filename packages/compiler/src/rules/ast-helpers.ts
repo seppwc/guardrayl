@@ -1,9 +1,9 @@
 import { isAbsolute, relative } from "node:path";
-import { ImportAliases } from "onaceajs/internal";
+import { ImportAliases } from "@onacea/core/internal";
 import ts from "typescript";
 import type { Diagnostic, RuleContext } from "../program";
 
-export const FRAMEWORK_MODULE = "onaceajs";
+export const FRAMEWORK_MODULE = "@onacea/core";
 
 export type HandlerNode = ts.MethodDeclaration | ts.FunctionExpression | ts.ArrowFunction;
 
@@ -131,7 +131,7 @@ function getFunctionNames(ctx: RuleContext): ReadonlyMap<ts.Symbol, string> {
 }
 
 /**
- * The name in `onaceajs` of the function that an expression has the type of, whatever the file
+ * The name in `@onacea/core` of the function that an expression has the type of, whatever the file
  * calls it. A function of the project that is only named `query` has none.
  */
 export function getFrameworkFunctionName(
@@ -142,7 +142,7 @@ export function getFrameworkFunctionName(
   return (symbol && getFunctionNames(ctx).get(symbol)) ?? null;
 }
 
-/** Whether an expression names an import from `onaceajs`, and not a variable or a wrapper. */
+/** Whether an expression names an import from `@onacea/core`, and not a variable or a wrapper. */
 export function isFrameworkImport(expression: ts.Expression, ctx: RuleContext): boolean {
   const symbol = resolveSymbol(
     ctx.checker.getSymbolAtLocation(unwrapExpression(expression)),
@@ -285,7 +285,7 @@ export function findModuleReferences(sourceFile: ts.SourceFile): ModuleReference
 
 export interface FrameworkImport {
   readonly node: ts.Node;
-  /** The name in `onaceajs`, also when the file uses another one. */
+  /** The name in `@onacea/core`, also when the file uses another one. */
   readonly importedName: string;
 }
 
@@ -307,7 +307,7 @@ function findNamespaceMembers(
   return members;
 }
 
-/** Finds what a file imports or re-exports from `onaceajs`, without types. */
+/** Finds what a file imports or re-exports from `@onacea/core`, without types. */
 export function findFrameworkImports(sourceFile: ts.SourceFile): FrameworkImport[] {
   return sourceFile.statements.flatMap((statement) => {
     if (!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) {

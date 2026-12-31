@@ -285,10 +285,10 @@ describe("onacea check", () => {
     tempDirs.push(projectDir);
     cpSync(MINIMAL_APP_FIXTURE, projectDir, { recursive: true });
     rmSync(join(projectDir, "src/server.ts"));
-    mkdirSync(join(projectDir, "node_modules"), { recursive: true });
+    mkdirSync(join(projectDir, "node_modules/@onacea"), { recursive: true });
     symlinkSync(
       CORE_PACKAGE_ROOT,
-      join(projectDir, "node_modules/onaceajs"),
+      join(projectDir, "node_modules/@onacea/core"),
       "dir",
     );
 
@@ -297,7 +297,7 @@ describe("onacea check", () => {
     writeFileSync(join(pagesDir, "home.html"), "<h1>{{ title }}</h1>", "utf8");
     writeFileSync(
       join(pagesDir, "say-hello.page.ts"),
-      `import { page, t } from "onaceajs";
+      `import { page, t } from "@onacea/core";
 export const sayHello = page({
   access: "public",
   input: t.object({}),

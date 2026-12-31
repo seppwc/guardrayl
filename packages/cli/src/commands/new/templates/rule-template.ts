@@ -6,7 +6,7 @@ export function renderRule(team: string, name: string): readonly ScaffoldFile[] 
   return [
     {
       path: `rules/${name}/${name}.rule.ts`,
-      content: `import { rule } from "onaceajs/rules";
+      content: `import { rule } from "@onacea/core/rules";
 
 export const ${constantName} = rule("${team}/${name}", {
   // Why does your team want this? "onacea check" fails until you say so.
@@ -26,7 +26,7 @@ export const ${constantName} = rule("${team}/${name}", {
       path: `rules/${name}/${name}.test.ts`,
       content: `import assert from "node:assert/strict";
 import { test } from "node:test";
-import { testRule } from "onaceajs/rules";
+import { testRule } from "@onacea/core/rules";
 import { ${constantName} } from "./${name}.rule.ts";
 
 const FILE = "src/contexts/ordering/adapters/orders.adapter.ts";

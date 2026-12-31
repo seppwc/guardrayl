@@ -1,4 +1,4 @@
-import { page, t } from "onaceajs";
+import { page, t } from "@onacea/core";
 
 export const error = page({
   access: "public",

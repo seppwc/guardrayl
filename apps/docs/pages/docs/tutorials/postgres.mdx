@@ -68,7 +68,7 @@ export function connectionOf(tx: unknown): Pick<pg.Pool, "query"> {
 ## 3. Write the adapter
 
 ```ts filename="src/contexts/tickets/adapters/postgres-tickets.ts"
-import { adapter } from "onaceajs";
+import { adapter } from "@onacea/core";
 import { connectionOf } from "~/database/postgres.ts";
 import { Ticket } from "../domain/ticket.ts";
 import { TicketLookup } from "../ports/ticket-lookup.ts";
@@ -133,7 +133,7 @@ export const postgresTicketLookup = adapter(TicketLookup, ({ tx }) => ({
 ## 4. Swap the adapters
 
 ```ts filename="src/app.ts"
-import { app } from "onaceajs";
+import { app } from "@onacea/core";
 import { authenticate } from "./access/authenticate.ts";
 import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
 import {

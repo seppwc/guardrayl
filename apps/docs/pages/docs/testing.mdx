@@ -3,7 +3,7 @@
 Operations and pages carry their own `examples`: executable specifications that run in memory, with no server or database. Every operation and page needs at least one example. `command()`, `query()`, and `page()` throw without one. `onacea check` also [warns](/docs/tools/architecture-rules#success-example) if none of them succeeds.
 
 ```ts filename="src/contexts/ordering/operations/cancel-order.op.ts"
-import { command, t, type Id } from "onaceajs";
+import { command, t, type Id } from "@onacea/core";
 import { roles } from "~/access/roles.ts";
 import { OrderCancelled } from "../domain/order-events.ts";
 import { Order } from "../domain/order.ts";
@@ -137,8 +137,8 @@ To include those, or to run examples elsewhere, call `runExamples()` from a scri
 
 ```ts
 import { fileURLToPath } from "node:url";
-import { runExamples } from "onaceajs";
-import { loadContexts } from "onaceajs/runtime";
+import { runExamples } from "@onacea/core";
+import { loadContexts } from "@onacea/core/runtime";
 
 const { operations, pages, sagas, subscribers } = await loadContexts(
   fileURLToPath(new URL("../contexts", import.meta.url)),
@@ -175,7 +175,7 @@ Aggregates and value objects need no server or database, so test them directly i
 
 ```ts
 import assert from "node:assert/strict";
-import type { Id } from "onaceajs";
+import type { Id } from "@onacea/core";
 import { Order } from "../contexts/ordering/domain/order.ts";
 
 const order = Order.create({

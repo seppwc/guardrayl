@@ -476,7 +476,7 @@ describe("serve (node:http)", () => {
 
     const { info } = (await (await fetch(`${server.url}/openapi.json`)).json()) as OpenApiDocument;
 
-    expect(info).toEqual({ title: "onaceajs", version: "2.3.0" });
+    expect(info).toEqual({ title: "@onacea/core", version: "2.3.0" });
   });
 
   it("does not serve /openapi.json unless it is turned on", async () => {

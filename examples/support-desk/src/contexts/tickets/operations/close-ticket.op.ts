@@ -1,4 +1,4 @@
-import { command, t, type Id } from "onaceajs";
+import { command, t, type Id } from "@onacea/core";
 import { roles } from "~/access/roles.ts";
 import { Ticket } from "../domain/ticket.ts";
 import { TicketRepository } from "../ports/ticket-repository.ts";

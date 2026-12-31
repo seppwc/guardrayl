@@ -74,7 +74,7 @@ On the real Pub/Sub, its service account also needs permission to publish to the
 Publishing is one more reaction to an event, so it goes in a subscriber. The outbox already makes sure that it runs, and tries again while Pub/Sub is unreachable.
 
 ```ts filename="src/contexts/integration/ports/event-publisher.ts"
-import { writePort, type DomainEvent } from "onaceajs";
+import { writePort, type DomainEvent } from "@onacea/core";
 
 export const EventPublisher = writePort<{
   publish(event: DomainEvent, idempotencyKey: string): Promise<void>;
@@ -82,7 +82,7 @@ export const EventPublisher = writePort<{
 ```
 
 ```ts filename="src/contexts/integration/subscribers/publish-ticket-opened.subscriber.ts"
-import { subscriber } from "onaceajs";
+import { subscriber } from "@onacea/core";
 import { Tickets } from "@/tickets";
 import { EventPublisher } from "../ports/event-publisher.ts";
 
@@ -97,7 +97,7 @@ export const publishTicketOpened = subscriber({
 
 ```ts filename="src/contexts/integration/adapters/pubsub-event-publisher.ts"
 import { PubSub } from "@google-cloud/pubsub";
-import { adapter } from "onaceajs";
+import { adapter } from "@onacea/core";
 import { EventPublisher } from "../ports/event-publisher.ts";
 
 export function pubSubEventPublisher(topicName: string) {
@@ -120,7 +120,7 @@ Add it to `app.ts`:
 
 ```ts filename="src/app.ts"
 import { postgresOutbox } from "@onacea/postgres";
-import { app } from "onaceajs";
+import { app } from "@onacea/core";
 import { authenticate } from "./access/authenticate.ts";
 import { pubSubEventPublisher } from "./contexts/integration/adapters/pubsub-event-publisher.ts";
 import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";

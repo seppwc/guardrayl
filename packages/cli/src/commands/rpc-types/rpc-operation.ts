@@ -1,5 +1,5 @@
-import type { TypeIr } from "onaceajs";
-import type { OperationMethod } from "onaceajs/internal";
+import type { TypeIr } from "@onacea/core";
+import type { OperationMethod } from "@onacea/core/internal";
 
 /** What a client has to know to call an operation. */
 export interface RpcOperation {

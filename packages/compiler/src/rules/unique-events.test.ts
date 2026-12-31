@@ -52,7 +52,7 @@ describe("unique-events", () => {
   });
 
   function eventSource(name: string): string {
-    return `import { event, t } from "onaceajs";\nexport const Example = event(${name}, t.object({}));\n`;
+    return `import { event, t } from "@onacea/core";\nexport const Example = event(${name}, t.object({}));\n`;
   }
 
   function check(files: Readonly<Record<string, string>>): string[] {
@@ -66,7 +66,7 @@ describe("unique-events", () => {
       noEmit: true,
       strict: true,
       skipLibCheck: true,
-      paths: { onaceajs: [CORE_ENTRY] },
+      paths: { "@onacea/core": [CORE_ENTRY] },
     };
     const project = {
       "tsconfig.json": JSON.stringify({ compilerOptions, include: ["src"] }),

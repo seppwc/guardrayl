@@ -1,4 +1,4 @@
-import { contract } from "onaceajs";
+import { contract } from "@onacea/core";
 import { TicketAnswered, TicketOpened } from "./events.ts";
 
 export const Tickets = contract("tickets", {

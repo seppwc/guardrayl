@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isTeamRuleName } from "onaceajs/rules";
+import { isTeamRuleName } from "@onacea/core/rules";
 import ts from "typescript";
 
 export const CONFIG_FILE = "onacea.config.json";

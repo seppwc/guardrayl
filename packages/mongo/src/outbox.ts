@@ -1,4 +1,4 @@
-import type { ClaimedDelivery, OutboxStore } from "onaceajs/runtime";
+import type { ClaimedDelivery, OutboxStore } from "@onacea/core/runtime";
 import type { ClientSession, Db } from "mongodb";
 
 interface OutboxDocument {

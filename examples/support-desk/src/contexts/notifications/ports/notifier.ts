@@ -1,4 +1,4 @@
-import { writePort } from "onaceajs";
+import { writePort } from "@onacea/core";
 
 export const Notifier = writePort<{
   tellStaff(text: string): Promise<void>;

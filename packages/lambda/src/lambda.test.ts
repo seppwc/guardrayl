@@ -9,7 +9,7 @@ import {
   page,
   query,
   t,
-} from "onaceajs";
+} from "@onacea/core";
 import { describe, expect, it } from "vitest";
 import { lambda, type LambdaHttpEvent } from "./index";
 

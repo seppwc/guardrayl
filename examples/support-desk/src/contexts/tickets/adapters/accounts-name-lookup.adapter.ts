@@ -1,4 +1,4 @@
-import { adapter } from "onaceajs";
+import { adapter } from "@onacea/core";
 import { Accounts } from "@/accounts";
 import { NameLookup } from "../ports/name-lookup.ts";
 

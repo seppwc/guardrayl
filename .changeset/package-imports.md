@@ -1,5 +1,5 @@
 ---
-"onaceajs": minor
+"@onacea/core": minor
 "@onacea/compiler": minor
 "@onacea/cli": minor
 ---

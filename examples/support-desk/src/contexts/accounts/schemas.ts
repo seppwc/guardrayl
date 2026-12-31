@@ -1,4 +1,4 @@
-import { t } from "onaceajs";
+import { t } from "@onacea/core";
 
 export const findAccountSchema = {
   input: t.object({ accountId: t.string() }),

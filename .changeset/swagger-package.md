@@ -1,6 +1,6 @@
 ---
 "@onacea/swagger": minor
-"onaceajs": minor
+"@onacea/core": minor
 ---
 
 Add `@onacea/swagger`. `app({ openapi: { access, ui: swaggerUi() } })` shows your operations at `/openapi` with Swagger UI, and lets you call them there.

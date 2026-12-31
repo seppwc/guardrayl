@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { isTeamRule, type TeamRule } from "onaceajs/rules";
+import { isTeamRule, type TeamRule } from "@onacea/core/rules";
 import ts from "typescript";
 import { loadProjectConfig } from "../config/project-config";
 import {

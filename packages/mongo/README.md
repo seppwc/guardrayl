@@ -4,7 +4,7 @@ MongoDB transactions, outbox, idempotency keys, and saga store for Onacea.
 
 ```ts
 import { mongoOutbox, mongoTransaction } from "@onacea/mongo";
-import { app } from "onaceajs";
+import { app } from "@onacea/core";
 import { MongoClient } from "mongodb";
 
 const client = new MongoClient(process.env.MONGODB_URL ?? "mongodb://127.0.0.1:27017/shop");

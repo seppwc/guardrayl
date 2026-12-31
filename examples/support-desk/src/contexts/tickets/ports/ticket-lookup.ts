@@ -1,4 +1,4 @@
-import { readPort, type Id } from "onaceajs";
+import { readPort, type Id } from "@onacea/core";
 import type { TicketState, TicketStatus } from "../domain/ticket.ts";
 
 export const TicketLookup = readPort<{

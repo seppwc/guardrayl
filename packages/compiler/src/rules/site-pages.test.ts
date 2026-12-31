@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { ImportAliases } from "onaceajs/internal";
+import { ImportAliases } from "@onacea/core/internal";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkProject } from "../index";
 
@@ -16,7 +16,7 @@ const ABOUT_CONFIG = `{
   view: () => "",
   examples: [{ name: "loads", input: {}, expect: { data: {} } }],
 }`;
-const ABOUT = `import { page, t } from "onaceajs";\nexport const about = page(${ABOUT_CONFIG});\n`;
+const ABOUT = `import { page, t } from "@onacea/core";\nexport const about = page(${ABOUT_CONFIG});\n`;
 
 describe("site pages", () => {
   const tempDirs: string[] = [];
@@ -30,7 +30,7 @@ describe("site pages", () => {
   it("lets a page import the roles and its own components", () => {
     const messages = check({
       "src/access/roles.ts":
-        'import { defineRoles } from "onaceajs";\nexport const roles = defineRoles("staff");\n',
+        'import { defineRoles } from "@onacea/core";\nexport const roles = defineRoles("staff");\n',
       "src/pages/components/header.ts": "export const header = 1;\n",
       "src/pages/about.page.ts": `import "../access/roles";\nimport "./components/header";\n${ABOUT}`,
     });
@@ -71,7 +71,7 @@ describe("site pages", () => {
     ["src/pages/contact.page.ts", ABOUT, 'must export only "contact"'],
     [
       "src/pages/about.page.ts",
-      `import { page, t } from "onaceajs";\nconst config = ${ABOUT_CONFIG.replace("({ ok }) => ok({})", "() => { throw new Error(); }")};\nexport const about = page(config as never);\n`,
+      `import { page, t } from "@onacea/core";\nconst config = ${ABOUT_CONFIG.replace("({ ok }) => ok({})", "() => { throw new Error(); }")};\nexport const about = page(config as never);\n`,
       "must receive an object literal",
     ],
   ])("rejects %s when it does not fit the layout", (path, source, reason) => {
@@ -92,7 +92,7 @@ describe("site pages", () => {
         strict: true,
         skipLibCheck: true,
         noEmit: true,
-        paths: { ...ImportAliases.tsconfigPaths, onaceajs: [CORE_ENTRY] },
+        paths: { ...ImportAliases.tsconfigPaths, "@onacea/core": [CORE_ENTRY] },
       },
       include: ["src"],
     });

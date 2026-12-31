@@ -17,8 +17,8 @@ import {
   type OnaceaServer,
   type GuardAccess,
   type OperationDefinition,
-} from "onaceajs";
-import { buildOpenApiDocument } from "onaceajs/runtime";
+} from "@onacea/core";
+import { buildOpenApiDocument } from "@onacea/core/runtime";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCommand, type CommandRun } from "../../testing/run-command";
 import { RpcTypesCommand } from "./rpc-types-command";

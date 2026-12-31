@@ -1,4 +1,4 @@
-import { serve } from "onaceajs";
+import { serve } from "@onacea/core";
 import { minimalApp } from "./app.ts";
 
 const DEFAULT_PORT = 3000;

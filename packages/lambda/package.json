@@ -47,13 +47,13 @@
     "dev": "unbuild --stub"
   },
   "peerDependencies": {
-    "onaceajs": "workspace:^"
+    "@onacea/core": "workspace:^"
   },
   "devDependencies": {
     "@onacea/eslint-config": "workspace:*",
     "@onacea/typescript-config": "workspace:*",
     "eslint": "^8.57.1",
-    "onaceajs": "workspace:*",
+    "@onacea/core": "workspace:*",
     "typescript": "^5.9.3",
     "unbuild": "^2.0.0"
   }

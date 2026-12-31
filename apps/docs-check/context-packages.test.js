@@ -7,7 +7,7 @@ import { createDocumentedApp } from "./documented-app.js";
 import { startApp } from "./running-app.js";
 
 const SERVER = `
-  import { serve } from "onaceajs";
+  import { serve } from "@onacea/core";
   import { shop } from "./app.ts";
   const { url } = await serve(shop, { port: 0 });
   console.log(url);

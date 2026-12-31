@@ -1,4 +1,4 @@
-import { command, t } from "onaceajs";
+import { command, t } from "@onacea/core";
 
 export const signOut = command({
   access: "public",

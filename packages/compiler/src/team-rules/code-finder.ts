@@ -1,12 +1,12 @@
 import { relative, sep } from "node:path";
-import { ContextLayout } from "onaceajs/internal";
+import { ContextLayout } from "@onacea/core/internal";
 import {
   DEFINITION_FUNCTIONS,
   type CodeFinder,
   type FoundCode,
   type FoundDefinition,
   type RuleContext,
-} from "onaceajs/rules";
+} from "@onacea/core/rules";
 import ts from "typescript";
 import {
   findModuleReferences,

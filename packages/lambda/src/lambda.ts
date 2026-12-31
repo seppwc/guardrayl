@@ -1,4 +1,4 @@
-import { createRequestHandler, type App, type AppParts } from "onaceajs";
+import { createRequestHandler, type App, type AppParts } from "@onacea/core";
 import {
   toHttpRequest,
   toLambdaResult,

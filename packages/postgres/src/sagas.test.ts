@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import { event, saga, step, t, type DomainEvent } from "onaceajs";
-import { OutboxRecorder, OutboxRelay, type SagaRecord } from "onaceajs/runtime";
+import { event, saga, step, t, type DomainEvent } from "@onacea/core";
+import { OutboxRecorder, OutboxRelay, type SagaRecord } from "@onacea/core/runtime";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { postgresOutbox, postgresSagas, postgresTransaction, type PostgresPool } from "./index";
 

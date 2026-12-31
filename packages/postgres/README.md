@@ -5,7 +5,7 @@ PostgreSQL transactions, outbox, idempotency keys, and saga store for Onacea.
 ```ts
 import pg from "pg";
 import { postgresOutbox, postgresTransaction } from "@onacea/postgres";
-import { app } from "onaceajs";
+import { app } from "@onacea/core";
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 

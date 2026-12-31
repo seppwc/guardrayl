@@ -1,4 +1,4 @@
-import { readPort } from "onaceajs";
+import { readPort } from "@onacea/core";
 
 export const NameLookup = readPort<{
   nameOf(personId: string): Promise<string>;

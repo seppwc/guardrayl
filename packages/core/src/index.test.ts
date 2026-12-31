@@ -38,7 +38,7 @@ import {
 } from "./index";
 import { OperationExecutor } from "./runtime/index";
 
-describe("onaceajs", () => {
+describe("@onacea/core", () => {
   it("exports the version from package.json", () => {
     const manifest = JSON.parse(
       readFileSync(resolve(__dirname, "../package.json"), "utf8"),

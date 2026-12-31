@@ -81,6 +81,9 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: ^3.0.0
         version: 3.1198.0
+      '@google-cloud/pubsub':
+        specifier: ^6.0.0
+        version: 6.5.2
       '@onacea/cli':
         specifier: workspace:*
         version: link:../../packages/cli
@@ -90,6 +93,9 @@ importers:
       '@onacea/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
+      '@onacea/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@onacea/explorer':
         specifier: workspace:*
         version: link:../../packages/explorer
@@ -111,18 +117,12 @@ importers:
       '@onacea/swagger':
         specifier: workspace:*
         version: link:../../packages/swagger
-      '@google-cloud/pubsub':
-        specifier: ^6.0.0
-        version: 6.5.2
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.8
       '@types/pg':
         specifier: ^8.0.0
         version: 8.23.1
-      onaceajs:
-        specifier: workspace:*
-        version: link:../../packages/core
       mongodb:
         specifier: ^7.0.0
         version: 7.10.1
@@ -138,7 +138,7 @@ importers:
 
   examples/support-desk:
     dependencies:
-      onaceajs:
+      '@onacea/core':
         specifier: workspace:*
         version: link:../../packages/core
     devDependencies:
@@ -161,6 +161,9 @@ importers:
         specifier: workspace:*
         version: link:../compiler
     devDependencies:
+      '@onacea/core':
+        specifier: workspace:*
+        version: link:../core
       '@onacea/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -173,9 +176,6 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
-      onaceajs:
-        specifier: workspace:*
-        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -185,21 +185,21 @@ importers:
 
   packages/cloud-function:
     devDependencies:
+      '@google-cloud/functions-framework':
+        specifier: ^4.0.0
+        version: 4.0.1
+      '@onacea/core':
+        specifier: workspace:*
+        version: link:../core
       '@onacea/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
       '@onacea/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
-      '@google-cloud/functions-framework':
-        specifier: ^4.0.0
-        version: 4.0.1
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
-      onaceajs:
-        specifier: workspace:*
-        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -213,6 +213,9 @@ importers:
         specifier: ^5.9.3 || ^6.0.0
         version: 5.9.3
     devDependencies:
+      '@onacea/core':
+        specifier: workspace:*
+        version: link:../core
       '@onacea/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -222,9 +225,6 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
-      onaceajs:
-        specifier: workspace:*
-        version: link:../core
       unbuild:
         specifier: ^2.0.0
         version: 2.0.0(typescript@5.9.3)
@@ -273,6 +273,9 @@ importers:
 
   packages/explorer:
     devDependencies:
+      '@onacea/core':
+        specifier: workspace:*
+        version: link:../core
       '@onacea/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -282,9 +285,6 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
-      onaceajs:
-        specifier: workspace:*
-        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -298,6 +298,9 @@ importers:
         specifier: ^6.0.0
         version: 6.3.1
     devDependencies:
+      '@onacea/core':
+        specifier: workspace:*
+        version: link:../core
       '@onacea/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -307,9 +310,6 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
-      onaceajs:
-        specifier: workspace:*
-        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -319,6 +319,9 @@ importers:
 
   packages/lambda:
     devDependencies:
+      '@onacea/core':
+        specifier: workspace:*
+        version: link:../core
       '@onacea/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -328,9 +331,6 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
-      onaceajs:
-        specifier: workspace:*
-        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -340,6 +340,9 @@ importers:
 
   packages/mongo:
     devDependencies:
+      '@onacea/core':
+        specifier: workspace:*
+        version: link:../core
       '@onacea/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -349,9 +352,6 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
-      onaceajs:
-        specifier: workspace:*
-        version: link:../core
       mongodb:
         specifier: ^7.0.0
         version: 7.10.1
@@ -367,6 +367,9 @@ importers:
 
   packages/opentelemetry:
     devDependencies:
+      '@onacea/core':
+        specifier: workspace:*
+        version: link:../core
       '@onacea/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -385,9 +388,6 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
-      onaceajs:
-        specifier: workspace:*
-        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -400,6 +400,9 @@ importers:
       '@electric-sql/pglite':
         specifier: ^0.6.4
         version: 0.6.4
+      '@onacea/core':
+        specifier: workspace:*
+        version: link:../core
       '@onacea/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -412,9 +415,6 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
-      onaceajs:
-        specifier: workspace:*
-        version: link:../core
       pg:
         specifier: ^8.0.0
         version: 8.23.1
@@ -449,6 +449,9 @@ importers:
         specifier: ^5.36.0
         version: 5.36.0
     devDependencies:
+      '@onacea/core':
+        specifier: workspace:*
+        version: link:../core
       '@onacea/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -458,9 +461,6 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
-      onaceajs:
-        specifier: workspace:*
-        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -476,6 +476,9 @@ importers:
         specifier: workspace:*
         version: link:../compiler
     devDependencies:
+      '@onacea/core':
+        specifier: workspace:*
+        version: link:../core
       '@onacea/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -485,9 +488,6 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
-      onaceajs:
-        specifier: workspace:*
-        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3

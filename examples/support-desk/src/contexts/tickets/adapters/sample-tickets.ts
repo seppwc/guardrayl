@@ -1,4 +1,4 @@
-import type { Id } from "onaceajs";
+import type { Id } from "@onacea/core";
 import type { Message, TicketState } from "../domain/ticket.ts";
 
 const MS_PER_MINUTE = 60_000;

@@ -1,5 +1,5 @@
 import { join, sep } from "node:path";
-import type { RuleContext, RuleProblem, TeamRule, TeamRuleProblem } from "onaceajs/rules";
+import type { RuleContext, RuleProblem, TeamRule, TeamRuleProblem } from "@onacea/core/rules";
 import { createDiagnostic } from "../rules/ast-helpers";
 import { createCodeFinder } from "./code-finder";
 

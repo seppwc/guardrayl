@@ -1,4 +1,4 @@
-import { adapter } from "onaceajs";
+import { adapter } from "@onacea/core";
 import { Notifier } from "../ports/notifier.ts";
 
 /** Prints what a real app would send by email or chat. */

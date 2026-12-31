@@ -8,7 +8,7 @@ const CORE_ENTRY = resolve(__dirname, "../../../core/src/index.ts");
 const FAILURE = '{ name: "is closed", input: {}, expect: { error: "closed" } }';
 const SUCCESS = '{ name: "is open", input: {}, expect: { output: { id: "1" } } }';
 const ORDER = `
-  import { aggregate, t } from "onaceajs";
+  import { aggregate, t } from "@onacea/core";
   export const Order = aggregate("Order", {
     state: t.object({ id: t.string() }),
     errors: {},
@@ -100,9 +100,9 @@ describe("operations that prove that they work", () => {
     const diagnostics = check({
       "domain/order.ts": ORDER,
       "events.ts":
-        'import { event, t } from "onaceajs";\nexport const OrderPlaced = event("OrderPlaced", t.object({ id: t.string() }));\n',
+        'import { event, t } from "@onacea/core";\nexport const OrderPlaced = event("OrderPlaced", t.object({ id: t.string() }));\n',
       "subscribers/restore.subscriber.ts": `
-        import { subscriber } from "onaceajs";
+        import { subscriber } from "@onacea/core";
         import { Order } from "../domain/order";
         import { OrderPlaced } from "../events";
         export const restore = subscriber({
@@ -145,7 +145,7 @@ describe("operations that prove that they work", () => {
     examples: string;
   }): string {
     return `
-      import { command, t } from "onaceajs";
+      import { command, t } from "@onacea/core";
       ${before}
       export const show = command({
         access: "public",
@@ -173,7 +173,7 @@ describe("operations that prove that they work", () => {
       moduleResolution: "Bundler",
       strict: true,
       skipLibCheck: true,
-      paths: { onaceajs: [CORE_ENTRY] },
+      paths: { "@onacea/core": [CORE_ENTRY] },
     };
     writeFileSync(
       join(projectDir, "tsconfig.json"),

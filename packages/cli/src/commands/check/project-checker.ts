@@ -7,8 +7,8 @@ import {
   type CheckedDiagnostic,
   type CheckProjectOptions,
 } from "@onacea/compiler";
-import { runExamples, type RunExamplesResult } from "onaceajs";
-import { loadContexts, loadPages, type LoadedContexts } from "onaceajs/runtime";
+import { runExamples, type RunExamplesResult } from "@onacea/core";
+import { loadContexts, loadPages, type LoadedContexts } from "@onacea/core/runtime";
 import { enableAliases } from "../../import-aliases/enable-aliases";
 
 export interface ProjectCheckResult {

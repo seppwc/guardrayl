@@ -1,7 +1,7 @@
 import type { AddressInfo } from "node:net";
 import { http } from "@google-cloud/functions-framework";
 import { getTestServer } from "@google-cloud/functions-framework/testing";
-import { app, command, createCookieSession, query, t } from "onaceajs";
+import { app, command, createCookieSession, query, t } from "@onacea/core";
 import { afterEach, describe, expect, it } from "vitest";
 import { cloudFunction, type CloudFunctionHandler } from "./index";
 

@@ -1,4 +1,4 @@
-import { factory, t, type Id } from "onaceajs";
+import { factory, t, type Id } from "@onacea/core";
 import { TicketOpened } from "./ticket-events.ts";
 import { Ticket, type Message } from "./ticket.ts";
 

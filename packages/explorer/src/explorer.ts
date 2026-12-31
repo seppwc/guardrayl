@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import type { OpenApiPage, OpenApiUi } from "onaceajs/runtime";
+import type { OpenApiPage, OpenApiUi } from "@onacea/core/runtime";
 
 const HTML_ENTITIES: Readonly<Record<string, string>> = {
   "&": "&amp;",

@@ -7,7 +7,7 @@ import { checkProject, thinRunRule, type Diagnostic } from "../index";
 const CORE_ENTRY = resolve(__dirname, "../../../core/src/index.ts");
 
 const DOMAIN_SOURCE = `
-  import { aggregate, t } from "onaceajs";
+  import { aggregate, t } from "@onacea/core";
   export const Order = aggregate("Order", {
     state: t.object({ id: t.string(), status: t.enum(["draft", "shipped"]), totalCents: t.int() }),
     errors: {},
@@ -75,7 +75,7 @@ describe("thin-run and the state of an aggregate", () => {
       noEmit: true,
       strict: true,
       skipLibCheck: true,
-      paths: { onaceajs: [CORE_ENTRY] },
+      paths: { "@onacea/core": [CORE_ENTRY] },
     };
     const files = {
       "tsconfig.json": JSON.stringify({ compilerOptions, include: ["src"] }),
@@ -91,7 +91,7 @@ describe("thin-run and the state of an aggregate", () => {
 
   function operationSource(condition: string): string {
     return `
-      import { command, repository, t } from "onaceajs";
+      import { command, repository, t } from "@onacea/core";
       import { isLate, Order } from "../domain/order.ts";
       const other = { state: { status: "shipped" as "draft" | "shipped" } };
       export const helpers = { isLate, other };

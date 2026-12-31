@@ -47,14 +47,14 @@
     "dev": "unbuild --stub"
   },
   "peerDependencies": {
-    "onaceajs": "workspace:^",
+    "@onacea/core": "workspace:^",
     "mongodb": "^6.0.0 || ^7.0.0 || ^8.0.0"
   },
   "devDependencies": {
     "@onacea/eslint-config": "workspace:*",
     "@onacea/typescript-config": "workspace:*",
     "eslint": "^8.57.1",
-    "onaceajs": "workspace:*",
+    "@onacea/core": "workspace:*",
     "mongodb": "^7.0.0",
     "mongodb-memory-server": "^12.1.0",
     "typescript": "^5.9.3",

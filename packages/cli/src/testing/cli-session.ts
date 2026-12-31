@@ -16,7 +16,8 @@ export function createMinimalApp(): string {
   const projectDir = mkdtempSync(join(tmpdir(), "onacea-session-test-"));
   cpSync(MINIMAL_APP_FIXTURE, projectDir, { recursive: true });
   mkdirSync(join(projectDir, "node_modules/@types"), { recursive: true });
-  symlinkSync(CORE_PACKAGE_ROOT, join(projectDir, "node_modules/onaceajs"), "dir");
+  mkdirSync(join(projectDir, "node_modules/@onacea"), { recursive: true });
+  symlinkSync(CORE_PACKAGE_ROOT, join(projectDir, "node_modules/@onacea/core"), "dir");
   symlinkSync(NODE_TYPES, join(projectDir, "node_modules/@types/node"), "dir");
   return projectDir;
 }

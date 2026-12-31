@@ -14,7 +14,7 @@ const MISTAKES: readonly LabelledMistake[] = [
     firstLine: 1,
     line: 2,
     column: 1,
-    source: `import { command, t, type Id } from "onaceajs";
+    source: `import { command, t, type Id } from "@onacea/core";
 import { database } from "~/database/sqlite.ts";
 import { roles } from "~/access/roles.ts";
 import { Ticket } from "../domain/ticket.ts";
@@ -45,7 +45,7 @@ import { TicketRepository } from "../ports/ticket-repository.ts";`,
     firstLine: 1,
     line: 2,
     column: 1,
-    source: `import { subscriber } from "onaceajs";
+    source: `import { subscriber } from "@onacea/core";
 import { TicketOpened } from "@/tickets/domain/ticket-events.ts";
 import { Notifier } from "../ports/notifier.ts";
 
@@ -62,7 +62,7 @@ export const alertAgents = subscriber({
     firstLine: 1,
     line: 3,
     column: 32,
-    source: `import { command, t } from "onaceajs";
+    source: `import { command, t } from "@onacea/core";
 
 export const signOut = command({
   schema: {

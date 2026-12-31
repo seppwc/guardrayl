@@ -1,4 +1,4 @@
-import type { JsonSchema } from "onaceajs/runtime";
+import type { JsonSchema } from "@onacea/core/runtime";
 
 const INDENT = "  ";
 

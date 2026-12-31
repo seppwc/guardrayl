@@ -1,4 +1,4 @@
-# `onaceajs`
+# `@onacea/core`
 
 Core runtime and framework primitives for Onacea.
 
@@ -50,7 +50,7 @@ Core runtime and framework primitives for Onacea.
 
 - `runExamples(entries, options?)` — runs the `examples` of a record of operations, pages, or sagas in memory, with `given` port stubs, and compares output, saved state, and events
 
-### Runtime (`onaceajs/runtime`)
+### Runtime (`@onacea/core/runtime`)
 
 For those who run an app in another way, or connect it to a database or a monitoring tool:
 
@@ -65,7 +65,7 @@ For those who run an app in another way, or connect it to a database or a monito
 - `buildOpenApiDocument(operations, { name, version })` — the document served at `GET /openapi.json`
 - `Activity`, `Tracing`, `OpenApiUi`, and other types for integrations
 
-### Rules (`onaceajs/rules`)
+### Rules (`@onacea/core/rules`)
 
 A separate entry point, so that an app does not load it:
 
@@ -75,6 +75,6 @@ A separate entry point, so that an app does not load it:
 
 [Rules of Your Team](../../apps/docs/pages/docs/tools/team-rules.mdx) describes them.
 
-### Internals (`onaceajs/internal`)
+### Internals (`@onacea/core/internal`)
 
 This entry point is only for `@onacea/compiler` and `@onacea/cli`. It can change in any release.

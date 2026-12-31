@@ -1,5 +1,5 @@
-import { command, query, t } from "onaceajs";
-import { buildOpenApiDocument } from "onaceajs/runtime";
+import { command, query, t } from "@onacea/core";
+import { buildOpenApiDocument } from "@onacea/core/runtime";
 import { describe, expect, it } from "vitest";
 import { readOperations } from "./operation";
 

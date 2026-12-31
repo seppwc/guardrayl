@@ -1,4 +1,4 @@
-import { ContextLayout, SiteLayout, type ContextLayer } from "onaceajs/internal";
+import { ContextLayout, SiteLayout, type ContextLayer } from "@onacea/core/internal";
 import type ts from "typescript";
 import type { RuleContext } from "../../program";
 

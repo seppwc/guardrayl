@@ -1,5 +1,5 @@
 ---
-"onaceajs": patch
+"@onacea/core": patch
 "@onacea/compiler": patch
 ---
 

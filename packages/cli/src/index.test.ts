@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { CONTEXT_FOLDERS } from "onaceajs/internal";
+import { CONTEXT_FOLDERS } from "@onacea/core/internal";
 import { afterEach, describe, expect, it } from "vitest";
 import { CliProcess } from "./command-line/cli-process";
 import { CheckCommand } from "./commands/check/check-command";
@@ -164,7 +164,7 @@ describe("@onacea/cli", () => {
 
     await runNew(["app", "hello-desk"], parentDir);
     const appDir = join(parentDir, "hello-desk");
-    linkPackage(appDir, "onaceajs", CORE_PACKAGE_ROOT);
+    linkPackage(appDir, "@onacea/core", CORE_PACKAGE_ROOT);
     linkPackage(appDir, "@types/node", join(CLI_PACKAGE_ROOT, "../../node_modules/@types/node"));
     const { exitCode, stdout, stderr } = await runCommand(new CheckCommand(CLI_PROCESS), [], appDir);
 
@@ -264,7 +264,7 @@ describe("@onacea/cli", () => {
     writeFileSync(
       join(projectDir, "src/contexts/ordering/operations/failing.op.ts"),
       [
-        'import { query, t } from "onaceajs";',
+        'import { query, t } from "@onacea/core";',
         "export const failing = query({",
         '  access: "public",',
         "  schema: { input: t.object({}), output: t.object({ ok: t.boolean() }), errors: {} },",
@@ -308,7 +308,7 @@ describe("@onacea/cli", () => {
 
   function createProjectWithCoreLink(dirs: string[]): string {
     const dir = createTempDir(dirs);
-    linkPackage(dir, "onaceajs", CORE_PACKAGE_ROOT);
+    linkPackage(dir, "@onacea/core", CORE_PACKAGE_ROOT);
     writeFileSync(
       join(dir, "tsconfig.json"),
       JSON.stringify({

@@ -16,7 +16,7 @@ body:
       label: Minimal Reproduction
       description: Share a code snippet or link to a minimal reproduction repository.
       placeholder: |
-        import { ... } from "onaceajs";
+        import { ... } from "@onacea/core";
         ...
     validations:
       required: true
@@ -29,6 +29,6 @@ body:
     id: versions
     attributes:
       label: Package & Environment Versions
-      description: e.g. onaceajs@0.1.0, Node 22
+      description: e.g. @onacea/core@0.1.0, Node 22
     validations:
       required: true

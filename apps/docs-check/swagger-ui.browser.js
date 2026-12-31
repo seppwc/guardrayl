@@ -1,5 +1,5 @@
 import { swaggerUi } from "@onacea/swagger";
-import { app, command, createCookieSession, defineRoles, serve, t } from "onaceajs";
+import { app, command, createCookieSession, defineRoles, serve, t } from "@onacea/core";
 import { chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

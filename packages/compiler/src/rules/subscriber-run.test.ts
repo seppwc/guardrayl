@@ -51,7 +51,7 @@ describe("thin-run in a subscriber", () => {
       moduleResolution: "Bundler",
       strict: true,
       skipLibCheck: true,
-      paths: { onaceajs: [CORE_ENTRY] },
+      paths: { "@onacea/core": [CORE_ENTRY] },
     };
     const files = {
       "tsconfig.json": JSON.stringify({ compilerOptions, include: ["src"] }),
@@ -66,7 +66,7 @@ describe("thin-run in a subscriber", () => {
 
   function subscriberSource(body: string): string {
     return `
-      import { event, subscriber, t, writePort } from "onaceajs";
+      import { event, subscriber, t, writePort } from "@onacea/core";
       const Placed = event("Placed", t.object({ id: t.string(), lines: t.array(t.string()) }));
       const Log = writePort<{ add(line: string): Promise<void> }>("Log");
       export const logOrder = subscriber({

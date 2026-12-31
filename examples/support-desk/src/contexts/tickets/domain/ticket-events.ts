@@ -1,4 +1,4 @@
-import { event, t } from "onaceajs";
+import { event, t } from "@onacea/core";
 
 export const TicketOpened = event(
   "TicketOpened",

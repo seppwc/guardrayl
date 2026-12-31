@@ -4,7 +4,7 @@ A small page that shows the operations of an Onacea app, and lets you call them 
 
 ```ts
 import { explorer } from "@onacea/explorer";
-import { app } from "onaceajs";
+import { app } from "@onacea/core";
 
 export const billing = app({
   contexts: new URL("./contexts", import.meta.url),

@@ -1,5 +1,5 @@
 import { relative, sep } from "node:path";
-import { ContextLayout, type ContextLayer } from "onaceajs/internal";
+import { ContextLayout, type ContextLayer } from "@onacea/core/internal";
 import type ts from "typescript";
 import { TEST_FILE, type CheckRule, type Diagnostic, type RuleContext } from "../program";
 import { createDiagnostic, findFrameworkImports } from "./ast-helpers";

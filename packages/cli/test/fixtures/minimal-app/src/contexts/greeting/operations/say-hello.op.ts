@@ -1,4 +1,4 @@
-import { query, t } from "onaceajs";
+import { query, t } from "@onacea/core";
 
 export const sayHello = query({
   access: "public",

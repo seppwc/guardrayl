@@ -1,4 +1,4 @@
-import type { ClaimedDelivery, OutboxStore } from "onaceajs/runtime";
+import type { ClaimedDelivery, OutboxStore } from "@onacea/core/runtime";
 import type { PostgresClient, PostgresPool } from "./client";
 
 interface OutboxRow {

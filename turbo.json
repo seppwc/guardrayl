@@ -6,7 +6,7 @@
     "test": {
       "dependsOn": ["^build"]
     },
-    "onaceajs#test": {
+    "@onacea/core#test": {
       "dependsOn": ["build"]
     },
     "@onacea/cli#test": {

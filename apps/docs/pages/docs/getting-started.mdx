@@ -15,7 +15,7 @@ To start from a working app instead of an empty folder, run `npx @onacea/cli new
 ## 1. Install
 
 ```bash
-npm install onaceajs
+npm install @onacea/core
 npm install -D @onacea/cli @onacea/compiler typescript@6 @types/node
 ```
 
@@ -82,7 +82,7 @@ See [Context Layout](/docs/building-blocks/layout) for what belongs in each fold
 An aggregate declares its `state` schema, typed `errors`, and `actions`. An action returns the next state, or a failure.
 
 ```ts filename="src/contexts/billing/domain/invoice.ts"
-import { aggregate, t } from "onaceajs";
+import { aggregate, t } from "@onacea/core";
 
 export const Invoice = aggregate("Invoice", {
   state: t.object({
@@ -108,14 +108,14 @@ export const Invoice = aggregate("Invoice", {
 A port is an interface to something outside your application, such as a database. The operation depends on the port, and an adapter supplies the implementation. `repository()` declares the port that loads and saves an aggregate.
 
 ```ts filename="src/contexts/billing/ports/invoice-repository.ts"
-import { repository } from "onaceajs";
+import { repository } from "@onacea/core";
 import { Invoice } from "../domain/invoice.ts";
 
 export const InvoiceRepository = repository(Invoice);
 ```
 
 ```ts filename="src/contexts/billing/adapters/in-memory-invoice-repository.ts"
-import { adapter } from "onaceajs";
+import { adapter } from "@onacea/core";
 import { Invoice } from "../domain/invoice.ts";
 import { InvoiceRepository } from "../ports/invoice-repository.ts";
 
@@ -145,7 +145,7 @@ export const inMemoryInvoiceRepository = adapter(InvoiceRepository, {
 Replace the scaffolded file:
 
 ```ts filename="src/contexts/billing/operations/issue-invoice.op.ts"
-import { command, t, type Id } from "onaceajs";
+import { command, t, type Id } from "@onacea/core";
 import { Invoice } from "../domain/invoice.ts";
 import { InvoiceRepository } from "../ports/invoice-repository.ts";
 
@@ -209,7 +209,7 @@ export const issueInvoice = command({
 `app()` connects the ports to their adapters, and `serve()` starts the app. `onacea dev` runs `src/server.ts` and passes `--port` through the `PORT` environment variable, so that file has to read it.
 
 ```ts filename="src/app.ts"
-import { app } from "onaceajs";
+import { app } from "@onacea/core";
 import { inMemoryInvoiceRepository } from "./contexts/billing/adapters/in-memory-invoice-repository.ts";
 
 export const invoicing = app({
@@ -219,7 +219,7 @@ export const invoicing = app({
 ```
 
 ```ts filename="src/server.ts"
-import { serve } from "onaceajs";
+import { serve } from "@onacea/core";
 import { invoicing } from "./app.ts";
 
 const server = await serve(invoicing, { port: Number(process.env.PORT ?? 3000) });
@@ -267,7 +267,7 @@ Add it to `app()`:
 
 ```ts filename="src/app.ts"
 import { explorer } from "@onacea/explorer";
-import { app } from "onaceajs";
+import { app } from "@onacea/core";
 import { inMemoryInvoiceRepository } from "./contexts/billing/adapters/in-memory-invoice-repository.ts";
 
 export const invoicing = app({

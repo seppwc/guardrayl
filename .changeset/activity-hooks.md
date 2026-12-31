@@ -1,5 +1,5 @@
 ---
-"onaceajs": minor
+"@onacea/core": minor
 ---
 
 See what an app does, and log errors by default.

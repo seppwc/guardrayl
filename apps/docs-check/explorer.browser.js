@@ -1,5 +1,5 @@
 import { explorer } from "@onacea/explorer";
-import { app, command, createCookieSession, defineRoles, query, serve, t } from "onaceajs";
+import { app, command, createCookieSession, defineRoles, query, serve, t } from "@onacea/core";
 import { chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

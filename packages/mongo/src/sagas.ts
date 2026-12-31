@@ -1,4 +1,4 @@
-import type { SagaRecord, SagaStore } from "onaceajs/runtime";
+import type { SagaRecord, SagaStore } from "@onacea/core/runtime";
 import type { ClientSession, Db } from "mongodb";
 
 interface SagaKey {

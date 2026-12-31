@@ -1,5 +1,5 @@
 ---
-"onaceajs": minor
+"@onacea/core": minor
 ---
 
 Make cookie sessions safe by default.

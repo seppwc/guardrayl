@@ -1,5 +1,5 @@
 ---
-"onaceajs": minor
+"@onacea/core": minor
 ---
 
 Let a value object return a failure instead of throwing, and compare values.

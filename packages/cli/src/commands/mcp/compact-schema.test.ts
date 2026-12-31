@@ -1,5 +1,5 @@
-import { command, query, t, type OperationDefinition } from "onaceajs";
-import { buildOpenApiDocument } from "onaceajs/runtime";
+import { command, query, t, type OperationDefinition } from "@onacea/core";
+import { buildOpenApiDocument } from "@onacea/core/runtime";
 import { describe, expect, it } from "vitest";
 import { createCompactSchema } from "./compact-schema";
 

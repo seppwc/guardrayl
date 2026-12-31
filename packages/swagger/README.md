@@ -4,7 +4,7 @@ Shows the operations of an Onacea app with [Swagger UI](https://swagger.io/tools
 
 ```ts
 import { swaggerUi } from "@onacea/swagger";
-import { app } from "onaceajs";
+import { app } from "@onacea/core";
 
 export const billing = app({
   contexts: new URL("./contexts", import.meta.url),

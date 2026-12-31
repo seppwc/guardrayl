@@ -31,7 +31,7 @@ describe("definition location", () => {
     ["adapter", "adapters/"],
     ["contextPackage", "package.ts"],
   ])("rejects %s() outside contexts, and names %s", (definition, folder) => {
-    const messages = check("src/app.ts", `import { app, ${definition} } from "onaceajs";\n`);
+    const messages = check("src/app.ts", `import { app, ${definition} } from "@onacea/core";\n`);
 
     expect(messages).toEqual([
       `${definition}() must be used in src/contexts/<context>/${folder}, because the rules for it only apply there.`,
@@ -45,13 +45,13 @@ describe("definition location", () => {
     ["command", "src/contexts/ordering/events.ts"],
     ["command", "src/pages/about.page.ts"],
   ])("rejects %s() in %s", (definition, path) => {
-    const messages = check(path, `import { ${definition} } from "onaceajs";\n`);
+    const messages = check(path, `import { ${definition} } from "@onacea/core";\n`);
 
     expect(messages).toEqual([expect.stringContaining(`${definition}() must be used in`)]);
   });
 
   it("names both folders for a page", () => {
-    const messages = check("src/app.ts", 'import { page } from "onaceajs";\n');
+    const messages = check("src/app.ts", 'import { page } from "@onacea/core";\n');
 
     expect(messages).toEqual([
       expect.stringContaining("page() must be used in src/contexts/<context>/pages/ or src/pages/, because"),
@@ -59,13 +59,13 @@ describe("definition location", () => {
   });
 
   it.each([
-    ["a file at the root", "main.ts", 'import { command } from "onaceajs";\n'],
-    ["another name", "src/app.ts", 'import { command as define } from "onaceajs";\n'],
-    ["a re-export", "src/app.ts", 'export { command } from "onaceajs";\n'],
+    ["a file at the root", "main.ts", 'import { command } from "@onacea/core";\n'],
+    ["another name", "src/app.ts", 'import { command as define } from "@onacea/core";\n'],
+    ["a re-export", "src/app.ts", 'export { command } from "@onacea/core";\n'],
     [
       "a namespace import",
       "src/app.ts",
-      'import * as onacea from "onaceajs";\nonacea.command({});\n',
+      'import * as onacea from "@onacea/core";\nonacea.command({});\n',
     ],
   ])("rejects a definition through %s", (_, path, source) => {
     const messages = check(path, source);
@@ -74,12 +74,12 @@ describe("definition location", () => {
   });
 
   it.each([
-    ["an operation", "src/contexts/ordering/operations/a.op.ts", 'import { command } from "onaceajs";\n'],
-    ["an event in events.ts", "src/contexts/ordering/events.ts", 'import { event } from "onaceajs";\n'],
-    ["src/pages/", "src/pages/about.page.ts", 'import { page } from "onaceajs";\n'],
-    ["a test", "src/ordering.test.ts", 'import { command } from "onaceajs";\n'],
-    ["a type import", "src/app.ts", 'import type { command } from "onaceajs";\n'],
-    ["app()", "src/app.ts", 'import { app } from "onaceajs";\n'],
+    ["an operation", "src/contexts/ordering/operations/a.op.ts", 'import { command } from "@onacea/core";\n'],
+    ["an event in events.ts", "src/contexts/ordering/events.ts", 'import { event } from "@onacea/core";\n'],
+    ["src/pages/", "src/pages/about.page.ts", 'import { page } from "@onacea/core";\n'],
+    ["a test", "src/ordering.test.ts", 'import { command } from "@onacea/core";\n'],
+    ["a type import", "src/app.ts", 'import type { command } from "@onacea/core";\n'],
+    ["app()", "src/app.ts", 'import { app } from "@onacea/core";\n'],
     ["a function of another package", "src/database.ts", 'import { query } from "database";\n'],
   ])("allows %s", (_, path, source) => {
     expect(check(path, source)).toEqual([]);

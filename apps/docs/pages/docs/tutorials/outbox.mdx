@@ -36,7 +36,7 @@ docker exec -i support-desk-postgres psql -U postgres \
 
 ```ts filename="src/app.ts"
 import { postgresOutbox } from "@onacea/postgres";
-import { app } from "onaceajs";
+import { app } from "@onacea/core";
 import { authenticate } from "./access/authenticate.ts";
 import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
 import {
@@ -99,7 +99,7 @@ A row remembers its subscriber by name, such as `notifications.alertStaff`. If y
 **A subscriber that calls another service** can do so twice: the process can stop after the call, but before the commit. This is called *at-least-once* delivery, and no outbox or message broker can avoid it when the effect is outside the database. So every subscriber receives an `idempotencyKey`, which is unique for the event and the subscriber, and the same on every attempt. Many email and payment APIs accept such a key, and ignore a request they have already handled:
 
 ```ts
-import { event, subscriber, t, writePort } from "onaceajs";
+import { event, subscriber, t, writePort } from "@onacea/core";
 
 const InvoiceIssued = event("InvoiceIssued", t.object({ invoiceId: t.string() }));
 
@@ -124,7 +124,7 @@ This keeps heavy subscribers away from the servers that answer requests. Set `ou
 ```ts filename="src/relay.ts"
 import { fileURLToPath } from "node:url";
 import { postgresOutbox } from "@onacea/postgres";
-import { loadContexts, OutboxRelay } from "onaceajs/runtime";
+import { loadContexts, OutboxRelay } from "@onacea/core/runtime";
 import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
 import { transaction, pool } from "./database/postgres.ts";
 

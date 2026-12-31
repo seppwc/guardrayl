@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { ContextLayout } from "onaceajs/internal";
+import { ContextLayout } from "@onacea/core/internal";
 import {
   KINDS_WITH_FOLDERS,
   renderScaffold,

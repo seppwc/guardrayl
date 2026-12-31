@@ -22,7 +22,7 @@ const PACKAGE = 'export const billing = { context: new URL(".", import.meta.url)
 
 const CORE_PACKAGE = resolve(__dirname, "../../../../core");
 const INVOICE_SOURCE = `
-  import { aggregate, entity, event, factory, strategy, t, value } from "onaceajs";
+  import { aggregate, entity, event, factory, strategy, t, value } from "@onacea/core";
   export const Money = value("Money", t.object({ cents: t.int() }), {
     double: ({ value, create }) => create({ cents: value.cents * 2 }),
   });
@@ -111,18 +111,18 @@ describe("buildContextPackage", () => {
     expect(types).not.toMatch(/"[@~]\//);
   });
 
-  it("can write the types of every definition of onaceajs", () => {
+  it("can write the types of every definition of @onacea/core", () => {
     const projectRoot = createProject({
       "src/contexts/billing/domain/invoice.ts": INVOICE_SOURCE,
       "src/contexts/billing/ports/invoices.ts": `
-        import { readPort, repository, writePort } from "onaceajs";
+        import { readPort, repository, writePort } from "@onacea/core";
         import { Invoice } from "../domain/invoice.ts";
         export const Invoices = repository(Invoice);
         export const Clock = readPort<{ now(): number }>("Clock");
         export const Mail = writePort<{ send(text: string): Promise<void> }>("Mail");
       `,
       "src/contexts/billing/schemas.ts": `
-        import { t } from "onaceajs";
+        import { t } from "@onacea/core";
         export const findSchema = {
           input: t.object({ id: t.string().min(1), page: t.optional(t.int().min(0)), rate: t.number() }),
           output: t.nullable(t.array(t.object({ id: t.id("invoice") }))),
@@ -131,13 +131,13 @@ describe("buildContextPackage", () => {
         export const limits = { name: t.string(), page: t.int(), rate: t.number(), note: t.optional(t.string()) };
       `,
       "src/contexts/billing/index.ts": `
-        import { contract } from "onaceajs";
+        import { contract } from "@onacea/core";
         import { InvoiceIssued } from "./domain/invoice.ts";
         import { findSchema } from "./schemas.ts";
         export const Billing = contract("billing", { methods: { find: findSchema }, events: { InvoiceIssued } });
       `,
       "src/contexts/billing/subscribers/send-invoice.subscriber.ts": `
-        import { subscriber } from "onaceajs";
+        import { subscriber } from "@onacea/core";
         import { InvoiceIssued } from "../domain/invoice.ts";
         import { Invoices, Mail } from "../ports/invoices.ts";
         export const sendInvoice = subscriber({
@@ -147,7 +147,7 @@ describe("buildContextPackage", () => {
         });
       `,
       "src/contexts/billing/sagas/collect/steps/remind.step.ts": `
-        import { step, t } from "onaceajs";
+        import { step, t } from "@onacea/core";
         import { Mail } from "../../../ports/invoices.ts";
         export const remind = step("remind", {
           state: t.object({ id: t.string() }),
@@ -158,13 +158,13 @@ describe("buildContextPackage", () => {
         });
       `,
     });
-    mkdirSync(join(projectRoot, "node_modules"));
-    symlinkSync(CORE_PACKAGE, join(projectRoot, "node_modules/onaceajs"), "dir");
+    mkdirSync(join(projectRoot, "node_modules/@onacea"), { recursive: true });
+    symlinkSync(CORE_PACKAGE, join(projectRoot, "node_modules/@onacea/core"), "dir");
 
     const { outDir } = buildContextPackage({ projectRoot, context: "billing" });
 
     const types = readFileSync(join(outDir, "contexts/billing/domain/invoice.d.ts"), "utf8");
-    expect(types).toContain('import("onaceajs").AggregateDefinition<"Invoice"');
+    expect(types).toContain('import("@onacea/core").AggregateDefinition<"Invoice"');
   });
 
   it.each<{ files: Record<string, string>; message: string }>([

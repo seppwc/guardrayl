@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { ContextLayout } from "onaceajs/internal";
+import { ContextLayout } from "@onacea/core/internal";
 import ts from "typescript";
 import { findModuleReferences } from "../../rules/ast-helpers";
 import { isWithin } from "../output-directory";

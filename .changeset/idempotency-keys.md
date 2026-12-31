@@ -1,5 +1,5 @@
 ---
-"onaceajs": minor
+"@onacea/core": minor
 "@onacea/postgres": minor
 "@onacea/rpc-client": minor
 ---

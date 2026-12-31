@@ -1,7 +1,7 @@
 ---
 "@onacea/cli": minor
 "@onacea/compiler": minor
-"onaceajs": minor
+"@onacea/core": minor
 ---
 
 Add `onacea new saga <context>/<name>` and `onacea new step <context>/<saga>/<name>`, and check sagas.

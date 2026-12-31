@@ -1,5 +1,5 @@
-import type { TypeIr } from "onaceajs";
-import type { OperationMethod } from "onaceajs/internal";
+import type { TypeIr } from "@onacea/core";
+import type { OperationMethod } from "@onacea/core/internal";
 import type { RpcOperation } from "./rpc-operation";
 
 const SUPPORTED_VERSION = "3.1.0";

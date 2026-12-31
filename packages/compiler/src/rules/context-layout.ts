@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { ContextLayout, SiteLayout, type ContextFile } from "onaceajs/internal";
+import { ContextLayout, SiteLayout, type ContextFile } from "@onacea/core/internal";
 import ts from "typescript";
 import type { CheckRule, Diagnostic, RuleContext } from "../program";
 import {

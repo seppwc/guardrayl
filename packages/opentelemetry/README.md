@@ -4,7 +4,7 @@ Traces and metrics for Onacea, with [OpenTelemetry](https://opentelemetry.io).
 
 ```ts
 import { openTelemetryTracing } from "@onacea/opentelemetry";
-import { app } from "onaceajs";
+import { app } from "@onacea/core";
 
 export const orderDesk = app({
   contexts: new URL("./contexts", import.meta.url),

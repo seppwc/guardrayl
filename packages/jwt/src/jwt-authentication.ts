@@ -1,4 +1,4 @@
-import type { Actor, Authenticate, EntryPointCall } from "onaceajs";
+import type { Actor, Authenticate, EntryPointCall } from "@onacea/core";
 import {
   createRemoteJWKSet,
   errors,

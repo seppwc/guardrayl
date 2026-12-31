@@ -14,7 +14,7 @@
     "start": "node dist/server.js"
   },
   "dependencies": {
-    "onaceajs": "workspace:*"
+    "@onacea/core": "workspace:*"
   },
   "devDependencies": {
     "@onacea/cli": "workspace:*",

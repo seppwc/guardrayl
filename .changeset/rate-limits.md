@@ -1,5 +1,5 @@
 ---
-"onaceajs": minor
+"@onacea/core": minor
 "@onacea/lambda": minor
 "@onacea/rpc-client": minor
 ---

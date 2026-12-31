@@ -1,4 +1,4 @@
-import type { HttpRequest, HttpResponse } from "onaceajs";
+import type { HttpRequest, HttpResponse } from "@onacea/core";
 
 const PAYLOAD_VERSION = "2.0";
 

@@ -17,7 +17,7 @@ The adapter decides how to store it. Here, one `UPDATE` changes every row.
 ## 1. Model it
 
 ```ts filename="src/contexts/tickets/domain/listed-ticket.ts"
-import { entity, t } from "onaceajs";
+import { entity, t } from "@onacea/core";
 
 /** What it takes to close a ticket as part of a list. */
 export const ListedTicket = entity(
@@ -31,7 +31,7 @@ export const ListedTicket = entity(
 ```
 
 ```ts filename="src/contexts/tickets/domain/customer-tickets.ts"
-import { aggregate, t } from "onaceajs";
+import { aggregate, t } from "@onacea/core";
 import { ListedTicket } from "./listed-ticket.ts";
 import { TicketClosed } from "./ticket-events.ts";
 
@@ -58,7 +58,7 @@ export const canClose = (ticket: { readonly paymentOpen: boolean }) => !ticket.p
 Each ticket has its own `TicketClosed`, so subscribers cannot tell whether it was closed alone or with others.
 
 ```ts filename="src/contexts/tickets/ports/customer-tickets-repository.ts"
-import { repository } from "onaceajs";
+import { repository } from "@onacea/core";
 import { CustomerTickets } from "../domain/customer-tickets.ts";
 
 export const CustomerTicketsRepository = repository(CustomerTickets);
@@ -69,7 +69,7 @@ export const CustomerTicketsRepository = repository(CustomerTickets);
 It loads, changes, and saves, like any other:
 
 ```ts filename="src/contexts/tickets/operations/close-customer-tickets.op.ts"
-import { command, t, type Id } from "onaceajs";
+import { command, t, type Id } from "@onacea/core";
 import { roles } from "~/access/roles.ts";
 import { CustomerTickets } from "../domain/customer-tickets.ts";
 import { TicketClosed } from "../domain/ticket-events.ts";
@@ -143,7 +143,7 @@ export const closeCustomerTickets = command({
 ## 3. Save with one statement
 
 ```ts filename="src/contexts/tickets/adapters/postgres-customer-tickets.ts"
-import { adapter } from "onaceajs";
+import { adapter } from "@onacea/core";
 import { connectionOf } from "~/database/postgres.ts";
 import { CustomerTickets } from "../domain/customer-tickets.ts";
 import { CustomerTicketsRepository } from "../ports/customer-tickets-repository.ts";
@@ -194,7 +194,7 @@ if (count !== closedIds.length) return { ok: false, error: "conflict" };
 Add the adapter:
 
 ```ts filename="src/app.ts"
-import { app } from "onaceajs";
+import { app } from "@onacea/core";
 import { authenticate } from "./access/authenticate.ts";
 import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
 import { postgresCustomerTicketsRepository } from "./contexts/tickets/adapters/postgres-customer-tickets.ts";

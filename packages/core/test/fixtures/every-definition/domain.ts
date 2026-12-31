@@ -8,7 +8,7 @@ import {
   value,
   type Id,
   type Fail,
-} from "onaceajs";
+} from "@onacea/core";
 export const Money = value(
   "Money",
   t.object({ cents: t.int().min(0), currency: t.enum(["EUR", "USD"]) }),

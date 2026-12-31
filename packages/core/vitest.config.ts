@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    name: "onaceajs",
+    name: "@onacea/core",
     environment: "node",
   },
 });

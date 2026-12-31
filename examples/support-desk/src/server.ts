@@ -1,4 +1,4 @@
-import { serve } from "onaceajs";
+import { serve } from "@onacea/core";
 import { supportDesk } from "./app.ts";
 
 const server = await serve(supportDesk, { port: Number(process.env.PORT ?? 3000) });

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 const PACKAGES = resolve(__dirname, "../../../..");
 const BIN_PATH = join(PACKAGES, "cli/dist/bin.mjs");
 const MINIMAL_APP = join(PACKAGES, "cli/test/fixtures/minimal-app");
-const NO_CLOCK_RULE = `import { rule } from "onaceajs/rules";
+const NO_CLOCK_RULE = `import { rule } from "@onacea/core/rules";
 export const noClock = rule("acme/no-clock", {
   why: "Tests cannot control the clock.",
   check: ({ findGlobals, report }) =>
@@ -97,9 +97,9 @@ describe("rules of a team", () => {
     const projectDir = createProject({
       "rules/no-clock.rule.ts": NO_CLOCK_RULE,
       "rules/no-clock.test.ts":
-        'import { testRule } from "onaceajs/rules"; import { noClock } from "./no-clock.rule.ts"; testRule(noClock, {});',
+        'import { testRule } from "@onacea/core/rules"; import { noClock } from "./no-clock.rule.ts"; testRule(noClock, {});',
     });
-    rmSync(join(projectDir, "node_modules/@onacea"), { recursive: true });
+    rmSync(join(projectDir, "node_modules/@onacea/compiler"));
 
     const { status, stderr } = runNode(projectDir, "rules/no-clock.test.ts");
 
@@ -120,7 +120,7 @@ describe("rules of a team", () => {
     cpSync(MINIMAL_APP, projectDir, { recursive: true });
     rmSync(join(projectDir, "src/server.ts"));
     mkdirSync(join(projectDir, "node_modules/@onacea"), { recursive: true });
-    symlinkSync(join(PACKAGES, "core"), join(projectDir, "node_modules/onaceajs"), "dir");
+    symlinkSync(join(PACKAGES, "core"), join(projectDir, "node_modules/@onacea/core"), "dir");
     symlinkSync(join(PACKAGES, "compiler"), join(projectDir, "node_modules/@onacea/compiler"), "dir");
     for (const [path, content] of Object.entries(files)) {
       mkdirSync(dirname(join(projectDir, path)), { recursive: true });

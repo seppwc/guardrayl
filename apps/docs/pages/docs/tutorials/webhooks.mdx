@@ -20,13 +20,13 @@ The command keeps its access rule, its examples, and its transaction.
 The mail service gets a role of its own:
 
 ```ts filename="src/access/roles.ts"
-import { defineRoles } from "onaceajs";
+import { defineRoles } from "@onacea/core";
 
 export const roles = defineRoles("customer", "staff", "mailService");
 ```
 
 ```ts filename="src/contexts/tickets/operations/open-ticket-from-email.op.ts"
-import { command, t, type Id } from "onaceajs";
+import { command, t, type Id } from "@onacea/core";
 import { roles } from "~/access/roles.ts";
 import { TicketOpened } from "../domain/ticket-events.ts";
 import { TicketFactory } from "../domain/ticket-factory.ts";
@@ -95,7 +95,7 @@ And add the store to the app:
 
 ```ts filename="src/app.ts"
 import { postgresIdempotency } from "@onacea/postgres";
-import { app } from "onaceajs";
+import { app } from "@onacea/core";
 import { authenticate } from "./access/authenticate.ts";
 import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
 import {
@@ -139,7 +139,7 @@ export function isSigned(body: Uint8Array, signature: string, secret: string): b
 
 ```ts filename="src/webhooks/mail-webhook.ts"
 import { createServer, type IncomingMessage } from "node:http";
-import { app, createRequestHandler, t } from "onaceajs";
+import { app, createRequestHandler, t } from "@onacea/core";
 import { supportDesk } from "../app.ts";
 import { isSigned } from "./signature.ts";
 
@@ -216,7 +216,7 @@ export function createMailWebhook(secret: string) {
 Start it next to the app, on another port:
 
 ```ts filename="src/server.ts"
-import { serve } from "onaceajs";
+import { serve } from "@onacea/core";
 import { supportDesk } from "./app.ts";
 import { createMailWebhook } from "./webhooks/mail-webhook.ts";
 

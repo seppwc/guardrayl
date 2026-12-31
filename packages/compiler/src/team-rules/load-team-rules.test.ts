@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { rule } from "onaceajs/rules";
+import { rule } from "@onacea/core/rules";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkProject, loadTeamRules } from "../index";
 

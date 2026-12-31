@@ -12,7 +12,7 @@ export interface RuleContext {
   readonly sourceFiles: readonly ts.SourceFile[];
 }
 
-/** The functions of `onaceajs` that define something. */
+/** The functions of `@onacea/core` that define something. */
 export const DEFINITION_FUNCTIONS = Object.freeze([
   "adapter",
   "aggregate",
@@ -34,7 +34,7 @@ export const DEFINITION_FUNCTIONS = Object.freeze([
   "writePort",
 ] as const);
 
-/** A function of `onaceajs` that defines something. */
+/** A function of `@onacea/core` that defines something. */
 export type DefinitionFunction = (typeof DEFINITION_FUNCTIONS)[number];
 
 /** A place in the code of the project. */

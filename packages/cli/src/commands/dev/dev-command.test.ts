@@ -87,8 +87,12 @@ describe("onacea dev and minimal-app fixture", () => {
     const dir = mkdtempSync(join(tmpdir(), "onacea-dev-test-"));
     dirs.push(dir);
     cpSync(MINIMAL_APP_FIXTURE, dir, { recursive: true });
-    mkdirSync(join(dir, "node_modules"), { recursive: true });
-    symlinkSync(CORE_PACKAGE_ROOT, join(dir, "node_modules/onaceajs"), "dir");
+    mkdirSync(join(dir, "node_modules/@onacea"), { recursive: true });
+    symlinkSync(
+      CORE_PACKAGE_ROOT,
+      join(dir, "node_modules/@onacea/core"),
+      "dir",
+    );
     return dir;
   }
 });

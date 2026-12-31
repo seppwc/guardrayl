@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { isTeamRule, isTeamRuleName, type TeamRule } from "onaceajs/rules";
+import { isTeamRule, isTeamRuleName, type TeamRule } from "@onacea/core/rules";
 import { CONFIG_FILE, loadProjectConfig } from "../config/project-config";
 import { RULES_FOLDER } from "./run-team-rule";
 

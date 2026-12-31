@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
-import { ImportAliases } from "onaceajs/internal";
+import { ImportAliases } from "@onacea/core/internal";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkProject } from "../index";
 
@@ -154,11 +154,11 @@ describe("rules for sagas", () => {
     const allFiles = {
       ...files,
       "fulfil-order.state.ts": `
-        import { t } from "onaceajs";
+        import { t } from "@onacea/core";
         export const OrderState = t.object({ id: t.string() });`,
       "../../events.ts": 'export { OrderPlaced, OrderShipped } from "./domain/order";',
       "../../domain/order.ts": `
-        import { aggregate, event, t } from "onaceajs";
+        import { aggregate, event, t } from "@onacea/core";
         export const OrderPlaced = event("OrderPlaced", t.object({ orderId: t.string() }));
         export const OrderShipped = event("OrderShipped", t.object({ orderId: t.string() }));
         export const Order = aggregate("Order", {
@@ -167,7 +167,7 @@ describe("rules for sagas", () => {
           actions: { cancel: ({ fail }) => fail.alreadyCancelled() },
         });`,
       "../../ports/order-repository.ts": `
-        import { repository } from "onaceajs";
+        import { repository } from "@onacea/core";
         import { Order } from "../domain/order";
         export const OrderRepository = repository(Order);`,
     };
@@ -184,7 +184,7 @@ describe("rules for sagas", () => {
           moduleResolution: "Bundler",
           strict: true,
           skipLibCheck: true,
-          paths: { ...ImportAliases.tsconfigPaths, onaceajs: [CORE_ENTRY] },
+          paths: { ...ImportAliases.tsconfigPaths, "@onacea/core": [CORE_ENTRY] },
         },
         include: ["src"],
       }),
@@ -208,7 +208,7 @@ describe("rules for sagas", () => {
     readonly onFailed?: string;
   }): string {
     return `
-      import { saga, step } from "onaceajs";
+      import { saga, step } from "@onacea/core";
       import { Order } from "@/ordering/domain/order";
       import { OrderPlaced } from "@/ordering/events";
       import { OrderRepository } from "@/ordering/ports/order-repository";
@@ -248,7 +248,7 @@ describe("rules for sagas", () => {
     readonly wait?: string;
   }): string {
     return `
-      import { step } from "onaceajs";
+      import { step } from "@onacea/core";
       import { Order } from "@/ordering/domain/order";
       import { OrderShipped } from "@/ordering/events";
       import { OrderRepository } from "@/ordering/ports/order-repository";
