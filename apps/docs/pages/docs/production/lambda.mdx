@@ -71,7 +71,7 @@ export const sns = new SNSClient({});
 
 Import that file inside the adapter, instead of at the top:
 
-```ts filename="src/contexts/notifications/adapters/sns-text-messages.ts" {6}
+```ts filename="src/contexts/notifications/adapters/sns-text-messages.adapter.ts" {6}
 import { adapter } from "guardrayl";
 import { TextMessages } from "../ports/text-messages.ts";
 

@@ -463,7 +463,7 @@ database.exec(`
 
 One adapter file serves both ports, because both read the same table:
 
-```ts filename="src/contexts/tickets/adapters/sqlite-tickets.ts"
+```ts filename="src/contexts/tickets/adapters/sqlite-tickets.adapter.ts"
 import { adapter } from "guardrayl";
 import { database } from "~/database/sqlite.ts";
 import { Ticket } from "../domain/ticket.ts";
@@ -524,7 +524,7 @@ export const sqliteTicketLookup = adapter(TicketLookup, {
 
 The other two adapters are short:
 
-```ts filename="src/contexts/tickets/adapters/random-ticket-id-generator.ts"
+```ts filename="src/contexts/tickets/adapters/random-ticket-id-generator.adapter.ts"
 import { randomUUID } from "node:crypto";
 import { adapter, type Id } from "guardrayl";
 import { TicketIdGenerator } from "../ports/ticket-id-generator.ts";
@@ -534,7 +534,7 @@ export const randomTicketIdGenerator = adapter(TicketIdGenerator, {
 });
 ```
 
-```ts filename="src/contexts/notifications/adapters/console-staff-notifier.ts"
+```ts filename="src/contexts/notifications/adapters/console-staff-notifier.adapter.ts"
 import { adapter } from "guardrayl";
 import { StaffNotifier } from "../ports/staff-notifier.ts";
 
@@ -547,7 +547,7 @@ export const consoleStaffNotifier = adapter(StaffNotifier, {
 
 ## 8. Put it together
 
-`app.ts` is the only place that knows both the ports and the technology behind them. Authentication gets its own file, next to the roles, because the later tutorials change `app.ts`. `server.ts` starts the app, and stays the same:
+`app.ts` does not list the adapters. The app [finds](/docs/building-blocks/guards-and-ports#choosing-an-adapter) every one in a file named `adapters/<name>.adapter.ts`, and connects it to its port. Authentication gets its own file, next to the roles, because the later tutorials change `app.ts`. `server.ts` starts the app, and stays the same:
 
 ```ts filename="src/access/authenticate.ts"
 import type { Actor, EntryPointCall } from "guardrayl";
@@ -567,21 +567,9 @@ export function authenticate({ headers }: EntryPointCall): Actor | null {
 ```ts filename="src/app.ts"
 import { app } from "guardrayl";
 import { authenticate } from "./access/authenticate.ts";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
-import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";
-import {
-  sqliteTicketLookup,
-  sqliteTicketRepository,
-} from "./contexts/tickets/adapters/sqlite-tickets.ts";
 
 export const supportDesk = app({
   contexts: new URL("./contexts", import.meta.url),
-  adapters: [
-    sqliteTicketRepository,
-    sqliteTicketLookup,
-    randomTicketIdGenerator,
-    consoleStaffNotifier,
-  ],
   authenticate,
   onError: (error, call) => console.error(call.name, error),
 });

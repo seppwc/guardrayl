@@ -33,7 +33,7 @@ export const CredentialChecker = readPort<{
 }>("CredentialChecker");
 ```
 
-```ts filename="src/contexts/accounts/adapters/in-memory-credential-checker.ts"
+```ts filename="src/contexts/accounts/adapters/in-memory-credential-checker.adapter.ts"
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { adapter } from "guardrayl";
@@ -257,7 +257,6 @@ export const error = page({
 ```ts filename="src/app.ts"
 import { randomBytes } from "node:crypto";
 import { app, createCookieSession } from "guardrayl";
-import { inMemoryCredentialChecker } from "./contexts/accounts/adapters/in-memory-credential-checker.ts";
 
 const session = createCookieSession({
   // Without a fixed secret, restarting the app signs everyone out.
@@ -267,7 +266,6 @@ const session = createCookieSession({
 export const members = app({
   contexts: new URL("./contexts", import.meta.url),
   pages: new URL("./pages", import.meta.url),
-  adapters: [inMemoryCredentialChecker],
   session,
   sessionCommands: { signIn: "accounts.signIn", signOut: "accounts.signOut" },
   errorPage: "error",

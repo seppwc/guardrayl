@@ -138,7 +138,7 @@ If there is nothing to do, the list is empty, and that is a success. An error wo
 
 ## 3. Add the adapters
 
-```ts filename="src/contexts/tickets/adapters/postgres-stale-tickets.ts"
+```ts filename="src/contexts/tickets/adapters/postgres-stale-tickets.adapter.ts"
 import { adapter } from "guardrayl";
 import { connectionOf } from "~/database/postgres.ts";
 import { StaleTickets } from "../domain/stale-tickets.ts";
@@ -169,43 +169,14 @@ export const postgresStaleTicketsRepository = adapter(StaleTicketsRepository, ({
 
 The `UPDATE` is explained in [Change Many Things at Once](/docs/tutorials/bulk-changes#3-save-with-one-statement).
 
-```ts filename="src/contexts/tickets/adapters/system-clock.ts"
+```ts filename="src/contexts/tickets/adapters/system-clock.adapter.ts"
 import { adapter } from "guardrayl";
 import { Clock } from "../ports/clock.ts";
 
 export const systemClock = adapter(Clock, { now: () => new Date() });
 ```
 
-```ts filename="src/app.ts"
-import { app } from "guardrayl";
-import { authenticate } from "./access/authenticate.ts";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
-import { postgresCustomerTicketsRepository } from "./contexts/tickets/adapters/postgres-customer-tickets.ts";
-import { postgresStaleTicketsRepository } from "./contexts/tickets/adapters/postgres-stale-tickets.ts";
-import {
-  postgresTicketLookup,
-  postgresTicketRepository,
-} from "./contexts/tickets/adapters/postgres-tickets.ts";
-import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";
-import { systemClock } from "./contexts/tickets/adapters/system-clock.ts";
-import { transaction } from "./database/postgres.ts";
-
-export const supportDesk = app({
-  contexts: new URL("./contexts", import.meta.url),
-  adapters: [
-    postgresTicketRepository,
-    postgresTicketLookup,
-    postgresCustomerTicketsRepository,
-    postgresStaleTicketsRepository,
-    systemClock,
-    randomTicketIdGenerator,
-    consoleStaffNotifier,
-  ],
-  transaction,
-  authenticate,
-  onError: (error, call) => console.error(call.name, error),
-});
-```
+The app finds both by their file names, so `app.ts` stays the same.
 
 ## 4. Give the scheduler an identity
 

@@ -32,7 +32,7 @@ export const sendReceipt = subscriber({
 });
 ```
 
-```ts filename="src/contexts/notifications/adapters/console-mailer.ts"
+```ts filename="src/contexts/notifications/adapters/console-mailer.adapter.ts"
 import { adapter } from "guardrayl";
 import { Mailer } from "../ports/mailer.ts";
 
@@ -173,7 +173,7 @@ Several processes can also share an outbox, each with its own relay.
 
 ```ts
 import { SubscriberDispatcher } from "guardrayl/runtime";
-import { consoleMailer } from "../contexts/notifications/adapters/console-mailer.ts";
+import { consoleMailer } from "../contexts/notifications/adapters/console-mailer.adapter.ts";
 import { sendReceipt } from "../contexts/notifications/subscribers/send-receipt.subscriber.ts";
 
 const eventDispatcher = new SubscriberDispatcher({

@@ -2,7 +2,7 @@
 
 Store the [support desk](/docs/tutorials/support-desk) tickets as MongoDB documents. An aggregate is loaded and saved as a whole, which is also how a document works, so the mapping is direct.
 
-You will add two files and change `app.ts`.
+You will add two files, delete two, and add one option to `app.ts`.
 
 ## 1. Start MongoDB
 
@@ -38,7 +38,7 @@ It also **runs the command again** when MongoDB reports a temporary error, such 
 
 ## 3. Write the adapter
 
-```ts filename="src/contexts/tickets/adapters/mongo-tickets.ts"
+```ts filename="src/contexts/tickets/adapters/mongo-tickets.adapter.ts"
 import { MongoServerError, type ClientSession, type WithId } from "mongodb";
 import { adapter } from "guardrayl";
 import { database } from "~/database/mongo.ts";
@@ -126,32 +126,26 @@ docker exec support-desk-mongo mongosh support-desk --quiet --eval \
 
 ## 4. Swap the adapters
 
+The app would now find two adapters for each ticket port, and refuse to start. Delete the SQLite files:
+
+```bash
+rm src/contexts/tickets/adapters/sqlite-tickets.adapter.ts src/database/sqlite.ts
+```
+
+Then add the transaction:
+
 ```ts filename="src/app.ts"
 import { app } from "guardrayl";
 import { authenticate } from "./access/authenticate.ts";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
-import {
-  mongoTicketLookup,
-  mongoTicketRepository,
-} from "./contexts/tickets/adapters/mongo-tickets.ts";
-import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";
 import { transaction } from "./database/mongo.ts";
 
 export const supportDesk = app({
   contexts: new URL("./contexts", import.meta.url),
-  adapters: [
-    mongoTicketRepository,
-    mongoTicketLookup,
-    randomTicketIdGenerator,
-    consoleStaffNotifier,
-  ],
   transaction,
   authenticate,
   onError: (error, call) => console.error(call.name, error),
 });
 ```
-
-You can now delete `src/database/sqlite.ts` and `sqlite-tickets.ts`.
 
 ## 5. Try it
 

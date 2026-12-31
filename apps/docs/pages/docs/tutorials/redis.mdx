@@ -29,7 +29,7 @@ Without the `error` listener, a lost connection would stop the process.
 
 The cache is another adapter for the same `TicketLookup` port. It answers what it can, and passes the rest to the real one:
 
-```ts filename="src/contexts/tickets/adapters/redis-ticket-cache.ts"
+```ts filename="src/contexts/tickets/adapters/redis-ticket-cache.adapter.ts"
 import { adapter, type InferPortMethods, type PortAdapter } from "guardrayl";
 import { redis } from "~/database/redis.ts";
 import { Ticket, type TicketState } from "../domain/ticket.ts";
@@ -119,32 +119,20 @@ That is acceptable for display, but not for decisions. Commands always load thro
 ```ts filename="src/app.ts"
 import { app } from "guardrayl";
 import { authenticate } from "./access/authenticate.ts";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
-import {
-  postgresTicketLookup,
-  postgresTicketRepository,
-} from "./contexts/tickets/adapters/postgres-tickets.ts";
-import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";
-import {
-  cachedTicketLookup,
-  redisTicketCache,
-} from "./contexts/tickets/adapters/redis-ticket-cache.ts";
+import { postgresTicketLookup } from "./contexts/tickets/adapters/postgres-tickets.adapter.ts";
+import { cachedTicketLookup } from "./contexts/tickets/adapters/redis-ticket-cache.adapter.ts";
 import { transaction } from "./database/postgres.ts";
 
 export const supportDesk = app({
   contexts: new URL("./contexts", import.meta.url),
-  adapters: [
-    postgresTicketRepository,
-    cachedTicketLookup(postgresTicketLookup),
-    redisTicketCache,
-    randomTicketIdGenerator,
-    consoleStaffNotifier,
-  ],
+  adapters: [cachedTicketLookup(postgresTicketLookup)],
   transaction,
   authenticate,
   onError: (error, call) => console.error(call.name, error),
 });
 ```
+
+**Why list this one?** The app finds the other adapters, also `redisTicketCache`. For `TicketLookup` there is a choice to make, and the adapter in `adapters` [replaces the one that was found](/docs/building-blocks/guards-and-ports#choosing-an-adapter).
 
 `getTicket` and its guard are unchanged. They still ask `TicketLookup`, and do not know that a cache answers.
 

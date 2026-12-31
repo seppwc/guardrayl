@@ -4,16 +4,9 @@ An app has two parts: `app()` describes it, and `serve()` starts it as a `node:h
 
 ```ts filename="src/app.ts"
 import { app } from "guardrayl";
-import { consoleMailer } from "./contexts/notifications/adapters/console-mailer.ts";
-import {
-  inMemoryOrderLookup,
-  inMemoryOrderRepository,
-} from "./contexts/ordering/adapters/in-memory-orders.ts";
-import { randomOrderIdGenerator } from "./contexts/ordering/adapters/random-order-id-generator.ts";
 
 export const orderDesk = app({
   contexts: new URL("./contexts", import.meta.url),
-  adapters: [inMemoryOrderRepository, inMemoryOrderLookup, randomOrderIdGenerator, consoleMailer],
   // Demo only: replace with real credential checks.
   authenticate: (call) =>
     call.headers?.authorization === "Bearer demo"
@@ -34,7 +27,7 @@ console.log(`Listening on ${server.url}`);
 process.once("SIGTERM", () => void server.close());
 ```
 
-`guardrayl dev` and `guardrayl build` expect these file names. In development, the app finds your operations by reading `contexts/`. The [build](/docs/tools/cli#guardrayl-build) replaces that with a generated list. Keep `serve()` out of `app.ts`, so that other files can import the app without starting it.
+`guardrayl dev` and `guardrayl build` expect these file names. In development, the app finds your operations and adapters by reading `contexts/`. The [build](/docs/tools/cli#guardrayl-build) replaces that with a generated list. Keep `serve()` out of `app.ts`, so that other files can import the app without starting it.
 
 ## `app()`
 

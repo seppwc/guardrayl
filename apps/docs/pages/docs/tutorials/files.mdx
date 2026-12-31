@@ -195,7 +195,7 @@ export const listAttachments = query({
 
 ## 4. Connect S3
 
-```ts filename="src/contexts/tickets/adapters/s3-attachment-storage.ts"
+```ts filename="src/contexts/tickets/adapters/s3-attachment-storage.adapter.ts"
 import { randomUUID } from "node:crypto";
 import { GetObjectCommand, ListObjectsV2Command, S3Client } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
@@ -252,38 +252,9 @@ export const s3AttachmentStorage = adapter(AttachmentStorage, {
 
 One listing returns up to 1,000 files. For more, continue with its `NextContinuationToken`.
 
-## 5. Wire it up
+## 5. Try it
 
-```ts filename="src/app.ts"
-import { app } from "guardrayl";
-import { authenticate } from "./access/authenticate.ts";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
-import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";
-import { s3AttachmentStorage } from "./contexts/tickets/adapters/s3-attachment-storage.ts";
-import {
-  sqliteTicketLookup,
-  sqliteTicketRepository,
-} from "./contexts/tickets/adapters/sqlite-tickets.ts";
-
-export const supportDesk = app({
-  contexts: new URL("./contexts", import.meta.url),
-  adapters: [
-    sqliteTicketRepository,
-    sqliteTicketLookup,
-    s3AttachmentStorage,
-    randomTicketIdGenerator,
-    consoleStaffNotifier,
-  ],
-  authenticate,
-  onError: (error, call) => console.error(call.name, error),
-});
-```
-
-With another database, only add `s3AttachmentStorage` to the adapters you have.
-
-## 6. Try it
-
-Run `npx guardrayl check` and `npx guardrayl dev`. This script does what a browser would: it opens a ticket, asks for the form, and sends the file to storage:
+The app finds the new adapter by its file name, so `app.ts` stays the same. Run `npx guardrayl check` and `npx guardrayl dev`. This script does what a browser would: it opens a ticket, asks for the form, and sends the file to storage:
 
 ```ts filename="scripts/upload-attachment.ts"
 const APP_URL = process.env.APP_URL ?? "http://127.0.0.1:3000";

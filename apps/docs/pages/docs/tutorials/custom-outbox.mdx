@@ -143,23 +143,11 @@ export const sqliteOutbox: OutboxStore = {
 ```ts filename="src/app.ts"
 import { app } from "guardrayl";
 import { authenticate } from "./access/authenticate.ts";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
-import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";
-import {
-  sqliteTicketLookup,
-  sqliteTicketRepository,
-} from "./contexts/tickets/adapters/sqlite-tickets.ts";
 import { sqliteOutbox } from "./database/sqlite-outbox.ts";
 import { sqliteTransaction } from "./database/sqlite-transaction.ts";
 
 export const supportDesk = app({
   contexts: new URL("./contexts", import.meta.url),
-  adapters: [
-    sqliteTicketRepository,
-    sqliteTicketLookup,
-    randomTicketIdGenerator,
-    consoleStaffNotifier,
-  ],
   transaction: sqliteTransaction,
   outbox: { store: sqliteOutbox },
   authenticate,

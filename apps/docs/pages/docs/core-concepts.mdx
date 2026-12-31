@@ -133,7 +133,7 @@ export const TicketRepository = repository(Ticket);
 **2. The adapter says how.** The first argument names the port that it implements.
 
 ```ts
-// tickets/adapters/sqlite-tickets.ts
+// tickets/adapters/sqlite-tickets.adapter.ts
 export const sqliteTicketRepository = adapter(TicketRepository, {
   async get(id) {
     const row = selectById.get(id);
@@ -145,11 +145,11 @@ export const sqliteTicketRepository = adapter(TicketRepository, {
 });
 ```
 
-**3. `app()` connects them.** List the adapter, or name its file `sqlite-tickets.adapter.ts` so that the app [finds it](/docs/building-blocks/guards-and-ports#choosing-an-adapter). If an operation needs a port that has no adapter, the app does not start.
+**3. `app()` connects them.** It [finds the adapter](/docs/building-blocks/guards-and-ports#choosing-an-adapter), because its file is named `<name>.adapter.ts`. If an operation needs a port that has no adapter, the app does not start.
 
 ```ts
 // app.ts
-export const supportDesk = app({ contexts, adapters: [sqliteTicketRepository /* , ... */] });
+export const supportDesk = app({ contexts });
 ```
 
 **4. The operation uses the port.** It never imports the adapter.

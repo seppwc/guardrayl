@@ -97,22 +97,10 @@ And add the store to the app:
 import { postgresIdempotency } from "@guardrayl/postgres";
 import { app } from "guardrayl";
 import { authenticate } from "./access/authenticate.ts";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
-import {
-  postgresTicketLookup,
-  postgresTicketRepository,
-} from "./contexts/tickets/adapters/postgres-tickets.ts";
-import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";
 import { transaction } from "./database/postgres.ts";
 
 export const supportDesk = app({
   contexts: new URL("./contexts", import.meta.url),
-  adapters: [
-    postgresTicketRepository,
-    postgresTicketLookup,
-    randomTicketIdGenerator,
-    consoleStaffNotifier,
-  ],
   transaction,
   idempotency: postgresIdempotency(),
   authenticate,
