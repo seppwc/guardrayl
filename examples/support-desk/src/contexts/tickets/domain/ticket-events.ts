@@ -1,4 +1,4 @@
-import { event, t } from "@onacea/core";
+import { event, t } from "guardrayl";
 
 export const TicketOpened = event(
   "TicketOpened",

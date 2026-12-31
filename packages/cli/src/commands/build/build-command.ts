@@ -4,7 +4,7 @@ import {
   buildProject,
   type BuildContextPackageResult,
   type BuildProjectResult,
-} from "@onacea/compiler";
+} from "@guardrayl/compiler";
 import {
   EXIT_SUCCESS,
   type CliCommand,

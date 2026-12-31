@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { ContextLayout, SiteLayout, type ContextFile } from "@onacea/core/internal";
+import { ContextLayout, SiteLayout, type ContextFile } from "guardrayl/internal";
 import ts from "typescript";
 import type { CheckRule, Diagnostic, RuleContext } from "../program";
 import {
@@ -297,7 +297,7 @@ export const contextLayoutRule: CheckRule = (ctx) => {
         rule: RULE_NAME,
         message:
           "The contexts directory does not exist, so there is nothing to check.",
-        fix: "Create it with: onacea new context <name>",
+        fix: "Create it with: guardrayl new context <name>",
       },
     ];
   }

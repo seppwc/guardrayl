@@ -40,10 +40,10 @@ export class CommandLine {
       "--help",
     ];
     return [
-      `onacea v${this.version}`,
+      `guardrayl v${this.version}`,
       "",
       "Usage:",
-      ...usage.map((line) => `  onacea ${line}`),
+      ...usage.map((line) => `  guardrayl ${line}`),
       "",
     ].join("\n");
   }

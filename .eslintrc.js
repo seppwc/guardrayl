@@ -2,6 +2,6 @@
 /** @type {import("eslint").Linter.Config} */
 module.exports = {
   root: true,
-  extends: ["@onacea/eslint-config/library.js"],
+  extends: ["@guardrayl/eslint-config/library.js"],
   ignorePatterns: ["apps/**", "packages/**"],
 };

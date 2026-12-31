@@ -29,7 +29,7 @@ interface ToolReply {
   };
 }
 
-describe("onacea mcp", { timeout: TEST_TIMEOUT_MS }, () => {
+describe("guardrayl mcp", { timeout: TEST_TIMEOUT_MS }, () => {
   const tempDirs: string[] = [];
   const servers: ChildProcessWithoutNullStreams[] = [];
 
@@ -46,9 +46,9 @@ describe("onacea mcp", { timeout: TEST_TIMEOUT_MS }, () => {
     const projectDir = createProject();
     const callTool = startServer(projectDir);
 
-    const before = await callTool("onacea_check");
-    replaceInOperation(projectDir, '"Hello, Onacea"', '"Goodbye"');
-    const after = await callTool("onacea_check");
+    const before = await callTool("guardrayl_check");
+    replaceInOperation(projectDir, '"Hello, Guardrayl"', '"Goodbye"');
+    const after = await callTool("guardrayl_check");
 
     expect(JSON.parse(before.result.content[0].text)).toMatchObject({
       ok: true,
@@ -68,7 +68,7 @@ describe("onacea mcp", { timeout: TEST_TIMEOUT_MS }, () => {
     );
     const callTool = startServer(projectDir);
 
-    const { result } = await callTool("onacea_schema");
+    const { result } = await callTool("guardrayl_schema");
 
     expect(JSON.parse(result.content[0].text)).toMatchObject({
       "greeting.sayHello": { output: { greeting: "string" } },
@@ -83,7 +83,7 @@ describe("onacea mcp", { timeout: TEST_TIMEOUT_MS }, () => {
     );
     const callTool = startServer(projectDir);
 
-    const { result } = await callTool("onacea_schema");
+    const { result } = await callTool("guardrayl_schema");
 
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain("no database");
@@ -93,7 +93,7 @@ describe("onacea mcp", { timeout: TEST_TIMEOUT_MS }, () => {
     const projectDir = createProject();
     const callTool = startServer(projectDir);
 
-    const { result } = await callTool("onacea_new", {
+    const { result } = await callTool("guardrayl_new", {
       kind: "port",
       name: "greeting/clock",
     });
@@ -109,10 +109,10 @@ describe("onacea mcp", { timeout: TEST_TIMEOUT_MS }, () => {
     [{ kind: "app", name: "desk" }, "kind must be one of: context, aggregate"],
     [{ kind: "port" }, "name must be a string."],
     [{ kind: "port", name: "../../clock" }, "Invalid"],
-  ])("rejects onacea_new with %j", async (toolArguments, message) => {
+  ])("rejects guardrayl_new with %j", async (toolArguments, message) => {
     const callTool = startServer(createProject());
 
-    const { result } = await callTool("onacea_new", toolArguments);
+    const { result } = await callTool("guardrayl_new", toolArguments);
 
     expect(result.isError).toBe(true);
     expect(result.content[0].text).toContain(message);
@@ -121,7 +121,7 @@ describe("onacea mcp", { timeout: TEST_TIMEOUT_MS }, () => {
   it("explains the conventions", async () => {
     const callTool = startServer(createProject());
 
-    const { result } = await callTool("onacea_guide");
+    const { result } = await callTool("guardrayl_guide");
 
     expect(result.content[0].text).toContain("## Where code goes");
   });
@@ -133,7 +133,7 @@ describe("onacea mcp", { timeout: TEST_TIMEOUT_MS }, () => {
     const running = new CliProcess(BIN_PATH, 1_500).run(["openapi"], projectDir);
 
     await expect(running).rejects.toThrow(
-      '"onacea openapi" did not finish in 1500 ms.',
+      '"guardrayl openapi" did not finish in 1500 ms.',
     );
   });
 
@@ -172,16 +172,16 @@ describe("onacea mcp", { timeout: TEST_TIMEOUT_MS }, () => {
   }
 
   function createProject(): string {
-    const projectDir = mkdtempSync(join(tmpdir(), "onacea-mcp-test-"));
+    const projectDir = mkdtempSync(join(tmpdir(), "guardrayl-mcp-test-"));
     tempDirs.push(projectDir);
     cpSync(join(CLI_PACKAGE_ROOT, "test/fixtures/minimal-app"), projectDir, {
       recursive: true,
     });
     rmSync(join(projectDir, "src/server.ts"));
-    mkdirSync(join(projectDir, "node_modules/@onacea"), { recursive: true });
+    mkdirSync(join(projectDir, "node_modules"), { recursive: true });
     symlinkSync(
       resolve(CLI_PACKAGE_ROOT, "../core"),
-      join(projectDir, "node_modules/@onacea/core"),
+      join(projectDir, "node_modules/guardrayl"),
       "dir",
     );
     return projectDir;

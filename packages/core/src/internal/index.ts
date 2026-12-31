@@ -1,6 +1,6 @@
 /**
  * What the compiler and the CLI need to know about an app. This is not public API and can change in
- * any release, so only packages that need the same version of `@onacea/core` may import it.
+ * any release, so only packages that need the same version of `guardrayl` may import it.
  */
 export {
   CONTEXT_FOLDERS,

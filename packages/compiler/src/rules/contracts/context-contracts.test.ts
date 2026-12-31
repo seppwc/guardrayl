@@ -1,14 +1,14 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { ImportAliases } from "@onacea/core/internal";
+import { ImportAliases } from "guardrayl/internal";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkProject } from "../../index";
 
 const CORE_ENTRY = resolve(__dirname, "../../../../core/src/index.ts");
 
 const SCHEMAS = `
-  import { t } from "@onacea/core";
+  import { t } from "guardrayl";
   export const findSchema = {
     input: t.object({ id: t.string() }),
     output: t.object({ name: t.string() }),
@@ -16,12 +16,12 @@ const SCHEMAS = `
   };
 `;
 const INDEX = `
-  import { contract } from "@onacea/core";
+  import { contract } from "guardrayl";
   import { findSchema } from "./schemas";
   export const Accounts = contract("accounts", { methods: { find: findSchema } });
 `;
 const QUERY = `
-  import { query } from "@onacea/core";
+  import { query } from "guardrayl";
   import { findSchema } from "../schemas";
   export const findAccount = query({
     schema: findSchema,
@@ -32,11 +32,11 @@ const QUERY = `
   });
 `;
 const PORT = `
-  import { readPort } from "@onacea/core";
+  import { readPort } from "guardrayl";
   export const NameLookup = readPort<{ nameOf(id: string): Promise<string> }>("NameLookup");
 `;
 const ADAPTER = `
-  import { adapter } from "@onacea/core";
+  import { adapter } from "guardrayl";
   import { Accounts } from "@/accounts";
   import { NameLookup } from "../ports/name-lookup";
   export const names = adapter(
@@ -70,13 +70,13 @@ describe("contracts", () => {
     const diagnostics = check({
       ...PROJECT,
       "accounts/events.ts":
-        'import { event, t } from "@onacea/core";\nexport const AccountClosed = event("AccountClosed", t.object({ id: t.string() }));\n',
+        'import { event, t } from "guardrayl";\nexport const AccountClosed = event("AccountClosed", t.object({ id: t.string() }));\n',
       "accounts/index.ts": INDEX.replace("{ methods", "{ events: { AccountClosed }, methods").replace(
         'from "./schemas";',
         'from "./schemas";\nimport { AccountClosed } from "./events";',
       ),
       "tickets/subscribers/close-tickets.subscriber.ts": `
-        import { subscriber } from "@onacea/core";
+        import { subscriber } from "guardrayl";
         import { Accounts } from "@/accounts";
         export const closeTickets = subscriber({
           on: Accounts.events.AccountClosed,
@@ -116,9 +116,9 @@ describe("contracts", () => {
   it("warns about an event from the events.ts of another context until 1.0.0", () => {
     const files = {
       "accounts/events.ts":
-        'import { event, t } from "@onacea/core";\nexport const Closed = event("Closed", t.object({ id: t.string() }));\n',
+        'import { event, t } from "guardrayl";\nexport const Closed = event("Closed", t.object({ id: t.string() }));\n',
       "tickets/subscribers/close-tickets.subscriber.ts": `
-        import { subscriber } from "@onacea/core";
+        import { subscriber } from "guardrayl";
         import { Closed } from "@/accounts/events";
         export const closeTickets = subscriber({ on: Closed, uses: {}, run() {} });
       `,
@@ -293,7 +293,7 @@ describe("contracts", () => {
   }
 
   function createProject(files: Readonly<Record<string, string>>): string {
-    const projectDir = mkdtempSync(join(tmpdir(), "onacea-context-contracts-"));
+    const projectDir = mkdtempSync(join(tmpdir(), "guardrayl-context-contracts-"));
     tempDirs.push(projectDir);
     const compilerOptions = {
       target: "ES2022",
@@ -304,12 +304,12 @@ describe("contracts", () => {
       skipLibCheck: true,
       types: [],
       lib: ["ES2023", "DOM"],
-      paths: { "@onacea/core": [CORE_ENTRY], ...ImportAliases.tsconfigPaths },
+      paths: { "guardrayl": [CORE_ENTRY], ...ImportAliases.tsconfigPaths },
     };
     const project = {
       "tsconfig.json": JSON.stringify({ compilerOptions, include: ["src"] }),
       "src/access/roles.ts":
-        'import { defineRoles } from "@onacea/core";\nexport const roles = defineRoles("staff");\n',
+        'import { defineRoles } from "guardrayl";\nexport const roles = defineRoles("staff");\n',
       ...Object.fromEntries(
         Object.entries(files).map(([path, content]) => [`src/contexts/${path}`, content]),
       ),

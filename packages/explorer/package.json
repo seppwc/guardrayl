@@ -1,6 +1,6 @@
 {
-  "name": "@onacea/explorer",
-  "description": "A page to read and try the operations of an Onacea app",
+  "name": "@guardrayl/explorer",
+  "description": "A page to read and try the operations of a Guardrayl app",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.1.0",
   "private": false,
@@ -39,13 +39,13 @@
     "dev": "unbuild --stub"
   },
   "peerDependencies": {
-    "@onacea/core": "workspace:^"
+    "guardrayl": "workspace:^"
   },
   "devDependencies": {
-    "@onacea/eslint-config": "workspace:*",
-    "@onacea/typescript-config": "workspace:*",
+    "@guardrayl/eslint-config": "workspace:*",
+    "@guardrayl/typescript-config": "workspace:*",
     "eslint": "^8.57.1",
-    "@onacea/core": "workspace:*",
+    "guardrayl": "workspace:*",
     "typescript": "^5.9.3",
     "unbuild": "^2.0.0"
   }

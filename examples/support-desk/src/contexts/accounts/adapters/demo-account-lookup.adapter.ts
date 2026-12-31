@@ -1,4 +1,4 @@
-import { adapter } from "@onacea/core";
+import { adapter } from "guardrayl";
 import { demoPeople } from "~/demo-people.ts";
 import { AccountLookup } from "../ports/account-lookup.ts";
 

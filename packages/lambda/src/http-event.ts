@@ -1,4 +1,4 @@
-import type { HttpRequest, HttpResponse } from "@onacea/core";
+import type { HttpRequest, HttpResponse } from "guardrayl";
 
 const PAYLOAD_VERSION = "2.0";
 

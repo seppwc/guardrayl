@@ -11,7 +11,7 @@ importers:
       '@changesets/cli':
         specifier: ^3.1.0
         version: 3.2.0
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:packages/eslint-config
       '@types/node':
@@ -84,37 +84,34 @@ importers:
       '@google-cloud/pubsub':
         specifier: ^6.0.0
         version: 6.5.2
-      '@onacea/cli':
+      '@guardrayl/cli':
         specifier: workspace:*
         version: link:../../packages/cli
-      '@onacea/cloud-function':
+      '@guardrayl/cloud-function':
         specifier: workspace:*
         version: link:../../packages/cloud-function
-      '@onacea/compiler':
+      '@guardrayl/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@onacea/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@onacea/explorer':
+      '@guardrayl/explorer':
         specifier: workspace:*
         version: link:../../packages/explorer
-      '@onacea/jwt':
+      '@guardrayl/jwt':
         specifier: workspace:*
         version: link:../../packages/jwt
-      '@onacea/lambda':
+      '@guardrayl/lambda':
         specifier: workspace:*
         version: link:../../packages/lambda
-      '@onacea/mongo':
+      '@guardrayl/mongo':
         specifier: workspace:*
         version: link:../../packages/mongo
-      '@onacea/opentelemetry':
+      '@guardrayl/opentelemetry':
         specifier: workspace:*
         version: link:../../packages/opentelemetry
-      '@onacea/postgres':
+      '@guardrayl/postgres':
         specifier: workspace:*
         version: link:../../packages/postgres
-      '@onacea/swagger':
+      '@guardrayl/swagger':
         specifier: workspace:*
         version: link:../../packages/swagger
       '@types/node':
@@ -123,6 +120,9 @@ importers:
       '@types/pg':
         specifier: ^8.0.0
         version: 8.23.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../../packages/core
       mongodb:
         specifier: ^7.0.0
         version: 7.10.1
@@ -138,14 +138,14 @@ importers:
 
   examples/support-desk:
     dependencies:
-      '@onacea/core':
+      guardrayl:
         specifier: workspace:*
         version: link:../../packages/core
     devDependencies:
-      '@onacea/cli':
+      '@guardrayl/cli':
         specifier: workspace:*
         version: link:../../packages/cli
-      '@onacea/compiler':
+      '@guardrayl/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
       '@types/node':
@@ -157,25 +157,25 @@ importers:
 
   packages/cli:
     dependencies:
-      '@onacea/compiler':
+      '@guardrayl/compiler':
         specifier: workspace:*
         version: link:../compiler
     devDependencies:
-      '@onacea/core':
-        specifier: workspace:*
-        version: link:../core
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/rpc-client':
+      '@guardrayl/rpc-client':
         specifier: workspace:*
         version: link:../rpc-client
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -188,18 +188,18 @@ importers:
       '@google-cloud/functions-framework':
         specifier: ^4.0.0
         version: 4.0.1
-      '@onacea/core':
-        specifier: workspace:*
-        version: link:../core
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -213,28 +213,28 @@ importers:
         specifier: ^5.9.3 || ^6.0.0
         version: 5.9.3
     devDependencies:
-      '@onacea/core':
-        specifier: workspace:*
-        version: link:../core
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       unbuild:
         specifier: ^2.0.0
         version: 2.0.0(typescript@5.9.3)
 
   packages/core:
     devDependencies:
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
@@ -273,18 +273,18 @@ importers:
 
   packages/explorer:
     devDependencies:
-      '@onacea/core':
-        specifier: workspace:*
-        version: link:../core
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -298,18 +298,18 @@ importers:
         specifier: ^6.0.0
         version: 6.3.1
     devDependencies:
-      '@onacea/core':
-        specifier: workspace:*
-        version: link:../core
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -319,18 +319,18 @@ importers:
 
   packages/lambda:
     devDependencies:
-      '@onacea/core':
-        specifier: workspace:*
-        version: link:../core
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -340,18 +340,18 @@ importers:
 
   packages/mongo:
     devDependencies:
-      '@onacea/core':
-        specifier: workspace:*
-        version: link:../core
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       mongodb:
         specifier: ^7.0.0
         version: 7.10.1
@@ -367,13 +367,10 @@ importers:
 
   packages/opentelemetry:
     devDependencies:
-      '@onacea/core':
-        specifier: workspace:*
-        version: link:../core
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       '@opentelemetry/api':
@@ -388,6 +385,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -400,13 +400,10 @@ importers:
       '@electric-sql/pglite':
         specifier: ^0.6.4
         version: 0.6.4
-      '@onacea/core':
-        specifier: workspace:*
-        version: link:../core
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       '@types/pg':
@@ -415,6 +412,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       pg:
         specifier: ^8.0.0
         version: 8.23.1
@@ -427,10 +427,10 @@ importers:
 
   packages/rpc-client:
     devDependencies:
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
@@ -449,18 +449,18 @@ importers:
         specifier: ^5.36.0
         version: 5.36.0
     devDependencies:
-      '@onacea/core':
-        specifier: workspace:*
-        version: link:../core
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -472,22 +472,22 @@ importers:
 
   packages/typescript-plugin:
     dependencies:
-      '@onacea/compiler':
+      '@guardrayl/compiler':
         specifier: workspace:*
         version: link:../compiler
     devDependencies:
-      '@onacea/core':
-        specifier: workspace:*
-        version: link:../core
-      '@onacea/eslint-config':
+      '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@onacea/typescript-config':
+      '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3

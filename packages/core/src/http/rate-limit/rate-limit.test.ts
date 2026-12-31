@@ -7,12 +7,12 @@ import {
   serve,
   t,
   type AppOptions,
-  type OnaceaServer,
+  type GuardraylServer,
 } from "../../index";
 import type { RateLimitedRequest } from "./rate-limit";
 
 describe("rateLimit", () => {
-  let server: OnaceaServer | undefined;
+  let server: GuardraylServer | undefined;
 
   afterEach(async () => {
     await server?.close();

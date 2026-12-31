@@ -1,7 +1,7 @@
 ---
-"@onacea/core": minor
-"@onacea/postgres": minor
-"@onacea/mongo": minor
+"guardrayl": minor
+"@guardrayl/postgres": minor
+"@guardrayl/mongo": minor
 ---
 
 Give adapters the transaction, and tell them which request they work for.

@@ -28,11 +28,11 @@ describe("the built entry points", () => {
   it.each([
     [
       "module",
-      `import ${NAMES} from "@onacea/core"; import { OperationExecutor } from "@onacea/core/runtime";`,
+      `import ${NAMES} from "guardrayl"; import { OperationExecutor } from "guardrayl/runtime";`,
     ],
     [
       "commonjs",
-      `const ${NAMES} = require("@onacea/core"); const { OperationExecutor } = require("@onacea/core/runtime");`,
+      `const ${NAMES} = require("guardrayl"); const { OperationExecutor } = require("guardrayl/runtime");`,
     ],
   ])("accept each other's results as %s", (format, imports) => {
     const output = execFileSync(

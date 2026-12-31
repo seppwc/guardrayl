@@ -11,7 +11,7 @@ import {
   readPort,
   serve,
   t,
-  type OnaceaServer,
+  type GuardraylServer,
   type Renderer,
 } from "../../index";
 
@@ -27,7 +27,7 @@ interface CustomVNode {
 }
 
 describe("serve pages and /public/*", () => {
-  const activeServers: OnaceaServer[] = [];
+  const activeServers: GuardraylServer[] = [];
   const tempDirs: string[] = [];
 
   afterEach(async () => {
@@ -188,7 +188,7 @@ describe("serve pages and /public/*", () => {
     expect(html).toBe("<p>Welcome Grace</p>");
   });
 
-  async function startPageServer(): Promise<OnaceaServer> {
+  async function startPageServer(): Promise<GuardraylServer> {
     const templatePath = join(await createTempDir(), "hello.html");
     await writeFile(templatePath, "<main><h1>{{ greeting }}</h1></main>", "utf8");
 
@@ -253,7 +253,7 @@ describe("serve pages and /public/*", () => {
     return server;
   }
 
-  async function startSiteServer(): Promise<OnaceaServer> {
+  async function startSiteServer(): Promise<GuardraylServer> {
     const titled = (title: string) =>
       page({
         access: "public",
@@ -274,7 +274,7 @@ describe("serve pages and /public/*", () => {
     return server;
   }
 
-  async function startPublicFileServer(): Promise<OnaceaServer> {
+  async function startPublicFileServer(): Promise<GuardraylServer> {
     const root = await createTempDir();
     const publicDir = join(root, "public");
     await mkdir(join(publicDir, "nested"), { recursive: true });
@@ -291,7 +291,7 @@ describe("serve pages and /public/*", () => {
   }
 
   async function createTempDir(): Promise<string> {
-    const dir = await mkdtemp(join(tmpdir(), "onacea-page-srv-"));
+    const dir = await mkdtemp(join(tmpdir(), "guardrayl-page-srv-"));
     tempDirs.push(dir);
     return dir;
   }

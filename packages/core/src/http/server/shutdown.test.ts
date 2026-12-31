@@ -8,7 +8,7 @@ import {
   serve,
   t,
   type AppOptions,
-  type OnaceaServer,
+  type GuardraylServer,
   event,
   subscriber,
 } from "../../index";
@@ -18,7 +18,7 @@ const Work = readPort<{ finish(): Promise<void> }>("Work");
 const OrderPlaced = event("OrderPlaced", t.object({}));
 
 describe("close()", () => {
-  let server: OnaceaServer | undefined;
+  let server: GuardraylServer | undefined;
 
   afterEach(() => server?.close());
 

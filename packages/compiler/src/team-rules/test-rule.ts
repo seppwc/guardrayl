@@ -1,11 +1,11 @@
 import { join, relative, resolve, sep } from "node:path";
-import type { RuleTester } from "@onacea/core/rules";
+import type { RuleTester } from "guardrayl/rules";
 import ts from "typescript";
 import { createDefaultOptions, toRuleContext } from "../program";
 import { runTeamRule } from "./run-team-rule";
 
 /** Never created. In the current directory, so that the code can import installed packages. */
-const TEST_PROJECT = ".onacea-rule-test";
+const TEST_PROJECT = ".guardrayl-rule-test";
 
 function createHost(
   files: ReadonlyMap<string, string>,
@@ -28,7 +28,7 @@ function createHost(
   };
 }
 
-/** Does the work of `testRule()` in `@onacea/core/rules`, which describes it. */
+/** Does the work of `testRule()` in `guardrayl/rules`, which describes it. */
 export const testRule: RuleTester = (rule, files) => {
   const projectRoot = resolve(TEST_PROJECT);
   const contents = new Map(

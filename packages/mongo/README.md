@@ -1,10 +1,10 @@
-# `@onacea/mongo`
+# `@guardrayl/mongo`
 
-MongoDB transactions, outbox, idempotency keys, and saga store for Onacea.
+MongoDB transactions, outbox, idempotency keys, and saga store for Guardrayl.
 
 ```ts
-import { mongoOutbox, mongoTransaction } from "@onacea/mongo";
-import { app } from "@onacea/core";
+import { mongoOutbox, mongoTransaction } from "@guardrayl/mongo";
+import { app } from "guardrayl";
 import { MongoClient } from "mongodb";
 
 const client = new MongoClient(process.env.MONGODB_URL ?? "mongodb://127.0.0.1:27017/shop");
@@ -17,9 +17,9 @@ export const application = app({
 ```
 
 - `mongoTransaction(client)` — runs each command, subscriber, and saga step in a transaction. Adapters receive a `ClientSession` as `tx`, and must pass it to every read and write as `{ session }`
-- `mongoOutbox(database)` — stores events in the collection `onacea_outbox`
-- `mongoIdempotency(database)` — remembers commands that were sent with an `Idempotency-Key`, in the collection `onacea_idempotency`
-- `mongoSagas(database)` — stores the progress of [sagas](../../apps/docs/pages/docs/building-blocks/sagas.mdx) in the collection `onacea_sagas`, for `sagas: { store: mongoSagas(database) }`
+- `mongoOutbox(database)` — stores events in the collection `guardrayl_outbox`
+- `mongoIdempotency(database)` — remembers commands that were sent with an `Idempotency-Key`, in the collection `guardrayl_idempotency`
+- `mongoSagas(database)` — stores the progress of [sagas](../../apps/docs/pages/docs/building-blocks/sagas.mdx) in the collection `guardrayl_sagas`, for `sagas: { store: mongoSagas(database) }`
 
 Use the same client for all of them, and for your repositories.
 
@@ -39,13 +39,13 @@ By default, MongoDB ends a transaction that takes longer than 60 seconds.
 MongoDB creates the collections when they are first used. Create this index for the outbox, for example in a migration, or each search for an event reads the whole collection:
 
 ```js
-db.onacea_outbox.createIndex({ abandonedAt: 1, availableAt: 1, position: 1 });
+db.guardrayl_outbox.createIndex({ abandonedAt: 1, availableAt: 1, position: 1 });
 ```
 
 To forget idempotency keys after a day, add an index that expires them:
 
 ```js
-db.onacea_idempotency.createIndex({ createdAt: 1 }, { expireAfterSeconds: 86400 });
+db.guardrayl_idempotency.createIndex({ createdAt: 1 }, { expireAfterSeconds: 86400 });
 ```
 
 See the [MongoDB tutorial](../../apps/docs/pages/docs/tutorials/mongodb.mdx) for a complete setup.

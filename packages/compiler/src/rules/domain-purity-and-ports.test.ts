@@ -41,10 +41,10 @@ describe("domain-purity and port-usage rules", () => {
   });
 
   it.each([
-    ["domain/order.ts", "@onacea/core/internal"],
-    ["domain/order.ts", "@onacea/core/runtime"],
-    ["operations/place-order.op.ts", "@onacea/core/internal"],
-    ["operations/place-order.op.ts", "@onacea/core/runtime"],
+    ["domain/order.ts", "guardrayl/internal"],
+    ["domain/order.ts", "guardrayl/runtime"],
+    ["operations/place-order.op.ts", "guardrayl/internal"],
+    ["operations/place-order.op.ts", "guardrayl/runtime"],
   ])("rejects in %s an import of %s", (path, entryPoint) => {
     const projectDir = createTempProject(tempDirs, {
       [`src/contexts/ordering/${path}`]: `import { something } from "${entryPoint}";`,
@@ -55,10 +55,10 @@ describe("domain-purity and port-usage rules", () => {
     expect(messages).toContainEqual(expect.stringContaining(`"${entryPoint}"`));
   });
 
-  it("allows @onacea/core/runtime in adapters and outside contexts", () => {
+  it("allows guardrayl/runtime in adapters and outside contexts", () => {
     const projectDir = createTempProject(tempDirs, {
-      "src/contexts/ordering/adapters/context-files.ts": 'import { loadContexts } from "@onacea/core/runtime";',
-      "src/relay.ts": 'import { OutboxRelay } from "@onacea/core/runtime";',
+      "src/contexts/ordering/adapters/context-files.ts": 'import { loadContexts } from "guardrayl/runtime";',
+      "src/relay.ts": 'import { OutboxRelay } from "guardrayl/runtime";',
     });
 
     const diagnostics = checkProject(projectDir, { typeCheck: false });
@@ -69,7 +69,7 @@ describe("domain-purity and port-usage rules", () => {
   it("allows pure domain code including deterministic Date(timestamp)", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/domain/order.ts": `
-        import { aggregate, t } from "@onacea/core";
+        import { aggregate, t } from "guardrayl";
         export const Order = aggregate("Order", {
           state: t.object({ id: t.id("order"), createdAt: t.date() }),
           errors: {},
@@ -89,7 +89,7 @@ describe("domain-purity and port-usage rules", () => {
   it("rejects repository or write port in query/page", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/domain/order.ts": `
-        import { aggregate, t } from "@onacea/core";
+        import { aggregate, t } from "guardrayl";
         export const Order = aggregate("Order", {
           state: t.object({ id: t.id("order") }),
           errors: {},
@@ -97,14 +97,14 @@ describe("domain-purity and port-usage rules", () => {
         });
       `,
       "src/contexts/ordering/ports/order-ports.ts": `
-        import { writePort, readPort, repository } from "@onacea/core";
+        import { writePort, readPort, repository } from "guardrayl";
         import { Order } from "../domain/order";
         export const orderRepo = repository(Order);
         export const emailPort = writePort<{ send(): Promise<void> }>("EmailPort");
         export const orderViews = readPort<{ byId(id: string): Promise<string | null> }>("OrderViews");
       `,
       "src/contexts/ordering/operations/get-order.op.ts": `
-        import { query, t } from "@onacea/core";
+        import { query, t } from "guardrayl";
         import { emailPort, orderRepo, orderViews } from "../ports/order-ports";
         export const getOrder = query({
           access: "public",
@@ -121,7 +121,7 @@ describe("domain-purity and port-usage rules", () => {
         });
       `,
       "src/contexts/ordering/pages/orders.page.ts": `
-        import { page, t } from "@onacea/core";
+        import { page, t } from "guardrayl";
         import { orderRepo, orderViews } from "../ports/order-ports";
         export const orders = page({
           access: "public",
@@ -149,7 +149,7 @@ describe("domain-purity and port-usage rules", () => {
   it("rejects saving more than one aggregate in a command", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/domain/order.ts": `
-        import { aggregate, t } from "@onacea/core";
+        import { aggregate, t } from "guardrayl";
         export const Order = aggregate("Order", {
           state: t.object({ id: t.id("order") }),
           errors: {},
@@ -162,13 +162,13 @@ describe("domain-purity and port-usage rules", () => {
         });
       `,
       "src/contexts/ordering/ports/order-ports.ts": `
-        import { repository } from "@onacea/core";
+        import { repository } from "guardrayl";
         import { Order, Payment } from "../domain/order";
         export const orderRepo = repository(Order);
         export const paymentRepo = repository(Payment);
       `,
       "src/contexts/ordering/operations/two-saves.op.ts": `
-        import { command, t } from "@onacea/core";
+        import { command, t } from "guardrayl";
         import { Order, Payment } from "../domain/order";
         import { orderRepo, paymentRepo } from "../ports/order-ports";
         export const twoSaves = command({
@@ -201,7 +201,7 @@ describe("domain-purity and port-usage rules", () => {
   it("allows saving a single aggregate alongside non-repository write port calls", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/domain/order.ts": `
-        import { aggregate, t } from "@onacea/core";
+        import { aggregate, t } from "guardrayl";
         export const Order = aggregate("Order", {
           state: t.object({ id: t.id("order") }),
           errors: {},
@@ -209,13 +209,13 @@ describe("domain-purity and port-usage rules", () => {
         });
       `,
       "src/contexts/ordering/ports/order-ports.ts": `
-        import { writePort, repository } from "@onacea/core";
+        import { writePort, repository } from "guardrayl";
         import { Order } from "../domain/order";
         export const orderRepo = repository(Order);
         export const auditPort = writePort<{ save(msg: string): Promise<void> }>("AuditPort");
       `,
       "src/contexts/ordering/operations/one-save.op.ts": `
-        import { command, t } from "@onacea/core";
+        import { command, t } from "guardrayl";
         import { Order } from "../domain/order";
         import { auditPort, orderRepo } from "../ports/order-ports";
         export const oneSave = command({
@@ -245,7 +245,7 @@ describe("domain-purity and port-usage rules", () => {
   it("rejects actor.role in page load", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/pages/admin.page.ts": `
-        import { page, t } from "@onacea/core";
+        import { page, t } from "guardrayl";
         export const admin = page({
           access: "public",
           input: t.object({}),
@@ -270,7 +270,7 @@ describe("domain-purity and port-usage rules", () => {
   it("rejects ctx.actor.role in page load", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/pages/admin.page.ts": `
-        import { page, t } from "@onacea/core";
+        import { page, t } from "guardrayl";
         export const admin = page({
           access: "public",
           input: t.object({}),
@@ -323,7 +323,7 @@ describe("domain-purity and port-usage rules", () => {
   it("rejects repository or write port in guard()", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/domain/order.ts": `
-        import { aggregate, t } from "@onacea/core";
+        import { aggregate, t } from "guardrayl";
         export const Order = aggregate("Order", {
           state: t.object({ id: t.id("order") }),
           errors: {},
@@ -331,14 +331,14 @@ describe("domain-purity and port-usage rules", () => {
         });
       `,
       "src/contexts/ordering/ports/order-ports.ts": `
-        import { writePort, readPort, repository } from "@onacea/core";
+        import { writePort, readPort, repository } from "guardrayl";
         import { Order } from "../domain/order";
         export const orderRepo = repository(Order);
         export const emailPort = writePort<{ send(): Promise<void> }>("EmailPort");
         export const orderViews = readPort<{ byId(id: string): Promise<string | null> }>("OrderViews");
       `,
       "src/contexts/ordering/operations/guarded.op.ts": `
-        import { guard, query, t } from "@onacea/core";
+        import { guard, query, t } from "guardrayl";
         import { emailPort, orderRepo, orderViews } from "../ports/order-ports";
         const orderGuard = guard({
           access: "public",
@@ -373,7 +373,7 @@ describe("domain-purity and port-usage rules", () => {
   it("rejects saving more than one aggregate when uses is destructured", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/domain/order.ts": `
-        import { aggregate, t } from "@onacea/core";
+        import { aggregate, t } from "guardrayl";
         export const Order = aggregate("Order", {
           state: t.object({ id: t.id("order") }),
           errors: {},
@@ -386,13 +386,13 @@ describe("domain-purity and port-usage rules", () => {
         });
       `,
       "src/contexts/ordering/ports/order-ports.ts": `
-        import { repository } from "@onacea/core";
+        import { repository } from "guardrayl";
         import { Order, Payment } from "../domain/order";
         export const orderRepo = repository(Order);
         export const paymentRepo = repository(Payment);
       `,
       "src/contexts/ordering/operations/destructured-saves.op.ts": `
-        import { command, t } from "@onacea/core";
+        import { command, t } from "guardrayl";
         import { Order, Payment } from "../domain/order";
         import { orderRepo, paymentRepo } from "../ports/order-ports";
         export const destructuredSaves = command({
@@ -425,8 +425,8 @@ describe("domain-purity and port-usage rules", () => {
 
   it.each([
     ['import dayjs from "dayjs";\nexport const today = dayjs;', 'must not import "dayjs"'],
-    ['import { readPort } from "@onacea/core";\nexport const p = readPort;', 'must not import "readPort"'],
-    ['import * as onacea from "@onacea/core";\nexport const f = onacea;', 'must not import "*"'],
+    ['import { readPort } from "guardrayl";\nexport const p = readPort;', 'must not import "readPort"'],
+    ['import * as guardrayl from "guardrayl";\nexport const f = guardrayl;', 'must not import "*"'],
     ["const clock = Date.now;\nexport const now = () => clock();", "must not use Date.now"],
     ["export const now = () => globalThis.Date.now();", "must not use Date.now"],
     ["const send = fetch;\nexport const ping = () => send(\"/\");", "must not use fetch"],
@@ -443,8 +443,8 @@ describe("domain-purity and port-usage rules", () => {
   it("allows types from the framework and names that only look like globals", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/domain/order.ts": `
-        import { t, type Id } from "@onacea/core";
-        import { Infer } from "@onacea/core";
+        import { t, type Id } from "guardrayl";
+        import { Infer } from "guardrayl";
         const Step = t.object({ process: t.string() });
         export const describe = (process: Infer<typeof Step>, id: Id<"order">) =>
           process.process + id;
@@ -459,7 +459,7 @@ describe("domain-purity and port-usage rules", () => {
   it("allows port declarations and types in ports/", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/domain/order.ts": `
-        import { aggregate, t } from "@onacea/core";
+        import { aggregate, t } from "guardrayl";
         export const Order = aggregate("Order", {
           state: t.object({ id: t.id("order") }),
           errors: {},
@@ -467,7 +467,7 @@ describe("domain-purity and port-usage rules", () => {
         });
       `,
       "src/contexts/ordering/ports/ports.ts": `
-        import { readPort, repository, writePort, type Id } from "@onacea/core";
+        import { readPort, repository, writePort, type Id } from "guardrayl";
         import { Order } from "../domain/order";
         export interface Receipt { orderId: Id<"order"> }
         export type Currency = "USD" | "EUR";
@@ -523,7 +523,7 @@ function createTempProject(
   tempDirs: string[],
   files: Record<string, string>,
 ): string {
-  const dir = mkdtempSync(join(tmpdir(), "onacea-compiler-domain-ports-"));
+  const dir = mkdtempSync(join(tmpdir(), "guardrayl-compiler-domain-ports-"));
   tempDirs.push(dir);
 
   const tsconfig = {
@@ -535,7 +535,7 @@ function createTempProject(
       noEmit: true,
       skipLibCheck: true,
       paths: {
-        "@onacea/core": [CORE_ENTRY],
+        "guardrayl": [CORE_ENTRY],
       },
     },
     include: ["src"],

@@ -1,4 +1,4 @@
-import { query, t } from "@onacea/core";
+import { query, t } from "guardrayl";
 
 export const sayHello = query({
   access: "public",
@@ -18,9 +18,9 @@ export const sayHello = query({
   examples: [
     {
       name: "greets by name",
-      input: { name: "Onacea" },
+      input: { name: "Guardrayl" },
       expect: {
-        output: { greeting: "Hello, Onacea" },
+        output: { greeting: "Hello, Guardrayl" },
       },
     },
   ],

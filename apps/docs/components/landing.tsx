@@ -5,7 +5,7 @@ import screenshot from "../../../examples/support-desk/screenshot.png";
 import { HeroEditor } from "./hero-editor";
 import { HeadlineMark } from "./headline-mark/headline-mark";
 import styles from "./landing.module.css";
-import { MistakeChecker } from "./onacea-check/mistake-checker";
+import { MistakeChecker } from "./guardrayl-check/mistake-checker";
 
 const REPOSITORY_URL = "https://github.com/seppwc/onacea";
 
@@ -34,7 +34,7 @@ const FEATURES: readonly Feature[] = [
     title: "Examples are the tests",
     description:
       "Each operation lists example inputs and results. They run in memory, without a server or a database.",
-    from: "onacea check",
+    from: "guardrayl check",
     to: "Check passed: 33/33 examples passed",
   },
   {
@@ -48,9 +48,9 @@ const FEATURES: readonly Feature[] = [
 
 const MCP_CONFIG = `{
   "mcpServers": {
-    "onacea": {
+    "guardrayl": {
       "command": "npx",
-      "args": ["onacea", "mcp"]
+      "args": ["guardrayl", "mcp"]
     }
   }
 }`;
@@ -62,19 +62,19 @@ interface AgentTool {
 
 const AGENT_TOOLS: readonly AgentTool[] = [
   {
-    name: "onacea_check",
+    name: "guardrayl_check",
     description: "Finds what is wrong, and suggests a fix for each broken rule.",
   },
   {
-    name: "onacea_schema",
+    name: "guardrayl_schema",
     description: "Lists every operation with its input, output, and errors.",
   },
   {
-    name: "onacea_new",
+    name: "guardrayl_new",
     description: "Creates files in the right folder.",
   },
   {
-    name: "onacea_guide",
+    name: "guardrayl_guide",
     description: "Explains where code goes and how to add a feature.",
   },
 ];
@@ -92,7 +92,7 @@ export function Landing() {
           <span className={styles.headlineHighlight}>architecture</span> like you check your types
         </h1>
         <p className={styles.lead}>
-          Onacea is a Node.js framework for TypeScript backends. Business rules, database code,
+          Guardrayl is a Node.js framework for TypeScript backends. Business rules, database code,
           and access control each have their own place, and one command tells you when something is
           in the wrong one.
         </p>
@@ -106,7 +106,7 @@ export function Landing() {
         </div>
       </header>
 
-      <section aria-label="What onacea check catches">
+      <section aria-label="What guardrayl check catches">
         <MistakeChecker />
         <p className={styles.caption}>
           Pick a mistake to see what the check says. These are{" "}
@@ -148,7 +148,7 @@ export function Landing() {
         <div className={styles.exampleText}>
           <h2>Your coding agent can check its own work</h2>
           <p>
-            Onacea has a built-in MCP server. Your agent sees which rule it broke, on which line,
+            Guardrayl has a built-in MCP server. Your agent sees which rule it broke, on which line,
             and how to fix it, so it can correct itself before you review the code.
           </p>
           <pre className={styles.commands} tabIndex={0}>
@@ -175,7 +175,7 @@ export function Landing() {
         <div className={styles.exampleText}>
           <h2>Try a finished app</h2>
           <p>
-            The support desk has sign-in, two roles, pages, and a SQLite database. Onacea is not
+            The support desk has sign-in, two roles, pages, and a SQLite database. Guardrayl is not
             on npm yet, so run it from a copy of the repository. You need Node.js 22.18 or later,
             and pnpm.
           </p>

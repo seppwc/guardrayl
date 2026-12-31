@@ -1,5 +1,5 @@
 ---
-"@onacea/core": minor
+"guardrayl": minor
 ---
 
 Call aggregate actions on the instance: `order.place()` replaces `Order.place(order)`.

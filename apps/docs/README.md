@@ -1,6 +1,6 @@
 <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/onacea-logo-dark.svg" />
-    <img src="../../assets/onacea-logo.svg" alt="Onacea" width="320" />
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/guardrayl-logo-dark.svg" />
+    <img src="../../assets/guardrayl-logo.svg" alt="Guardrayl" width="320" />
   </picture>
 
 ## Terminal examples

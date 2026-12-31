@@ -1,4 +1,4 @@
-import type { Id } from "@onacea/core";
+import type { Id } from "guardrayl";
 import type { Message, TicketState } from "../domain/ticket.ts";
 
 const MS_PER_MINUTE = 60_000;

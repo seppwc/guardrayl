@@ -1,14 +1,14 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { ImportAliases } from "@onacea/core/internal";
+import { ImportAliases } from "guardrayl/internal";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkProject, useFactoryRule } from "../index";
 
 const CORE_ENTRY = resolve(__dirname, "../../../core/src/index.ts");
 
 const ORDER_SOURCE = `
-  import { aggregate, t } from "@onacea/core";
+  import { aggregate, t } from "guardrayl";
   export const Order = aggregate("Order", {
     state: t.object({ id: t.string(), placed: t.boolean() }),
     errors: { alreadyPlaced: t.object({}) },
@@ -21,7 +21,7 @@ const ORDER_SOURCE = `
 `;
 
 const ORDER_FACTORY_SOURCE = `
-  import { factory, t } from "@onacea/core";
+  import { factory, t } from "guardrayl";
   import { Order } from "./order";
   export const OrderFactory = factory("OrderFactory", {
     creates: { Order },
@@ -117,7 +117,7 @@ describe("checkProject", () => {
   it("allows valid failure-guard if in run and returns no thin-run diagnostics", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/operations/place-order.op.ts": `
-        import { command, defineRoles, t } from "@onacea/core";
+        import { command, defineRoles, t } from "guardrayl";
         const roles = defineRoles("customer");
         export const placeOrder = command({
           schema: {
@@ -148,7 +148,7 @@ describe("checkProject", () => {
     ].join("\n");
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/operations/fifteen.op.ts": `
-        import { command, defineRoles, t } from "@onacea/core";
+        import { command, defineRoles, t } from "guardrayl";
         const roles = defineRoles("customer");
         export const fifteen = command({
           schema: {
@@ -260,7 +260,7 @@ describe("checkProject", () => {
   ])("rejects $name in run", ({ body, expectedMessage }) => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/operations/test.op.ts": `
-        import { command, defineRoles, t } from "@onacea/core";
+        import { command, defineRoles, t } from "guardrayl";
         const roles = defineRoles("customer");
         export const test = command({
           schema: {
@@ -287,7 +287,7 @@ describe("checkProject", () => {
   it("rejects top-level helper functions in operation files", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/operations/with-helper.op.ts": `
-        import { command, defineRoles, t } from "@onacea/core";
+        import { command, defineRoles, t } from "guardrayl";
         const roles = defineRoles("customer");
         function formatId(id: string): string {
           return id;
@@ -316,7 +316,7 @@ describe("checkProject", () => {
   it("rejects operation calling another operation", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/operations/get-order.op.ts": `
-        import { defineRoles, query, t } from "@onacea/core";
+        import { defineRoles, query, t } from "guardrayl";
         const roles = defineRoles("customer");
         export const getOrder = query({
           schema: {
@@ -331,7 +331,7 @@ describe("checkProject", () => {
         });
       `,
       "src/contexts/ordering/operations/place-order.op.ts": `
-        import { command, defineRoles, t } from "@onacea/core";
+        import { command, defineRoles, t } from "guardrayl";
         import { getOrder } from "./get-order.op";
         const roles = defineRoles("customer");
         export const placeOrder = command({
@@ -362,7 +362,7 @@ describe("checkProject", () => {
   it("rejects actor.role in run", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/operations/check-role.op.ts": `
-        import { command, defineRoles, t } from "@onacea/core";
+        import { command, defineRoles, t } from "guardrayl";
         const roles = defineRoles("customer");
         export const checkRole = command({
           schema: {
@@ -388,7 +388,7 @@ describe("checkProject", () => {
   it("rejects operation missing access property", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/operations/missing-access.op.ts": `
-        import { query, t } from "@onacea/core";
+        import { query, t } from "guardrayl";
         export const missingAccess = query({
           schema: {
             input: t.object({ id: t.string() }),
@@ -413,7 +413,7 @@ describe("checkProject", () => {
   it("rejects operation missing examples property", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/operations/missing-examples.op.ts": `
-        import { query, t } from "@onacea/core";
+        import { query, t } from "guardrayl";
         export const missingExamples = query({
           access: "public",
           schema: {
@@ -437,7 +437,7 @@ describe("checkProject", () => {
   it("rejects operation with empty examples array", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/operations/empty-examples.op.ts": `
-        import { query, t } from "@onacea/core";
+        import { query, t } from "guardrayl";
         export const emptyExamples = query({
           access: "public",
           schema: {
@@ -495,12 +495,12 @@ describe("checkProject", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/domain/order.ts": ORDER_SOURCE,
       "src/contexts/ordering/ports/order-repository.ts": `
-        import { repository } from "@onacea/core";
+        import { repository } from "guardrayl";
         import { Order } from "../domain/order";
         export const OrderRepository = repository(Order);
       `,
       "src/contexts/ordering/events.ts": `
-        import { event, t } from "@onacea/core";
+        import { event, t } from "guardrayl";
         export const Paid = event("Paid", t.object({ orderId: t.string() }));
       `,
       "src/contexts/ordering/subscribers/ignore-failure.subscriber.ts": placeOnPaidSource(
@@ -548,7 +548,7 @@ describe("checkProject", () => {
       "src/contexts/ordering/domain/order.ts": ORDER_SOURCE,
       "src/contexts/ordering/domain/order-factory.ts": ORDER_FACTORY_SOURCE,
       "src/contexts/ordering/operations/draft-order.op.ts": `
-        import { command, t } from "@onacea/core";
+        import { command, t } from "guardrayl";
         import { Order } from "../domain/order";
         import { OrderFactory } from "../domain/order-factory";
         const expected = Order.create({ id: "1", placed: false });
@@ -625,7 +625,7 @@ describe("checkProject", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/domain/order.ts": ORDER_SOURCE,
       "src/contexts/ordering/operations/place-order.op.ts": `
-        import { command, t } from "@onacea/core";
+        import { command, t } from "guardrayl";
         import { Order } from "../domain/order";
         export const placeOrder = command({
           access: "public",
@@ -675,7 +675,7 @@ describe("checkProject", () => {
   ])("rejects a $name in run", ({ body, expectedMessage }) => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/operations/test.op.ts": `
-        import { command, t } from "@onacea/core";
+        import { command, t } from "guardrayl";
         export const test = command({
           access: "public",
           schema: {
@@ -704,7 +704,7 @@ describe("checkProject", () => {
   ])("rejects reading the role with: %s", (body) => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/operations/read-role.op.ts": `
-        import { query, t } from "@onacea/core";
+        import { query, t } from "guardrayl";
         export const readRole = query({
           access: "public",
           schema: {
@@ -826,7 +826,7 @@ describe("checkProject", () => {
     },
   ])("rejects $name, which the other rules cannot read", ({ source, expectedMessage }) => {
     const projectDir = createTempProject(tempDirs, {
-      "src/contexts/ordering/operations/get-order.op.ts": `import { query } from "@onacea/core";\n${source}\n`,
+      "src/contexts/ordering/operations/get-order.op.ts": `import { query } from "guardrayl";\n${source}\n`,
     });
 
     const diagnostics = checkProject(projectDir, { typeCheck: false });
@@ -837,7 +837,7 @@ describe("checkProject", () => {
 
 function paymentFactorySource(body: string): string {
   return `
-    import { aggregate, factory, t } from "@onacea/core";
+    import { aggregate, factory, t } from "guardrayl";
     const state = t.object({ id: t.string() });
     const CardPayment = aggregate("CardPayment", { state, errors: {}, actions: {} });
     const BankPayment = aggregate("BankPayment", { state, errors: {}, actions: {} });
@@ -856,7 +856,7 @@ function paymentFactorySource(body: string): string {
 
 function placeOrderSource(body: string): string {
   return `
-    import { command, t } from "@onacea/core";
+    import { command, t } from "guardrayl";
     import { Order } from "../domain/order";
     export const placeOrder = command({
       access: "public",
@@ -878,7 +878,7 @@ function placeOrderSource(body: string): string {
 
 function placeOnPaidSource(subscriberName: string, body: string): string {
   return `
-    import { subscriber } from "@onacea/core";
+    import { subscriber } from "guardrayl";
     import { Paid } from "../events";
     import { OrderRepository } from "../ports/order-repository";
     export const ${subscriberName} = subscriber({
@@ -898,7 +898,7 @@ function createTempProject(
   tempDirs: string[],
   files: Record<string, string>,
 ): string {
-  const dir = mkdtempSync(join(tmpdir(), "onacea-compiler-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "guardrayl-compiler-test-"));
   tempDirs.push(dir);
 
   const tsconfig = {
@@ -911,7 +911,7 @@ function createTempProject(
       skipLibCheck: true,
       paths: {
         ...ImportAliases.tsconfigPaths,
-        "@onacea/core": [CORE_ENTRY],
+        "guardrayl": [CORE_ENTRY],
       },
     },
     include: ["src"],

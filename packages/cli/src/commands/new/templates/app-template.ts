@@ -1,5 +1,5 @@
-import { VERSION } from "@onacea/core";
-import { ImportAliases } from "@onacea/core/internal";
+import { VERSION } from "guardrayl";
+import { ImportAliases } from "guardrayl/internal";
 
 export interface AppFile {
   /** Relative to the app directory. */
@@ -18,15 +18,15 @@ function renderManifest(appName: string): string {
     type: "module",
     engines: { node: ">=22.18" },
     scripts: {
-      dev: "onacea dev",
-      check: "onacea check",
-      build: "onacea build",
+      dev: "guardrayl dev",
+      check: "guardrayl check",
+      build: "guardrayl build",
       start: "node dist/server.js",
     },
-    dependencies: { "@onacea/core": `^${VERSION}` },
+    dependencies: { "guardrayl": `^${VERSION}` },
     devDependencies: {
-      "@onacea/cli": `^${VERSION}`,
-      "@onacea/compiler": `^${VERSION}`,
+      "@guardrayl/cli": `^${VERSION}`,
+      "@guardrayl/compiler": `^${VERSION}`,
       "@types/node": "^22.0.0",
       typescript: "^5.9.3 || ^6.0.0",
     },
@@ -54,7 +54,7 @@ dist/
 .env
 `;
 
-const APP_DEFINITION = `import { app } from "@onacea/core";
+const APP_DEFINITION = `import { app } from "guardrayl";
 
 export const application = app({
   contexts: new URL("./contexts", import.meta.url),
@@ -63,7 +63,7 @@ export const application = app({
 });
 `;
 
-const SERVER_ENTRY = `import { serve } from "@onacea/core";
+const SERVER_ENTRY = `import { serve } from "guardrayl";
 import { application } from "./app.ts";
 
 const server = await serve(application, { port: Number(process.env.PORT ?? 3000) });
@@ -73,7 +73,7 @@ console.log(\`Listening on \${server.url}\`);
 process.once("SIGTERM", () => void server.close());
 `;
 
-const SAY_HELLO = `import { query, t } from "@onacea/core";
+const SAY_HELLO = `import { query, t } from "guardrayl";
 
 export const sayHello = query({
   access: "public",
@@ -99,7 +99,7 @@ export const sayHello = query({
 });
 `;
 
-const HOME_PAGE = `import { page, t } from "@onacea/core";
+const HOME_PAGE = `import { page, t } from "guardrayl";
 
 export const index = page({
   access: "public",

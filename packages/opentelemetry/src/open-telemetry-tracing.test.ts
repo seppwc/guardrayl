@@ -10,7 +10,7 @@ import {
   NodeTracerProvider,
   SimpleSpanProcessor,
 } from "@opentelemetry/sdk-trace-node";
-import { adapter, app, command, createRequestHandler, readPort, t } from "@onacea/core";
+import { adapter, app, command, createRequestHandler, readPort, t } from "guardrayl";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openTelemetryTracing } from "./index";
 
@@ -62,10 +62,10 @@ describe("openTelemetryTracing", () => {
       name: "orders.placeOrder",
       status: { code: SpanStatusCode.UNSET },
       attributes: {
-        "onacea.kind": "operation",
-        "onacea.name": "orders.placeOrder",
-        "onacea.request_id": "req_1",
-        "onacea.outcome": "ok",
+        "guardrayl.kind": "operation",
+        "guardrayl.name": "orders.placeOrder",
+        "guardrayl.request_id": "req_1",
+        "guardrayl.outcome": "ok",
       },
     });
   });
@@ -95,7 +95,7 @@ describe("openTelemetryTracing", () => {
 
     const operation = spans.getFinishedSpans().at(-1)!;
     expect(operation.status).toEqual({ code: SpanStatusCode.ERROR, message: "Error: disk full" });
-    expect(operation.attributes["onacea.outcome"]).toBe("internal");
+    expect(operation.attributes["guardrayl.outcome"]).toBe("internal");
     expect(operation.events).toMatchObject([
       { name: "exception", attributes: { "exception.message": "disk full" } },
     ]);
@@ -106,7 +106,7 @@ describe("openTelemetryTracing", () => {
 
     const operation = spans.getFinishedSpans().at(-1)!;
     expect(operation.status).toEqual({ code: SpanStatusCode.UNSET });
-    expect(operation.attributes["onacea.outcome"]).toBe("soldOut");
+    expect(operation.attributes["guardrayl.outcome"]).toBe("soldOut");
   });
 
   it("can be wrapped to add attributes to a span", async () => {
@@ -131,14 +131,14 @@ describe("openTelemetryTracing", () => {
 
     const [histogram] = recordedMetrics.getMetrics()[0]!.scopeMetrics[0]!.metrics;
     expect(histogram).toMatchObject({
-      descriptor: { name: "onacea.activity.duration", unit: "s" },
+      descriptor: { name: "guardrayl.activity.duration", unit: "s" },
       dataPoints: [
         {
           value: { count: 1 },
           attributes: {
-            "onacea.kind": "operation",
-            "onacea.name": "orders.placeOrder",
-            "onacea.outcome": "ok",
+            "guardrayl.kind": "operation",
+            "guardrayl.name": "orders.placeOrder",
+            "guardrayl.outcome": "ok",
           },
         },
       ],

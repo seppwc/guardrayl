@@ -1,5 +1,5 @@
 ---
-"@onacea/cli": minor
+"@guardrayl/cli": minor
 ---
 
-Add `onacea new factory <context>/<aggregate>` and `onacea new strategy <context>/<name>`. Coding agents can create them through `onacea mcp` too.
+Add `guardrayl new factory <context>/<aggregate>` and `guardrayl new strategy <context>/<name>`. Coding agents can create them through `guardrayl mcp` too.

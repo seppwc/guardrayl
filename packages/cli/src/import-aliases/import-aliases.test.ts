@@ -20,20 +20,20 @@ describe("import aliases in a new app", () => {
     }
   });
 
-  it("lets onacea check run examples that import with an alias", () => {
+  it("lets guardrayl check run examples that import with an alias", () => {
     const result = runCli("check", createApp());
 
     expect(result.stderr).toBe("");
     expect(result.stdout).toContain("3/3 examples passed");
   });
 
-  it("lets onacea openapi describe operations that import with an alias", () => {
+  it("lets guardrayl openapi describe operations that import with an alias", () => {
     const result = runCli("openapi", createApp());
 
     expect(result.stdout).toContain("/rpc/greeting.sayHello");
   });
 
-  it("lets onacea dev start an app that imports with an alias", async () => {
+  it("lets guardrayl dev start an app that imports with an alias", async () => {
     const child = spawn(process.execPath, [BIN_PATH, "dev"], {
       cwd: createApp({ "src/server.ts": 'import "~/started.ts";' }),
     });
@@ -48,7 +48,7 @@ describe("import aliases in a new app", () => {
   it("lets node run a file that imports with an alias", () => {
     const result = spawnSync(
       process.execPath,
-      ["--import", "@onacea/cli/aliases", "src/started.ts"],
+      ["--import", "@guardrayl/cli/aliases", "src/started.ts"],
       { cwd: createApp(), encoding: "utf8" },
     );
 
@@ -63,7 +63,7 @@ describe("import aliases in a new app", () => {
 
     const result = spawnSync(
       process.execPath,
-      ["--import", "@onacea/cli/aliases", "src/started.ts"],
+      ["--import", "@guardrayl/cli/aliases", "src/started.ts"],
       { cwd: appDir, encoding: "utf8" },
     );
 
@@ -75,7 +75,7 @@ describe("import aliases in a new app", () => {
   }
 
   function createApp(changedFiles: Record<string, string> = {}): string {
-    const appDir = mkdtempSync(join(tmpdir(), "onacea-aliases-"));
+    const appDir = mkdtempSync(join(tmpdir(), "guardrayl-aliases-"));
     tempDirs.push(appDir);
     const appFiles = Object.fromEntries(renderApp("greeter").map(({ path, content }) => [path, content]));
     const operation = "src/contexts/greeting/operations/say-hello.op.ts";
@@ -90,10 +90,10 @@ describe("import aliases in a new app", () => {
       mkdirSync(dirname(join(appDir, path)), { recursive: true });
       writeFileSync(join(appDir, path), content);
     }
-    mkdirSync(join(appDir, "node_modules/@onacea"), { recursive: true });
+    mkdirSync(join(appDir, "node_modules/@guardrayl"), { recursive: true });
     mkdirSync(join(appDir, "node_modules/@types"), { recursive: true });
-    symlinkSync(CORE_PACKAGE_ROOT, join(appDir, "node_modules/@onacea/core"), "dir");
-    symlinkSync(CLI_PACKAGE_ROOT, join(appDir, "node_modules/@onacea/cli"), "dir");
+    symlinkSync(CORE_PACKAGE_ROOT, join(appDir, "node_modules/guardrayl"), "dir");
+    symlinkSync(CLI_PACKAGE_ROOT, join(appDir, "node_modules/@guardrayl/cli"), "dir");
     symlinkSync(
       resolve(CLI_PACKAGE_ROOT, "../../node_modules/@types/node"),
       join(appDir, "node_modules/@types/node"),

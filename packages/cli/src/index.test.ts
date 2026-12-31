@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { CONTEXT_FOLDERS } from "@onacea/core/internal";
+import { CONTEXT_FOLDERS } from "guardrayl/internal";
 import { afterEach, describe, expect, it } from "vitest";
 import { CliProcess } from "./command-line/cli-process";
 import { CheckCommand } from "./commands/check/check-command";
@@ -23,7 +23,7 @@ const CORE_PACKAGE_ROOT = resolve(CLI_PACKAGE_ROOT, "../core");
 const BIN_PATH = resolve(CLI_PACKAGE_ROOT, "dist/bin.mjs");
 const CLI_PROCESS = new CliProcess(BIN_PATH);
 
-describe("@onacea/cli", () => {
+describe("@guardrayl/cli", () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
@@ -144,7 +144,7 @@ describe("@onacea/cli", () => {
   });
 
   it.each([
-    [["command", "ordering", "place-order"], /Usage: onacea new command <context>\/<name>/],
+    [["command", "ordering", "place-order"], /Usage: guardrayl new command <context>\/<name>/],
     [["command", "ordering"], /Invalid command name/],
     [["command", "ordering/PlaceOrder"], /Invalid command name/],
     [["command", "ordering/delete"], /"delete" cannot be an export name/],
@@ -155,7 +155,7 @@ describe("@onacea/cli", () => {
     [["page", "AboutUs"], /Invalid page name/],
     [["step", "ordering/reserve-stock"], /Invalid step name/],
     [["service", "ordering/pricing"], /Expected one of: app, context, aggregate/],
-  ])("rejects onacea new %j", async (args, message) => {
+  ])("rejects guardrayl new %j", async (args, message) => {
     await expect(runNew(args, createTempDir(tempDirs))).rejects.toThrow(message);
   });
 
@@ -164,7 +164,7 @@ describe("@onacea/cli", () => {
 
     await runNew(["app", "hello-desk"], parentDir);
     const appDir = join(parentDir, "hello-desk");
-    linkPackage(appDir, "@onacea/core", CORE_PACKAGE_ROOT);
+    linkPackage(appDir, "guardrayl", CORE_PACKAGE_ROOT);
     linkPackage(appDir, "@types/node", join(CLI_PACKAGE_ROOT, "../../node_modules/@types/node"));
     const { exitCode, stdout, stderr } = await runCommand(new CheckCommand(CLI_PROCESS), [], appDir);
 
@@ -264,7 +264,7 @@ describe("@onacea/cli", () => {
     writeFileSync(
       join(projectDir, "src/contexts/ordering/operations/failing.op.ts"),
       [
-        'import { query, t } from "@onacea/core";',
+        'import { query, t } from "guardrayl";',
         "export const failing = query({",
         '  access: "public",',
         "  schema: { input: t.object({}), output: t.object({ ok: t.boolean() }), errors: {} },",
@@ -295,7 +295,7 @@ describe("@onacea/cli", () => {
   }
 
   function createTempDir(dirs: string[]): string {
-    const dir = mkdtempSync(join(tmpdir(), "onacea-cli-test-"));
+    const dir = mkdtempSync(join(tmpdir(), "guardrayl-cli-test-"));
     dirs.push(dir);
     return dir;
   }
@@ -308,7 +308,7 @@ describe("@onacea/cli", () => {
 
   function createProjectWithCoreLink(dirs: string[]): string {
     const dir = createTempDir(dirs);
-    linkPackage(dir, "@onacea/core", CORE_PACKAGE_ROOT);
+    linkPackage(dir, "guardrayl", CORE_PACKAGE_ROOT);
     writeFileSync(
       join(dir, "tsconfig.json"),
       JSON.stringify({

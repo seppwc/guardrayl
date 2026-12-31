@@ -1,12 +1,12 @@
 import { relative, sep } from "node:path";
-import { ContextLayout } from "@onacea/core/internal";
+import { ContextLayout } from "guardrayl/internal";
 import {
   DEFINITION_FUNCTIONS,
   type CodeFinder,
   type FoundCode,
   type FoundDefinition,
   type RuleContext,
-} from "@onacea/core/rules";
+} from "guardrayl/rules";
 import ts from "typescript";
 import {
   findModuleReferences,

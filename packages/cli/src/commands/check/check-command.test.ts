@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { CheckRule } from "@onacea/compiler";
+import type { CheckRule } from "@guardrayl/compiler";
 import { afterEach, describe, expect, it } from "vitest";
 import { CliProcess } from "../../command-line/cli-process";
 import { runCommand } from "../../testing/run-command";
@@ -34,7 +34,7 @@ const HOME_DIAGNOSTIC = {
 };
 const warnAboutHome: CheckRule = () => [{ ...HOME_DIAGNOSTIC, failsFrom: "999.0.0" }];
 
-describe("onacea check", () => {
+describe("guardrayl check", () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
@@ -222,7 +222,7 @@ describe("onacea check", () => {
   it("passes with a rule off, and says so", async () => {
     const projectDir = createProjectWithBrokenRule();
     writeFileSync(
-      join(projectDir, "onacea.config.json"),
+      join(projectDir, "guardrayl.config.json"),
       '{ "rules": { "no-domain-io": "off" } }',
       "utf8",
     );
@@ -231,7 +231,7 @@ describe("onacea check", () => {
     const json = await runCommand(new CheckCommand(CLI_PROCESS), ["--json"], projectDir);
 
     expect(text.exitCode).toBe(0);
-    expect(text.stderr).toBe('note: "no-domain-io" is off in onacea.config.json\n');
+    expect(text.stderr).toBe('note: "no-domain-io" is off in guardrayl.config.json\n');
     expect(JSON.parse(json.stdout)).toMatchObject({ ok: true, disabledRules: ["no-domain-io"] });
   });
 
@@ -281,14 +281,14 @@ describe("onacea check", () => {
     renderOption: string,
     expectedText: string,
   ): string {
-    const projectDir = mkdtempSync(join(tmpdir(), "onacea-check-test-"));
+    const projectDir = mkdtempSync(join(tmpdir(), "guardrayl-check-test-"));
     tempDirs.push(projectDir);
     cpSync(MINIMAL_APP_FIXTURE, projectDir, { recursive: true });
     rmSync(join(projectDir, "src/server.ts"));
-    mkdirSync(join(projectDir, "node_modules/@onacea"), { recursive: true });
+    mkdirSync(join(projectDir, "node_modules"), { recursive: true });
     symlinkSync(
       CORE_PACKAGE_ROOT,
-      join(projectDir, "node_modules/@onacea/core"),
+      join(projectDir, "node_modules/guardrayl"),
       "dir",
     );
 
@@ -297,7 +297,7 @@ describe("onacea check", () => {
     writeFileSync(join(pagesDir, "home.html"), "<h1>{{ title }}</h1>", "utf8");
     writeFileSync(
       join(pagesDir, "say-hello.page.ts"),
-      `import { page, t } from "@onacea/core";
+      `import { page, t } from "guardrayl";
 export const sayHello = page({
   access: "public",
   input: t.object({}),

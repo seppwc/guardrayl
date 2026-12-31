@@ -1,4 +1,4 @@
-import { subscriber } from "@onacea/core";
+import { subscriber } from "guardrayl";
 import { Tickets } from "@/tickets";
 import { Notifier } from "../ports/notifier.ts";
 

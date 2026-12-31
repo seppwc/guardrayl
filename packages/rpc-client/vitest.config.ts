@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    name: "@onacea/rpc-client",
+    name: "@guardrayl/rpc-client",
     environment: "node",
   },
 });

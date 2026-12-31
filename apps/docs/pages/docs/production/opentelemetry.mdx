@@ -9,22 +9,22 @@ POST                                48 ms
    └─ pg.query:INSERT               38 ms
 ```
 
-Each line is a **span**, and together they are a **trace**. Onacea adds the operations, pages, subscribers, and saga steps. OpenTelemetry adds HTTP requests, and the queries of common database clients.
+Each line is a **span**, and together they are a **trace**. Guardrayl adds the operations, pages, subscribers, and saga steps. OpenTelemetry adds HTTP requests, and the queries of common database clients.
 
 If you only want a log line for each request, use [`onActivity`](/docs/production/logs#logs-and-errors) instead.
 
 ## Set it up
 
 ```bash
-npm install @onacea/opentelemetry @opentelemetry/api \
+npm install @guardrayl/opentelemetry @opentelemetry/api \
   @opentelemetry/instrumentation @opentelemetry/auto-instrumentations-node
 ```
 
 Pass `openTelemetryTracing()` to the app:
 
 ```ts
-import { openTelemetryTracing } from "@onacea/opentelemetry";
-import { app } from "@onacea/core";
+import { openTelemetryTracing } from "@guardrayl/opentelemetry";
+import { app } from "guardrayl";
 
 export const orderDesk = app({
   contexts: new URL("./contexts", import.meta.url),
@@ -35,7 +35,7 @@ export const orderDesk = app({
 Then build the app, and load OpenTelemetry before it:
 
 ```bash
-npx onacea build
+npx guardrayl build
 
 OTEL_SERVICE_NAME=order-desk \
 OTEL_TRACES_EXPORTER=console \
@@ -52,7 +52,7 @@ Each request now prints its spans.
 
 ## Configure it
 
-Most settings are environment variables, so they can differ between development and production without a change to the code. They belong to OpenTelemetry, and Onacea does not read them. Most have the same names in every language and framework, so the instructions of your provider apply as they are:
+Most settings are environment variables, so they can differ between development and production without a change to the code. They belong to OpenTelemetry, and Guardrayl does not read them. Most have the same names in every language and framework, so the instructions of your provider apply as they are:
 
 | Variable | Description |
 | --- | --- |
@@ -119,9 +119,9 @@ The environment variables still work for everything that you do not set in code.
 `openTelemetryTracing()` returns a function, so you can wrap it. This adds the tenant to every span, and leaves `site.ping` out:
 
 ```ts
-import { openTelemetryTracing } from "@onacea/opentelemetry";
+import { openTelemetryTracing } from "@guardrayl/opentelemetry";
 import { trace } from "@opentelemetry/api";
-import type { Tracing } from "@onacea/core/runtime";
+import type { Tracing } from "guardrayl/runtime";
 
 const openTelemetry = openTelemetryTracing();
 
@@ -145,14 +145,14 @@ Every span is named `<context>.<name>`, and has these attributes:
 
 | Attribute | Value |
 | --- | --- |
-| `onacea.kind` | `operation`, `page`, `subscriber`, or `saga` |
-| `onacea.name` | `<context>.<name>` |
-| `onacea.outcome` | `ok`, or the name of the error |
-| `onacea.request_id` | The same for a command and everything that it causes |
-| `onacea.event`, `onacea.step`, `onacea.attempt` | For subscribers and sagas, where they apply |
+| `guardrayl.kind` | `operation`, `page`, `subscriber`, or `saga` |
+| `guardrayl.name` | `<context>.<name>` |
+| `guardrayl.outcome` | `ok`, or the name of the error |
+| `guardrayl.request_id` | The same for a command and everything that it causes |
+| `guardrayl.event`, `guardrayl.step`, `guardrayl.attempt` | For subscribers and sagas, where they apply |
 
-- **Only thrown errors mark a span as failed.** A refusal such as `forbidden`, or an error that you declared, is an answer, and only shows in `onacea.outcome`.
+- **Only thrown errors mark a span as failed.** A refusal such as `forbidden`, or an error that you declared, is an answer, and only shows in `guardrayl.outcome`.
 - **A span continues the trace of the caller**, from the `traceparent` header.
-- **With an outbox, subscribers and sagas start a new trace**, because they can run much later, in another process. Find them with `onacea.request_id`.
+- **With an outbox, subscribers and sagas start a new trace**, because they can run much later, in another process. Find them with `guardrayl.request_id`.
 
-There is one metric: `onacea.activity.duration`, a histogram in seconds, with `onacea.kind`, `onacea.name`, and `onacea.outcome`. Its count tells how often something ran.
+There is one metric: `guardrayl.activity.duration`, a histogram in seconds, with `guardrayl.kind`, `guardrayl.name`, and `guardrayl.outcome`. Its count tells how often something ran.

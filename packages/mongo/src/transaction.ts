@@ -1,4 +1,4 @@
-import type { TransactionPort } from "@onacea/core";
+import type { TransactionPort } from "guardrayl";
 import type { MongoClient } from "mongodb";
 
 /**

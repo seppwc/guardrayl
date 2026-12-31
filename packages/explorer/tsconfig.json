@@ -1,5 +1,5 @@
 {
-  "extends": "@onacea/typescript-config/library.json",
+  "extends": "@guardrayl/typescript-config/library.json",
   "compilerOptions": {
     "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },

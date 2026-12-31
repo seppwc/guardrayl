@@ -1,4 +1,4 @@
-import type { SubscriberDelivery } from "@onacea/core/runtime";
+import type { SubscriberDelivery } from "guardrayl/runtime";
 import { MongoClient } from "mongodb";
 import { afterAll, afterEach, describe, expect, inject, it } from "vitest";
 import { mongoOutbox, mongoTransaction } from "./index";
@@ -12,7 +12,7 @@ describe("mongoOutbox()", () => {
   const { run } = mongoTransaction(client);
 
   afterEach(async () => {
-    await database.collection("onacea_outbox").deleteMany();
+    await database.collection("guardrayl_outbox").deleteMany();
   });
 
   afterAll(() => client.close());
@@ -164,7 +164,7 @@ describe("mongoOutbox()", () => {
 
   async function storedDeliveries(): Promise<readonly unknown[]> {
     const documents = await database
-      .collection("onacea_outbox")
+      .collection("guardrayl_outbox")
       .find()
       .toArray();
     return documents.map(({ _id, lastError, abandonedAt }) => ({

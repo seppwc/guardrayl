@@ -2,4 +2,4 @@ blank_issues_enabled: false
 contact_links:
   - name: Documentation
     url: https://github.com/seppwc/onacea
-    about: Check the Onacea documentation.
+    about: Check the Guardrayl documentation.

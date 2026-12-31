@@ -1,6 +1,6 @@
 import React from "react";
 import { useRouter } from "next/router";
-import { OnaceaCubeMark } from "../logo";
+import { GuardraylCubeMark } from "../logo";
 import styles from "./brand-guidelines.module.css";
 import { GuardraylLogo } from "./guardrayl-logo";
 
@@ -40,7 +40,7 @@ export function ClearSpace() {
   return (
     <figure className={styles.clearSpace}>
       <div className={styles.clearSpaceMargin}>
-        <OnaceaCubeMark gradientId="brand-clear-space" outlined />
+        <GuardraylCubeMark gradientId="brand-clear-space" outlined />
       </div>
       <figcaption>The dashed line is one facet away from the mark on every side.</figcaption>
     </figure>
@@ -53,7 +53,7 @@ export function MarkSizes() {
       {MARK_SIZES_IN_PIXELS.map((size) => (
         <div key={size}>
           <span style={{ width: size, height: size }}>
-            <OnaceaCubeMark gradientId={`brand-mark-${size}`} outlined />
+            <GuardraylCubeMark gradientId={`brand-mark-${size}`} outlined />
           </span>
           {size} px
         </div>

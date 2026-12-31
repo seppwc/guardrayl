@@ -52,11 +52,11 @@ describe("unique-events", () => {
   });
 
   function eventSource(name: string): string {
-    return `import { event, t } from "@onacea/core";\nexport const Example = event(${name}, t.object({}));\n`;
+    return `import { event, t } from "guardrayl";\nexport const Example = event(${name}, t.object({}));\n`;
   }
 
   function check(files: Readonly<Record<string, string>>): string[] {
-    const projectDir = mkdtempSync(join(tmpdir(), "onacea-unique-events-"));
+    const projectDir = mkdtempSync(join(tmpdir(), "guardrayl-unique-events-"));
     tempDirs.push(projectDir);
     const compilerOptions = {
       target: "ES2022",
@@ -66,7 +66,7 @@ describe("unique-events", () => {
       noEmit: true,
       strict: true,
       skipLibCheck: true,
-      paths: { "@onacea/core": [CORE_ENTRY] },
+      paths: { "guardrayl": [CORE_ENTRY] },
     };
     const project = {
       "tsconfig.json": JSON.stringify({ compilerOptions, include: ["src"] }),

@@ -1,4 +1,4 @@
-import { command, t, type Id } from "@onacea/core";
+import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
 import { TicketOpened } from "../domain/ticket-events.ts";
 import { TicketFactory } from "../domain/ticket-factory.ts";

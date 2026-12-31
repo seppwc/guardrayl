@@ -1,39 +1,39 @@
 # Coding Agents
 
-A coding agent can check its own work in an Onacea project. The rules, also [those of your team](/docs/tools/team-rules), are enforced by a command, every diagnostic suggests a fix, and the examples run without a server or a database.
+A coding agent can check its own work in a Guardrayl project. The rules, also [those of your team](/docs/tools/team-rules), are enforced by a command, every diagnostic suggests a fix, and the examples run without a server or a database.
 
-`onacea mcp` gives an agent these checks as tools, through the [Model Context Protocol](https://modelcontextprotocol.io).
+`guardrayl mcp` gives an agent these checks as tools, through the [Model Context Protocol](https://modelcontextprotocol.io).
 
 ## Connect an agent
 
-The project needs `@onacea/cli`, which [`onacea new app`](/docs/tools/cli#onacea-new) adds for you. Most agents read a configuration like this one. Claude Code reads it from `.mcp.json` in the project root:
+The project needs `@guardrayl/cli`, which [`guardrayl new app`](/docs/tools/cli#guardrayl-new) adds for you. Most agents read a configuration like this one. Claude Code reads it from `.mcp.json` in the project root:
 
 ```json filename=".mcp.json"
 {
   "mcpServers": {
-    "onacea": { "command": "npx", "args": ["onacea", "mcp"] }
+    "guardrayl": { "command": "npx", "args": ["guardrayl", "mcp"] }
   }
 }
 ```
 
-The server works on the project in the directory that it is started in, so start the agent in the project root. In a monorepo, name the app: `["-w", "apps/api", "onacea", "mcp"]`. In a pnpm monorepo, use the command `pnpm` with `["--dir", "apps/api", "exec", "onacea", "mcp"]`.
+The server works on the project in the directory that it is started in, so start the agent in the project root. In a monorepo, name the app: `["-w", "apps/api", "guardrayl", "mcp"]`. In a pnpm monorepo, use the command `pnpm` with `["--dir", "apps/api", "exec", "guardrayl", "mcp"]`.
 
 ## Tools
 
 | Tool | What the agent gets |
 | --- | --- |
-| `onacea_check` | The result of [`onacea check --json`](/docs/tools/cli#--json): diagnostics with a `fix`, and the examples that failed |
-| `onacea_schema` | Every operation with its kind, method, input, output, and errors, in a [short form](#onacea_schema) |
-| `onacea_new` | A new context or definition in the right folder. Takes a `kind`, such as `command`, and a `name`, such as `billing/issue-invoice` |
-| `onacea_guide` | The conventions: where code goes, what it may import, and how to add a feature |
+| `guardrayl_check` | The result of [`guardrayl check --json`](/docs/tools/cli#--json): diagnostics with a `fix`, and the examples that failed |
+| `guardrayl_schema` | Every operation with its kind, method, input, output, and errors, in a [short form](#guardrayl_schema) |
+| `guardrayl_new` | A new context or definition in the right folder. Takes a `kind`, such as `command`, and a `name`, such as `billing/issue-invoice` |
+| `guardrayl_guide` | The conventions: where code goes, what it may import, and how to add a feature |
 
-- `onacea_check` and `onacea_schema` run in a new process each time, so they always see the current files. They are stopped after two minutes.
-- They run the code of your operation, page, subscriber, and saga modules, as `onacea check` does.
-- `onacea_new` is the only tool that writes files. It never overwrites one.
+- `guardrayl_check` and `guardrayl_schema` run in a new process each time, so they always see the current files. They are stopped after two minutes.
+- They run the code of your operation, page, subscriber, and saga modules, as `guardrayl check` does.
+- `guardrayl_new` is the only tool that writes files. It never overwrites one.
 
-### `onacea_schema`
+### `guardrayl_schema`
 
-The [OpenAPI document](/docs/tools/cli#onacea-openapi) is long, and an agent pays for every word it reads. So this tool returns the same operations in a short form, without spaces:
+The [OpenAPI document](/docs/tools/cli#guardrayl-openapi) is long, and an agent pays for every word it reads. So this tool returns the same operations in a short form, without spaces:
 
 ```json
 {
@@ -52,4 +52,4 @@ The [OpenAPI document](/docs/tools/cli#onacea-openapi) is long, and an agent pay
 
 ## Without MCP
 
-An agent that can use a terminal can run the same commands. `onacea new agents` writes an `AGENTS.md` with the conventions, which most agents read on their own. The two work well together: the guide tells the agent to check after every change, and the tools give it structured results.
+An agent that can use a terminal can run the same commands. `guardrayl new agents` writes an `AGENTS.md` with the conventions, which most agents read on their own. The two work well together: the guide tells the agent to check after every change, and the tools give it structured results.

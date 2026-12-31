@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { SiteLayout } from "@onacea/core/internal";
+import { SiteLayout } from "guardrayl/internal";
 import { renderScaffold } from "../templates/scaffold-templates";
 import { ContextFileTarget } from "./context-file-target";
 import { createFiles, type ScaffoldResult } from "./create-files";

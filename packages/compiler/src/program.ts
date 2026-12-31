@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join, normalize, relative, resolve, sep } from "node:path";
-import { ImportAliases } from "@onacea/core/internal";
-import type { RuleContext } from "@onacea/core/rules";
+import { ImportAliases } from "guardrayl/internal";
+import type { RuleContext } from "guardrayl/rules";
 import ts from "typescript";
 
 export type Version = `${number}.${number}.${number}`;
@@ -20,7 +20,7 @@ export interface Diagnostic {
   /** The reason for a rule of your team. Built-in rules have none. */
   readonly why?: string;
   /**
-   * The version of Onacea from which this fails `onacea check`, such as `"2.0.0"`. Until
+   * The version of Guardrayl from which this fails `guardrayl check`, such as `"2.0.0"`. Until
    * then, it only warns. `checkProject()` leaves it out once that version is reached.
    */
   readonly failsFrom?: Version;

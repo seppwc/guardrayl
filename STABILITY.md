@@ -1,6 +1,6 @@
 # Stability
 
-What you can rely on when you upgrade Onacea.
+What you can rely on when you upgrade Guardrayl.
 
 > **These promises start with version 1.0.0.** Until then, a minor version such as 0.2.0 may break your app. The changelog marks what does with **Breaking**.
 
@@ -17,20 +17,20 @@ All packages are released together and have the same version. Upgrade them toget
 | Part | May happen in a minor version | Needs a major version |
 | --- | --- | --- |
 | [Exports](#exports) | New exports and optional options | Removing, renaming, or changing what is documented |
-| [`onacea check`](#onacea-check) | New rules that warn | New rules that fail the check, and renaming a rule |
+| [`guardrayl check`](#guardrayl-check) | New rules that warn | New rules that fail the check, and renaming a rule |
 | [RPC and OpenAPI](#rpc-and-openapi) | New fields | Removing a field, or changing what it means |
 | [Database tables](#database-tables) | Additions, with the SQL for them | Anything that the previous version cannot work with |
 | Node.js and TypeScript | Support for new versions | Dropping a version |
 
 ### Exports
 
-This covers everything that the documentation or the README of a package describes, including types and command-line options. Something that is exported but not described may change at any time. So may everything in `@onacea/core/internal`, which is only for `@onacea/compiler` and `@onacea/cli`.
+This covers everything that the documentation or the README of a package describes, including types and command-line options. Something that is exported but not described may change at any time. So may everything in `guardrayl/internal`, which is only for `@guardrayl/compiler` and `@guardrayl/cli`.
 
 Some of them pass on a part of another package. That part changes with the other package, also in a minor or patch version. In a [rule of your team](./apps/docs/pages/docs/tools/team-rules.mdx), these are the `program`, `checker`, `compilerOptions`, `sourceFiles`, and every `node`, which come from TypeScript. Functions such as `findImports()`, and passing a `node` to `report()`, are covered.
 
 Some interfaces are for you to implement, such as `OutboxStore` or `IdempotencyStore`. They get new methods only as optional ones.
 
-### `onacea check`
+### `guardrayl check`
 
 A project that passes keeps passing until the next major version. A new or stricter rule only warns at first, and says from which version it will fail. The names of rules, and the shape of the `--json` output, change only in a major version. The text of messages can always change.
 
@@ -42,10 +42,10 @@ How to change your own operations without breaking clients is described in [Chan
 
 ### Database tables
 
-This covers the tables of `@onacea/postgres` and the collections of `@onacea/mongo`. If a version changes them:
+This covers the tables of `@guardrayl/postgres` and the collections of `@guardrayl/mongo`. If a version changes them:
 
 - The package contains the SQL that upgrades the tables of the version before. The changelog tells you to run it.
-- Both the old and the new version of Onacea work with the upgraded tables. So upgrade the tables first, and then deploy the app, without stopping it.
+- Both the old and the new version of Guardrayl work with the upgraded tables. So upgrade the tables first, and then deploy the app, without stopping it.
 
 The packages never change your tables by themselves.
 

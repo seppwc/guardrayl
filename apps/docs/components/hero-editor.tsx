@@ -50,13 +50,13 @@ interface CodeLineProps {
 export function CodeLine({ source, lineNumber, className = "" }: CodeLineProps) {
   const tokens = tokenizeLine(source);
   return (
-    <div className={`onacea-hero-editor-line ${className}`.trim()}>
-      <span className="onacea-hero-editor-linenum">{lineNumber}</span>
-      <span className="onacea-hero-editor-linetext">
+    <div className={`guardrayl-hero-editor-line ${className}`.trim()}>
+      <span className="guardrayl-hero-editor-linenum">{lineNumber}</span>
+      <span className="guardrayl-hero-editor-linetext">
         {tokens.length === 0
           ? " "
           : tokens.map((token, index) => (
-              <span key={index} className={`onacea-tok-${token.type}`}>
+              <span key={index} className={`guardrayl-tok-${token.type}`}>
                 {token.text}
               </span>
             ))}
@@ -93,7 +93,7 @@ const EDITOR_FILES: EditorFile[] = [
   {
     path: "src/contexts/ticketing/domain/venue.ts",
     layer: "Pure Domain",
-    source: `import { aggregate, event, t } from "@onacea/core";
+    source: `import { aggregate, event, t } from "guardrayl";
 
 export const SeatReserved = event(
   "SeatReserved",
@@ -115,7 +115,7 @@ export const Venue = aggregate("Venue", {
   {
     path: "src/contexts/ticketing/ports/venue-repository.ts",
     layer: "Ports",
-    source: `import { repository } from "@onacea/core";
+    source: `import { repository } from "guardrayl";
 import { Venue } from "../domain/venue.ts";
 
 export const VenueRepository = repository(Venue);`,
@@ -123,7 +123,7 @@ export const VenueRepository = repository(Venue);`,
   {
     path: "src/contexts/ticketing/ports/venue-lookup.ts",
     layer: "Ports",
-    source: `import { readPort } from "@onacea/core";
+    source: `import { readPort } from "guardrayl";
 
 export const VenueLookup = readPort<{
   findSummary(
@@ -134,7 +134,7 @@ export const VenueLookup = readPort<{
   {
     path: "src/contexts/ticketing/access/can-reserve.ts",
     layer: "Access Guard",
-    source: `import { guard, t } from "@onacea/core";
+    source: `import { guard, t } from "guardrayl";
 import { roles } from "~/access/roles.ts";
 import { VenueLookup } from "../ports/venue-lookup.ts";
 
@@ -155,7 +155,7 @@ export const canReserve = guard({
   {
     path: "src/contexts/ticketing/operations/reserve-seat.op.ts",
     layer: "Command",
-    source: `import { command, t, type Id } from "@onacea/core";
+    source: `import { command, t, type Id } from "guardrayl";
 import { canReserve } from "../access/can-reserve.ts";
 import { SeatReserved, Venue } from "../domain/venue.ts";
 import { VenueRepository } from "../ports/venue-repository.ts";
@@ -204,7 +204,7 @@ export const reserveSeat = command({
   {
     path: "src/contexts/ticketing/operations/get-venue.op.ts",
     layer: "Read Query",
-    source: `import { query, t, type Id } from "@onacea/core";
+    source: `import { query, t, type Id } from "guardrayl";
 import { roles } from "../access/can-reserve.ts";
 import { VenueLookup } from "../ports/venue-lookup.ts";
 
@@ -237,7 +237,7 @@ export const getVenue = query({
   {
     path: "src/contexts/ticketing/adapters/pg-venues.ts",
     layer: "Adapter",
-    source: `import { adapter } from "@onacea/core";
+    source: `import { adapter } from "guardrayl";
 import { db } from "~/infra/postgres.ts";
 import { Venue } from "../domain/venue.ts";
 import { VenueLookup } from "../ports/venue-lookup.ts";
@@ -266,7 +266,7 @@ export const pgVenueLookup = adapter(VenueLookup, {
   {
     path: "src/contexts/notifications/ports/mailer.ts",
     layer: "Ports",
-    source: `import { writePort } from "@onacea/core";
+    source: `import { writePort } from "guardrayl";
 
 export const Mailer = writePort<{
   sendPass(memberId: string, seat: string): Promise<void>;
@@ -275,7 +275,7 @@ export const Mailer = writePort<{
   {
     path: "src/contexts/notifications/subscribers/send-pass.subscriber.ts",
     layer: "Post-Commit Subscriber",
-    source: `import { subscriber } from "@onacea/core";
+    source: `import { subscriber } from "guardrayl";
 import { SeatReserved } from "@/ticketing/events.ts";
 import { Mailer } from "../ports/mailer.ts";
 
@@ -290,7 +290,7 @@ export const sendPass = subscriber({
   {
     path: "src/contexts/notifications/adapters/smtp-mailer.ts",
     layer: "Adapter",
-    source: `import { adapter } from "@onacea/core";
+    source: `import { adapter } from "guardrayl";
 import { smtp } from "~/infra/smtp.ts";
 import { Mailer } from "../ports/mailer.ts";
 
@@ -303,7 +303,7 @@ export const smtpMailer = adapter(Mailer, {
   {
     path: "src/app.ts",
     layer: "Composition Root",
-    source: `import { app } from "@onacea/core";
+    source: `import { app } from "guardrayl";
 import { smtpMailer } from "./contexts/notifications/adapters/smtp-mailer.ts";
 import { pgVenueLookup, pgVenueRepository } from "./contexts/ticketing/adapters/pg-venues.ts";
 import { verifySession } from "./infra/auth.ts";
@@ -343,10 +343,10 @@ export function HeroEditor() {
               <button
                 type="button"
                 aria-expanded={!isCollapsed}
-                className="onacea-hero-tree-folder-btn"
+                className="guardrayl-hero-tree-folder-btn"
                 onClick={() => toggleFolder(node.path)}
               >
-                <span className="onacea-hero-tree-chevron" aria-hidden="true">
+                <span className="guardrayl-hero-tree-chevron" aria-hidden="true">
                   {isCollapsed ? "▸" : "▾"}
                 </span>
                 <span>{node.label}</span>
@@ -362,10 +362,10 @@ export function HeroEditor() {
         <li key={node.path} style={{ paddingLeft: `${depth * 12 + 8}px` }}>
           <button
             type="button"
-            className={`onacea-hero-tree-btn${isActive ? " is-active" : ""}`}
+            className={`guardrayl-hero-tree-btn${isActive ? " is-active" : ""}`}
             onClick={() => setActivePath(node.path)}
           >
-            <span className="onacea-hero-tree-badge">TS</span>
+            <span className="guardrayl-hero-tree-badge">TS</span>
             <span>{node.label}</span>
           </button>
         </li>
@@ -373,29 +373,29 @@ export function HeroEditor() {
     });
 
   return (
-    <div className="onacea-hero-editor-scene">
-      <div className="onacea-hero-editor">
-        <div className="onacea-hero-editor-header">
-          <div className="onacea-hero-editor-dots" aria-hidden="true">
+    <div className="guardrayl-hero-editor-scene">
+      <div className="guardrayl-hero-editor">
+        <div className="guardrayl-hero-editor-header">
+          <div className="guardrayl-hero-editor-dots" aria-hidden="true">
             <span />
             <span />
             <span />
           </div>
-          <div className="onacea-hero-editor-path">{activeFile.path}</div>
-          <div className="onacea-hero-editor-status">
-            <span className="onacea-hero-editor-status-dot" />
+          <div className="guardrayl-hero-editor-path">{activeFile.path}</div>
+          <div className="guardrayl-hero-editor-status">
+            <span className="guardrayl-hero-editor-status-dot" />
             {activeFile.layer}
           </div>
         </div>
-        <div className="onacea-hero-editor-body">
+        <div className="guardrayl-hero-editor-body">
           <aside
-            className="onacea-hero-sidebar"
+            className="guardrayl-hero-sidebar"
             aria-label="Project structure"
           >
-            <div className="onacea-hero-sidebar-title">Explorer</div>
-            <ul className="onacea-hero-tree">{renderTree(FILE_TREE, 0)}</ul>
+            <div className="guardrayl-hero-sidebar-title">Explorer</div>
+            <ul className="guardrayl-hero-tree">{renderTree(FILE_TREE, 0)}</ul>
           </aside>
-          <pre className="onacea-hero-editor-code">
+          <pre className="guardrayl-hero-editor-code">
             <code>
               {activeFile.source.split("\n").map((line, index) => (
                 <CodeLine key={index} source={line} lineNumber={index + 1} />
@@ -403,9 +403,9 @@ export function HeroEditor() {
             </code>
           </pre>
         </div>
-        <div className="onacea-hero-editor-footer">
-          <span className="onacea-hero-editor-cmd">$ onacea check</span>
-          <span className="onacea-hero-editor-check-ok">
+        <div className="guardrayl-hero-editor-footer">
+          <span className="guardrayl-hero-editor-cmd">$ guardrayl check</span>
+          <span className="guardrayl-hero-editor-check-ok">
             Check passed: 2/2 examples passed
           </span>
         </div>

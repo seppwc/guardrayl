@@ -3,7 +3,7 @@
 A subscriber reacts to a domain event after the command that caused it has committed. Subscribers are how one context reacts to another. To ask another context for data, use a [contract](/docs/building-blocks/contracts).
 
 ```ts filename="src/contexts/notifications/ports/mailer.ts"
-import { writePort } from "@onacea/core";
+import { writePort } from "guardrayl";
 
 export const Mailer = writePort<{
   sendReceipt(customerId: string, orderId: string): Promise<void>;
@@ -11,7 +11,7 @@ export const Mailer = writePort<{
 ```
 
 ```ts filename="src/contexts/notifications/subscribers/send-receipt.subscriber.ts"
-import { subscriber } from "@onacea/core";
+import { subscriber } from "guardrayl";
 import { Ordering } from "@/ordering";
 import { Mailer } from "../ports/mailer.ts";
 
@@ -33,7 +33,7 @@ export const sendReceipt = subscriber({
 ```
 
 ```ts filename="src/contexts/notifications/adapters/console-mailer.ts"
-import { adapter } from "@onacea/core";
+import { adapter } from "guardrayl";
 import { Mailer } from "../ports/mailer.ts";
 
 export const consoleMailer = adapter(Mailer, {
@@ -56,7 +56,7 @@ export const consoleMailer = adapter(Mailer, {
 
 ## Examples
 
-`onacea check` runs `examples` in memory, like those of an [operation](/docs/testing):
+`guardrayl check` runs `examples` in memory, like those of an [operation](/docs/testing):
 
 | Field | Required | Description |
 | --- | --- | --- |
@@ -126,7 +126,7 @@ export const httpMailer = adapter(Mailer, ({ signal }) => ({
 - **The response does not wait** for subscribers.
 - **After 15 attempts**, about 3 hours, the relay reports a `DeliveryAbandonedError` to `onError` and leaves the row for you to inspect.
 
-It needs a `transaction`, and a store in the same database. `@onacea/postgres` has both, and [Reliable Events](/docs/tutorials/outbox) shows how to set them up. `@onacea/mongo` has them for MongoDB. For another database, implement `OutboxStore` from `@onacea/core/runtime`, as [Write Your Own Outbox](/docs/tutorials/custom-outbox) does for SQLite:
+It needs a `transaction`, and a store in the same database. `@guardrayl/postgres` has both, and [Reliable Events](/docs/tutorials/outbox) shows how to set them up. `@guardrayl/mongo` has them for MongoDB. For another database, implement `OutboxStore` from `guardrayl/runtime`, as [Write Your Own Outbox](/docs/tutorials/custom-outbox) does for SQLite:
 
 | Method | Must |
 | --- | --- |
@@ -136,7 +136,7 @@ It needs a `transaction`, and a store in the same database. `@onacea/postgres` h
 | `retry(delivery, delayMs, reason)` | Make it due after `delayMs`, unless `attempt` has changed |
 | `abandon(delivery, reason)` | Never return it from `claim` again, unless `attempt` has changed |
 
-`new OutboxRelay(options)`, from `@onacea/core/runtime`, runs subscribers without a server, for example in a separate process. `start()` begins, and `stop()` resolves once every subscriber that is running has finished.
+`new OutboxRelay(options)`, from `guardrayl/runtime`, runs subscribers without a server, for example in a separate process. `start()` begins, and `stop()` resolves once every subscriber that is running has finished.
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -163,7 +163,7 @@ outbox: { store: postgresOutbox(pool), relay: { concurrency: 5 } }
 
 - **Each needs a connection** for its transaction, so the pool must have more than `concurrency`. Requests need some too.
 - **Events may be handled in another order**, and two of the same aggregate at once. Do not rely on the order with a `concurrency` of 1 either: an event that is tried again comes after later ones.
-- **Your `transaction` must be able to run several at once.** That of `@onacea/postgres` and `@onacea/mongo` can, but a single SQLite connection cannot.
+- **Your `transaction` must be able to run several at once.** That of `@guardrayl/postgres` and `@guardrayl/mongo` can, but a single SQLite connection cannot.
 
 Several processes can also share an outbox, each with its own relay.
 
@@ -172,7 +172,7 @@ Several processes can also share an outbox, each with its own relay.
 `serve()` creates one automatically when there is no outbox. Construct it yourself to use with `OperationExecutor`:
 
 ```ts
-import { SubscriberDispatcher } from "@onacea/core/runtime";
+import { SubscriberDispatcher } from "guardrayl/runtime";
 import { consoleMailer } from "../contexts/notifications/adapters/console-mailer.ts";
 import { sendReceipt } from "../contexts/notifications/subscribers/send-receipt.subscriber.ts";
 

@@ -6,9 +6,9 @@ import {
   loadTeamRules,
   type CheckedDiagnostic,
   type CheckProjectOptions,
-} from "@onacea/compiler";
-import { runExamples, type RunExamplesResult } from "@onacea/core";
-import { loadContexts, loadPages, type LoadedContexts } from "@onacea/core/runtime";
+} from "@guardrayl/compiler";
+import { runExamples, type RunExamplesResult } from "guardrayl";
+import { loadContexts, loadPages, type LoadedContexts } from "guardrayl/runtime";
 import { enableAliases } from "../../import-aliases/enable-aliases";
 
 export interface ProjectCheckResult {
@@ -18,7 +18,7 @@ export interface ProjectCheckResult {
   readonly examples: RunExamplesResult;
   /** View pages. Their renderer is only known to the `app()` call. */
   readonly skippedPages: readonly string[];
-  /** The rules that `onacea.config.json` turns off. */
+  /** The rules that `guardrayl.config.json` turns off. */
   readonly disabledRules: readonly string[];
 }
 

@@ -34,12 +34,12 @@ describe("CommandLine", () => {
       const exitCode = await commandLine.run(argv, context);
 
       expect(exitCode).toBe(0);
-      expect(output.stdout).toBe(`onacea v1.2.3
+      expect(output.stdout).toBe(`guardrayl v1.2.3
 
 Usage:
-  onacea build <name>
-  onacea greet <name>
-  onacea --help
+  guardrayl build <name>
+  guardrayl greet <name>
+  guardrayl --help
 `);
     },
   );
@@ -52,7 +52,7 @@ Usage:
 
     expect(exitCode).toBe(1);
     expect(output.stderr).toBe("Unknown command: biuld\n");
-    expect(output.stdout).toContain("onacea build <name>");
+    expect(output.stdout).toContain("guardrayl build <name>");
   });
 
   function createCommand(name: string, exitCode: number): CliCommand {

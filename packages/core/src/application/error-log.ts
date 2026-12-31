@@ -7,5 +7,8 @@ export function logError(
   { name, requestId }: { readonly name: string; readonly requestId?: string },
 ): void {
   const request = requestId === undefined ? "" : ` (request ${requestId})`;
-  console.error(`[onacea] ${name || "HTTP request"} failed${request}:`, error);
+  console.error(
+    `[guardrayl] ${name || "HTTP request"} failed${request}:`,
+    error,
+  );
 }

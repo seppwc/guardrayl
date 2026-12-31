@@ -13,16 +13,15 @@ const POLL_INTERVAL_MS = 20;
 
 /** Copies the minimal app to a new temporary folder. */
 export function createMinimalApp(): string {
-  const projectDir = mkdtempSync(join(tmpdir(), "onacea-session-test-"));
+  const projectDir = mkdtempSync(join(tmpdir(), "guardrayl-session-test-"));
   cpSync(MINIMAL_APP_FIXTURE, projectDir, { recursive: true });
   mkdirSync(join(projectDir, "node_modules/@types"), { recursive: true });
-  mkdirSync(join(projectDir, "node_modules/@onacea"), { recursive: true });
-  symlinkSync(CORE_PACKAGE_ROOT, join(projectDir, "node_modules/@onacea/core"), "dir");
+  symlinkSync(CORE_PACKAGE_ROOT, join(projectDir, "node_modules/guardrayl"), "dir");
   symlinkSync(NODE_TYPES, join(projectDir, "node_modules/@types/node"), "dir");
   return projectDir;
 }
 
-/** An `onacea` command that keeps running, such as `onacea dev`. */
+/** A `guardrayl` command that keeps running, such as `guardrayl dev`. */
 export class CliSession {
   /** Everything that the command printed, to both outputs. */
   output = "";

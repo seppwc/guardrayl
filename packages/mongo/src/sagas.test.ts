@@ -1,10 +1,10 @@
 import { setTimeout as wait } from "node:timers/promises";
-import { event, saga, step, t, type DomainEvent } from "@onacea/core";
+import { event, saga, step, t, type DomainEvent } from "guardrayl";
 import {
   OutboxRecorder,
   OutboxRelay,
   type SagaRecord,
-} from "@onacea/core/runtime";
+} from "guardrayl/runtime";
 import { MongoClient } from "mongodb";
 import { afterAll, afterEach, describe, expect, inject, it, vi } from "vitest";
 import { mongoOutbox, mongoSagas, mongoTransaction } from "./index";
@@ -49,8 +49,8 @@ describe("mongoSagas()", () => {
   const { run } = transaction;
 
   afterEach(async () => {
-    await database.collection("onacea_outbox").deleteMany();
-    await database.collection("onacea_sagas").deleteMany();
+    await database.collection("guardrayl_outbox").deleteMany();
+    await database.collection("guardrayl_sagas").deleteMany();
   });
 
   afterAll(() => client.close());
@@ -240,7 +240,7 @@ describe("mongoSagas()", () => {
     readonly { id: string; status: string }[]
   > {
     const documents = await database
-      .collection<{ _id: { id: string }; status: string }>("onacea_sagas")
+      .collection<{ _id: { id: string }; status: string }>("guardrayl_sagas")
       .find()
       .toArray();
     return documents.map(({ _id, status }) => ({ id: _id.id, status }));

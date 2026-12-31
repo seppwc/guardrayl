@@ -4,15 +4,15 @@ import { DocsThemeConfig, useConfig } from "nextra-theme-docs";
 import { Logo } from "./components/logo";
 
 const DEFAULT_DESCRIPTION =
-  "Onacea is a TypeScript Node.js backend framework built for AI to write.";
+  "Guardrayl is a TypeScript Node.js backend framework built for AI to write.";
 
 const config: DocsThemeConfig = {
-  logo: <Logo className="onacea-nav-logo" />,
+  logo: <Logo className="guardrayl-nav-logo" />,
   logoLink: "/",
   banner: {
     // The browser remembers under this key that a reader dismissed the notice.
     key: "unreleased-notice",
-    text: "Onacea is currently unreleased.",
+    text: "Guardrayl is currently unreleased.",
   },
   project: {
     link: "https://github.com/seppwc/onacea",
@@ -30,7 +30,7 @@ const config: DocsThemeConfig = {
       <span>
         MIT {new Date().getFullYear()} ©{" "}
         <a href="https://github.com/seppwc/onacea" target="_blank">
-          Onacea
+          Guardrayl
         </a>
         .
       </span>
@@ -44,7 +44,7 @@ const config: DocsThemeConfig = {
       };
     }
     return {
-      titleTemplate: "%s - Onacea",
+      titleTemplate: "%s - Guardrayl",
     };
   },
   head() {
@@ -61,7 +61,7 @@ const config: DocsThemeConfig = {
         )}
         <meta name="twitter:card" content="summary" />
         <meta property="og:description" content={description} />
-        <meta name="apple-mobile-web-app-title" content="Onacea" />
+        <meta name="apple-mobile-web-app-title" content="Guardrayl" />
         <link
           rel="icon"
           type="image/svg+xml"

@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    name: "@onacea/postgres",
+    name: "@guardrayl/postgres",
     environment: "node",
   },
 });

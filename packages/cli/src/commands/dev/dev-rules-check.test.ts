@@ -7,9 +7,9 @@ const TEST_TIMEOUT_MS = 40_000;
 const RESTART_TIMEOUT_MS = 15_000;
 const CLOCK_PATH = "src/contexts/greeting/domain/clock.ts";
 const LISTENING = "Listening on";
-const RULES_PASS = '[onacea check] The rules pass. Run "onacea check" to run the examples too.\n';
+const RULES_PASS = '[guardrayl check] The rules pass. Run "guardrayl check" to run the examples too.\n';
 
-describe("the rules in onacea dev", () => {
+describe("the rules in guardrayl dev", () => {
   const projectDirs: string[] = [];
   const sessions: CliSession[] = [];
 
@@ -26,12 +26,12 @@ describe("the rules in onacea dev", () => {
     await session.readUntil(LISTENING);
 
     writeClock(projectDir, "export const now = () => Date.now();\n");
-    const problem = await session.readUntil("[onacea check]   fix: ");
+    const problem = await session.readUntil("[guardrayl check]   fix: ");
     await vi.waitFor(() => expect(countStarts(session)).toBe(2), { timeout: RESTART_TIMEOUT_MS });
     writeClock(projectDir, "export const now = 0;\n");
     await session.readUntil(RULES_PASS);
 
-    expect(problem).toMatch(/^\[onacea check\] .*clock\.ts:1:\d+ \[no-domain-io\]/m);
+    expect(problem).toMatch(/^\[guardrayl check\] .*clock\.ts:1:\d+ \[no-domain-io\]/m);
   }, TEST_TIMEOUT_MS);
 
   it("reports a config file that it cannot read, without restarting the app", async () => {
@@ -39,7 +39,7 @@ describe("the rules in onacea dev", () => {
     const session = startDev(projectDir);
     await session.readUntil(LISTENING);
 
-    writeFileSync(join(projectDir, "onacea.config.json"), '{ "rule": {} }', "utf8");
+    writeFileSync(join(projectDir, "guardrayl.config.json"), '{ "rule": {} }', "utf8");
 
     const afterChange = await session.readUntil('there is no option "rule"');
     expect(afterChange).not.toContain("Reloading");
@@ -47,14 +47,14 @@ describe("the rules in onacea dev", () => {
 
   it("does not check the rules with --no-check", async () => {
     const projectDir = createProject();
-    writeFileSync(join(projectDir, "onacea.config.json"), '{ "rule": {} }', "utf8");
+    writeFileSync(join(projectDir, "guardrayl.config.json"), '{ "rule": {} }', "utf8");
     const checked = startDev(projectDir);
     const unchecked = startDev(projectDir, "--no-check");
 
-    await checked.readUntil("[onacea check]");
+    await checked.readUntil("[guardrayl check]");
     await unchecked.readUntil(LISTENING);
 
-    expect(unchecked.output).not.toContain("[onacea check]");
+    expect(unchecked.output).not.toContain("[guardrayl check]");
   }, TEST_TIMEOUT_MS);
 
   function countStarts({ output }: CliSession): number {

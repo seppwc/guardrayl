@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "onacea dev",
-    "check": "onacea check"
+    "dev": "guardrayl dev",
+    "check": "guardrayl check"
   }
 }

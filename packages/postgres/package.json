@@ -1,6 +1,6 @@
 {
-  "name": "@onacea/postgres",
-  "description": "PostgreSQL transactions, outbox, idempotency keys, and saga store for Onacea",
+  "name": "@guardrayl/postgres",
+  "description": "PostgreSQL transactions, outbox, idempotency keys, and saga store for Guardrayl",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.1.0",
   "private": false,
@@ -53,16 +53,16 @@
     "dev": "unbuild --stub"
   },
   "peerDependencies": {
-    "@onacea/core": "workspace:^",
+    "guardrayl": "workspace:^",
     "pg": "^8.0.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
-    "@onacea/eslint-config": "workspace:*",
-    "@onacea/typescript-config": "workspace:*",
+    "@guardrayl/eslint-config": "workspace:*",
+    "@guardrayl/typescript-config": "workspace:*",
     "@types/pg": "^8.0.0",
     "eslint": "^8.57.1",
-    "@onacea/core": "workspace:*",
+    "guardrayl": "workspace:*",
     "pg": "^8.0.0",
     "typescript": "^5.9.3",
     "unbuild": "^2.0.0"

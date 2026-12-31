@@ -1,9 +1,9 @@
 ---
-"@onacea/core": minor
-"@onacea/cli": minor
+"guardrayl": minor
+"@guardrayl/cli": minor
 ---
 
 Announce that an operation will be removed.
 
 - `command()` and `query()` accept `sunset: "2027-06-01"`. Responses then have a `Sunset` header, and `/openapi.json` marks the operation as deprecated, with the date.
-- `onacea rpc-types` marks the operation as `@deprecated`, so editors strike through calls to it.
+- `guardrayl rpc-types` marks the operation as `@deprecated`, so editors strike through calls to it.

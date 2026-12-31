@@ -1,4 +1,4 @@
-import { contract } from "@onacea/core";
+import { contract } from "guardrayl";
 import { findAccountSchema } from "./schemas.ts";
 
 export const Accounts = contract("accounts", {

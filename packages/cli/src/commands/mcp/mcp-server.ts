@@ -58,7 +58,7 @@ export class McpServer {
               (version) => version === params.protocolVersion,
             ) ?? PROTOCOL_VERSIONS[0],
           capabilities: { tools: {} },
-          serverInfo: { name: "onacea", version: this.version },
+          serverInfo: { name: "guardrayl", version: this.version },
         });
       case "ping":
         return succeed(id, {});

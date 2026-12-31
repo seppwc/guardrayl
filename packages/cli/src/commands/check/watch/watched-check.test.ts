@@ -7,7 +7,7 @@ const TEST_TIMEOUT_MS = 40_000;
 const OPERATION_PATH = "src/contexts/greeting/operations/say-hello.op.ts";
 const WAITING = "Watching for changes...";
 
-describe("onacea check --watch", () => {
+describe("guardrayl check --watch", () => {
   const projectDirs: string[] = [];
   const sessions: CliSession[] = [];
 
@@ -31,7 +31,7 @@ describe("onacea check --watch", () => {
   }, TEST_TIMEOUT_MS);
 
   it.each([
-    ["onacea.config.json", '{ "rules": { "thin-run": "off" } }', '"thin-run" is off'],
+    ["guardrayl.config.json", '{ "rules": { "thin-run": "off" } }', '"thin-run" is off'],
     ["rules/broken.rule.ts", "export {};", "must export at least one rule()"],
   ])("notices %s when it is created", async (path, source, expected) => {
     const projectDir = createProject();

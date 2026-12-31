@@ -1,4 +1,4 @@
-import { readPort } from "@onacea/core";
+import { readPort } from "guardrayl";
 
 export const Clock = readPort<{
   now(): Date;

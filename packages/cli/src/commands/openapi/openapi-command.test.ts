@@ -5,7 +5,7 @@ import { OpenApiCommand } from "./openapi-command";
 
 const MINIMAL_APP = join(__dirname, "../../../test/fixtures/minimal-app");
 
-describe("onacea openapi", () => {
+describe("guardrayl openapi", () => {
   it("describes the project, with the name in its package.json", async () => {
     const { exitCode, stdout } = await runCommand(new OpenApiCommand(), [], MINIMAL_APP);
 
