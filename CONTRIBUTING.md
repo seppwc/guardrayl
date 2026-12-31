@@ -58,6 +58,19 @@ Thank you for your interest in contributing to Onacea! Please take a moment to r
 - `apps/docs-check`: Assembles the apps in the documentation from their code blocks, and runs `onacea check` on them. Also tests `examples/support-desk`: `pnpm test:browser` clicks through it in Google Chrome, or in the browser that `CHROME_PATH` names
 - `examples/support-desk`: An app to run and learn from
 
+## Entry Points of `onaceajs`
+
+Everything that `packages/core` exports is a promise, so export only what somebody needs. Choose the entry point by who uses it:
+
+| Entry point | For |
+| --- | --- |
+| `onaceajs` | People who write an app |
+| `onaceajs/runtime` | People who run an app in another way, or connect it to a database or a monitoring tool |
+| `onaceajs/rules` | People who write rules for `onacea check` |
+| `onaceajs/internal` | Only our compiler and CLI. It can change in any release |
+
+A test compares the exports with the lists in `packages/core/src/exports/`. After a change on purpose, update them with `pnpm --filter onaceajs test exports -u`, and explain new names in the pull request.
+
 ## Pull Request Guidelines
 
 1. Keep pull requests focused on a single bug fix or feature.
