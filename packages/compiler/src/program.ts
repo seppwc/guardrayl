@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { join, normalize, relative, resolve, sep } from "node:path";
-import { ImportAliases } from "onaceajs";
+import { ImportAliases } from "onaceajs/internal";
 import type { RuleContext } from "onaceajs/rules";
 import ts from "typescript";
 

@@ -1,4 +1,4 @@
-import { ContextLayout } from "onaceajs";
+import { ContextLayout } from "onaceajs/internal";
 import type { RuleContext } from "../../program";
 import { findModuleReferences, resolveImportTarget } from "../ast-helpers";
 import { findDependencyLoops, type Dependency, type DependencyLoop } from "../dependency-loops";

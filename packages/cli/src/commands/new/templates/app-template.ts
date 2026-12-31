@@ -1,4 +1,5 @@
-import { ImportAliases, VERSION } from "onaceajs";
+import { VERSION } from "onaceajs";
+import { ImportAliases } from "onaceajs/internal";
 
 export interface AppFile {
   /** Relative to the app directory. */

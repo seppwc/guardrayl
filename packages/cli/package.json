@@ -55,7 +55,7 @@
     "@onacea/compiler": "workspace:*"
   },
   "peerDependencies": {
-    "onaceajs": "workspace:^"
+    "onaceajs": "workspace:*"
   },
   "devDependencies": {
     "@onacea/eslint-config": "workspace:*",

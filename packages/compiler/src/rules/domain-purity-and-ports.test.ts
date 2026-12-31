@@ -40,6 +40,19 @@ describe("domain-purity and port-usage rules", () => {
     ]);
   });
 
+  it.each(["domain/order.ts", "operations/place-order.op.ts"])(
+    "rejects onaceajs/internal in %s",
+    (path) => {
+      const projectDir = createTempProject(tempDirs, {
+        [`src/contexts/ordering/${path}`]: 'import { ContextLayout } from "onaceajs/internal";',
+      });
+
+      const messages = checkProject(projectDir, { typeCheck: false }).map(({ message }) => message);
+
+      expect(messages).toContainEqual(expect.stringContaining('"onaceajs/internal"'));
+    },
+  );
+
   it("allows pure domain code including deterministic Date(timestamp)", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/domain/order.ts": `
