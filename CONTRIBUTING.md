@@ -44,7 +44,7 @@ Thank you for your interest in contributing to Onacea! Please take a moment to r
 - `packages/compiler`: Ahead-of-time compiler and build transforms (`@onacea/compiler`)
 - `packages/cli`: Command-line interface for Onacea projects (`@onacea/cli`)
 - `packages/rpc-client`: Typed client for the RPC API (`@onacea/rpc-client`)
-- `packages/postgres`: PostgreSQL transactions and outbox (`@onacea/postgres`)
+- `packages/postgres`: PostgreSQL transactions and outbox (`@onacea/postgres`). Its tests with several connections need a server, and are skipped without one: set `ONACEA_TEST_POSTGRES_URL`, such as `postgres://postgres:postgres@127.0.0.1:5432/postgres`
 - `packages/mongo`: MongoDB transactions and outbox (`@onacea/mongo`). Its tests download MongoDB once. To use one that you have, set `MONGOMS_SYSTEM_BINARY` to the path of `mongod`
 - `packages/lambda`: Handlers for AWS Lambda (`@onacea/lambda`)
 - `packages/cloud-function`: HTTP functions for Google Cloud (`@onacea/cloud-function`)
