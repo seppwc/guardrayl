@@ -160,8 +160,8 @@ To read the documentation as a site, run `pnpm --filter docs dev` in a local che
 Requires Node.js `>=22.18` and pnpm.
 
 ```bash
-git clone https://github.com/seppwc/onacea.git
-cd onacea
+git clone https://github.com/seppwc/guardrayl.git
+cd guardrayl
 pnpm install
 pnpm build
 pnpm test

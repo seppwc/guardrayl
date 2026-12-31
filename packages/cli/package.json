@@ -11,10 +11,10 @@
     "guardrayl": "./bin/guardrayl.mjs"
   },
   "license": "MIT",
-  "homepage": "https://github.com/seppwc/onacea#readme",
+  "homepage": "https://github.com/seppwc/guardrayl#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/seppwc/onacea.git"
+    "url": "git+https://github.com/seppwc/guardrayl.git"
   },
   "type": "module",
   "publishConfig": {

@@ -15,7 +15,7 @@ const config: DocsThemeConfig = {
     text: "Guardrayl is currently unreleased.",
   },
   project: {
-    link: "https://github.com/seppwc/onacea",
+    link: "https://github.com/seppwc/guardrayl",
   },
   chat: {
     icon: null,
@@ -24,12 +24,12 @@ const config: DocsThemeConfig = {
     autoCollapse: true,
     toggleButton: true,
   },
-  docsRepositoryBase: "https://github.com/seppwc/onacea/tree/main/apps/docs",
+  docsRepositoryBase: "https://github.com/seppwc/guardrayl/tree/main/apps/docs",
   footer: {
     text: (
       <span>
         MIT {new Date().getFullYear()} ©{" "}
-        <a href="https://github.com/seppwc/onacea" target="_blank">
+        <a href="https://github.com/seppwc/guardrayl" target="_blank">
           Guardrayl
         </a>
         .
