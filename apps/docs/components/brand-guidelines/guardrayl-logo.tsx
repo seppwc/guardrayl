@@ -1,6 +1,6 @@
 import React from "react";
 import { CUBE_CELLS, GuardraylCubeMark } from "../logo";
-import { quicksand } from "./brand-fonts";
+import { quicksand } from "../typefaces/brand-fonts";
 import styles from "./brand-guidelines.module.css";
 
 const LIGHTEST_CELL_OPACITY = 0.3;

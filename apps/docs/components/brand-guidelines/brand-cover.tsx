@@ -1,6 +1,6 @@
 import React from "react";
 import { GuardraylCubeMark } from "../logo";
-import { quicksand } from "./brand-fonts";
+import { quicksand } from "../typefaces/brand-fonts";
 import styles from "./brand-guidelines.module.css";
 
 export function BrandCover() {

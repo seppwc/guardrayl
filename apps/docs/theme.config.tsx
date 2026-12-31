@@ -54,7 +54,7 @@ const config: DocsThemeConfig = {
 
     return (
       <>
-        <meta name="msapplication-TileColor" content="#F01EDC" />
+        <meta name="msapplication-TileColor" content="#FF2BE6" />
         <meta httpEquiv="Content-Language" content="en" />
         {!frontMatter.description && (
           <meta name="description" content={description} />
@@ -70,8 +70,8 @@ const config: DocsThemeConfig = {
       </>
     );
   },
-  primaryHue: { light: 312, dark: 312 },
-  primarySaturation: { light: 85, dark: 95 },
+  primaryHue: { light: 313, dark: 307 },
+  primarySaturation: { light: 79, dark: 100 },
 };
 
 export default config;
