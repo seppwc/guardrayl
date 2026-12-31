@@ -8,7 +8,7 @@ import { LooseCells } from "./loose-cells";
 const GRADIENT_ID = "guardrayl-headline-shade";
 
 /**
- * The cube in the headline. It stands still until a click snaps its top piece out and back. Many clicks knock
+ * The cube in the headline. A click plays its animation again. Many clicks knock
  * its cells crooked one by one, until a last snap makes them all fall off. One
  * more click brings them back.
  */
@@ -32,7 +32,9 @@ export function HeadlineMark() {
         {cube.stage === "whole" ? (
           <GuardraylCubeMark
             gradientId={GRADIENT_ID}
-            className={`${styles.mark} ${cube.clickCount > 0 ? styles.snapping : ""}`}
+            className={`${styles.mark} ${styles.snapping} ${
+              cube.clickCount === 0 ? styles.firstSnap : ""
+            }`}
             outlined
             splitTop
             displacedCells={cube.looseCells.map((index) => ({

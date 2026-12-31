@@ -29,6 +29,11 @@
   animation: take-impact var(--snap-timing);
 }
 
+/* Waits for the visitor to look at the page. A replay starts at once. */
+.firstSnap {
+  --snap-timing: var(--snap-duration) 400ms backwards;
+}
+
 .snapping :global(.guardrayl-cube-top-piece) {
   animation: snap-piece var(--snap-timing);
 }
