@@ -1,4 +1,4 @@
-import type { CommandReceipt, IdempotencyStore } from "onaceajs";
+import type { CommandReceipt, IdempotencyStore } from "onaceajs/runtime";
 import type { PostgresClient } from "./client";
 
 // Waits while another transaction holds the same key.

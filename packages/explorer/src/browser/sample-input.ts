@@ -1,4 +1,4 @@
-import type { JsonSchema } from "onaceajs";
+import type { JsonSchema } from "onaceajs/runtime";
 
 /** A value to start from, with the fields that are required. It need not be valid. */
 export function createSample(schema: JsonSchema, now: Date): unknown {

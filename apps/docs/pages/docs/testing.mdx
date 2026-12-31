@@ -137,7 +137,8 @@ To include those, or to run examples elsewhere, call `runExamples()` from a scri
 
 ```ts
 import { fileURLToPath } from "node:url";
-import { loadContexts, runExamples } from "onaceajs";
+import { runExamples } from "onaceajs";
+import { loadContexts } from "onaceajs/runtime";
 
 const { operations, pages, sagas, subscribers } = await loadContexts(
   fileURLToPath(new URL("../contexts", import.meta.url)),

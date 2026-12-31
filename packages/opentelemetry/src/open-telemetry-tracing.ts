@@ -10,7 +10,7 @@ import {
   type Histogram,
   type Span,
 } from "@opentelemetry/api";
-import type { Activity, ActivityResult, Tracing } from "onaceajs";
+import type { Activity, ActivityResult, Tracing } from "onaceajs/runtime";
 
 const INSTRUMENTATION_NAME = "@onacea/opentelemetry";
 const MILLISECONDS_PER_SECOND = 1_000;

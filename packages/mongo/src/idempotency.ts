@@ -1,4 +1,4 @@
-import type { CommandReceipt, IdempotencyStore } from "onaceajs";
+import type { CommandReceipt, IdempotencyStore } from "onaceajs/runtime";
 import type { ClientSession, Db } from "mongodb";
 
 interface IdempotencyDocument {

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import pg from "pg";
-import type { SubscriberDelivery } from "onaceajs";
+import type { SubscriberDelivery } from "onaceajs/runtime";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   postgresIdempotency,

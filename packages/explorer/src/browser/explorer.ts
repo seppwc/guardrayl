@@ -1,4 +1,4 @@
-import type { OpenApiDocument } from "onaceajs";
+import type { OpenApiDocument } from "onaceajs/runtime";
 import { createContextTabs } from "./context-tabs";
 import { element } from "./element";
 import { readOperations } from "./operation";

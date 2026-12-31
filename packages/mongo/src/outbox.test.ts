@@ -1,4 +1,4 @@
-import type { SubscriberDelivery } from "onaceajs";
+import type { SubscriberDelivery } from "onaceajs/runtime";
 import { MongoClient } from "mongodb";
 import { afterAll, afterEach, describe, expect, inject, it } from "vitest";
 import { mongoOutbox, mongoTransaction } from "./index";
