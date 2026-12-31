@@ -18,6 +18,7 @@
   display: block;
   width: 100%;
   height: auto;
+  transform: rotate(14deg);
   filter: drop-shadow(0 0.12em 0.2em rgb(107 10 85 / 0.3));
 }
 
@@ -63,6 +64,7 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+  transform: rotate(14deg);
   pointer-events: none;
 }
 
@@ -130,11 +132,14 @@
   }
 }
 
-/* The lengths grow with the headline, as the drawing is scaled. */
+/*
+ * The first rotation undoes the tilt of the cube, so that the cells fall straight
+ * down the screen. The lengths grow with the headline, as the drawing is scaled.
+ */
 @keyframes drop {
   0% {
     opacity: 1;
-    transform: none;
+    transform: rotate(-14deg) translate(0, 0) rotate(14deg);
     animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
   }
 
@@ -144,7 +149,7 @@
 
   100% {
     opacity: 0;
-    transform: translate(var(--drift), 900px) rotate(var(--spin));
+    transform: rotate(-14deg) translate(var(--drift), 900px) rotate(calc(14deg + var(--spin)));
   }
 }
 
@@ -175,27 +180,27 @@
 @keyframes take-impact {
   0%,
   60% {
-    transform: none;
+    transform: rotate(14deg);
     animation-timing-function: cubic-bezier(0, 0.6, 0.4, 1);
   }
 
   66% {
-    transform: translate(-0.05em, 0.11em) rotate(-7deg) scale(0.93);
+    transform: translate(-0.05em, 0.11em) rotate(7deg) scale(0.93);
     animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
   }
 
   79% {
-    transform: translate(0.01em, -0.03em) rotate(3deg) scale(1.04);
+    transform: translate(0.01em, -0.03em) rotate(17deg) scale(1.04);
     animation-timing-function: cubic-bezier(0.4, 0, 0.4, 1);
   }
 
   90% {
-    transform: rotate(-1deg) scale(0.99);
+    transform: rotate(13deg) scale(0.99);
     animation-timing-function: ease-out;
   }
 
   100% {
-    transform: none;
+    transform: rotate(14deg);
   }
 }
 
