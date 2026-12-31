@@ -35,6 +35,9 @@
   "dependencies": {
     "@onacea/compiler": "workspace:*"
   },
+  "peerDependencies": {
+    "onaceajs": "workspace:^"
+  },
   "devDependencies": {
     "@onacea/eslint-config": "workspace:*",
     "@onacea/typescript-config": "workspace:*",
