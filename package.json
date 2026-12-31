@@ -14,7 +14,6 @@
     "typecheck": "turbo run typecheck",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "changeset": "changeset",
-    "version-packages": "changeset version",
     "release": "pnpm build && changeset publish",
     "release:tag": "node scripts/release-tag.mjs"
   },
