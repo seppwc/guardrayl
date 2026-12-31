@@ -278,7 +278,7 @@
   margin-top: 20px;
   padding: 16px 18px;
   border-radius: 10px;
-  background: var(--brand-deep-plum);
+  background: var(--code-background);
   color: var(--code-text);
   font-size: 13px;
   line-height: 1.7;
