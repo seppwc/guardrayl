@@ -1,4 +1,4 @@
-import { ContextLayout, SiteLayout } from "onaceajs";
+import { ContextLayout, SiteLayout } from "onaceajs/internal";
 import ts from "typescript";
 import type { CheckRule, Diagnostic, RuleContext } from "../program";
 import {

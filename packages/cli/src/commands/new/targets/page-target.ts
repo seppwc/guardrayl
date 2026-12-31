@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { SiteLayout } from "onaceajs";
+import { SiteLayout } from "onaceajs/internal";
 import { renderScaffold } from "../templates/scaffold-templates";
 import { ContextFileTarget } from "./context-file-target";
 import { createFiles, type ScaffoldResult } from "./create-files";

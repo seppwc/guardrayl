@@ -1,4 +1,4 @@
-import { ContextLayout, SiteLayout, type ParsedContextLocation } from "onaceajs";
+import { ContextLayout, SiteLayout, type ParsedContextLocation } from "onaceajs/internal";
 import type ts from "typescript";
 import type { CheckRule, Diagnostic, RuleContext, Version } from "../program";
 import {

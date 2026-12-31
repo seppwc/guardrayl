@@ -1,5 +1,5 @@
 import { isAbsolute, relative } from "node:path";
-import { ImportAliases } from "onaceajs";
+import { ImportAliases } from "onaceajs/internal";
 import ts from "typescript";
 import type { Diagnostic, RuleContext } from "../program";
 

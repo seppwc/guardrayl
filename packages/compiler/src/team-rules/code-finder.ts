@@ -1,5 +1,5 @@
 import { relative, sep } from "node:path";
-import { ContextLayout } from "onaceajs";
+import { ContextLayout } from "onaceajs/internal";
 import {
   DEFINITION_FUNCTIONS,
   type CodeFinder,

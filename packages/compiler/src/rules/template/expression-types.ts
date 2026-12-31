@@ -1,4 +1,4 @@
-import type { ExprNode } from "onaceajs";
+import type { ExprNode } from "onaceajs/internal";
 import ts from "typescript";
 
 function isStringLikeType(type: ts.Type): boolean {

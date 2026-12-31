@@ -14,10 +14,10 @@ import {
   t,
   type OnaceaServer,
   type EntryPointCall,
-  type OperationMethod,
   type AppOptions,
   type OpenApiDocument,
 } from "../../index";
+import type { OperationMethod } from "../../internal/index";
 
 const roles = defineRoles("customer", "staff");
 
