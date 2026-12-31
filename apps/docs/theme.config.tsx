@@ -49,6 +49,7 @@ const config: DocsThemeConfig = {
   },
   head() {
     const { frontMatter } = useConfig();
+    const { basePath } = useRouter();
     const description = frontMatter.description || DEFAULT_DESCRIPTION;
 
     return (
@@ -61,7 +62,11 @@ const config: DocsThemeConfig = {
         <meta name="twitter:card" content="summary" />
         <meta property="og:description" content={description} />
         <meta name="apple-mobile-web-app-title" content="Onacea" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link
+          rel="icon"
+          type="image/svg+xml"
+          href={`${basePath}/favicon.svg`}
+        />
       </>
     );
   },
