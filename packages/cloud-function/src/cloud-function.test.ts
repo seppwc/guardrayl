@@ -1,7 +1,7 @@
 import type { AddressInfo } from "node:net";
 import { http } from "@google-cloud/functions-framework";
 import { getTestServer } from "@google-cloud/functions-framework/testing";
-import { app, command, createCookieSession, query, t } from "@onacea/core";
+import { app, command, createCookieSession, query, t } from "@guardrayl/core";
 import { afterEach, describe, expect, it } from "vitest";
 import { cloudFunction, type CloudFunctionHandler } from "./index";
 
@@ -67,7 +67,7 @@ describe("cloudFunction in Google's functions framework", () => {
 
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe("/site/home");
-    expect(response.headers.get("set-cookie")).toContain("onacea_session=");
+    expect(response.headers.get("set-cookie")).toContain("guardrayl_session=");
   });
 
   it("converts the query string of a query", async () => {

@@ -1,14 +1,14 @@
-# Why Onacea
+# Why Guardrayl
 
 Most bugs in a backend are easy to understand once you see them. Somebody forgot something, in a file that looked fine. Teams write rules to prevent this, and rely on code review to catch the rest.
 
-Onacea turns such rules into checks. Some run in `onacea check`, before you deploy, and others while the app runs. This page shows the mistakes that they prevent. For the choices behind the design, and what they cost you, read [Onacea & DDD](/docs/onacea-and-ddd).
+Guardrayl turns such rules into checks. Some run in `guardrayl check`, before you deploy, and others while the app runs. This page shows the mistakes that they prevent. For the choices behind the design, and what they cost you, read [Guardrayl & DDD](/docs/guardrayl-and-ddd).
 
 ## An endpoint that anyone can call
 
 In most frameworks, a new route works without any access check. It works for everyone, and no test fails, because nobody wrote a test for the check that is missing.
 
-In Onacea, an operation has to say who may call it, even if that is everyone:
+In Guardrayl, an operation has to say who may call it, even if that is everyone:
 
 ```text
 close-ticket.op.ts:19:36 [operation-rules] command() is missing the required 'access' property.
@@ -52,7 +52,7 @@ examples: [
 ],
 ```
 
-`onacea check` runs all of them, and tells you which errors no example covers.
+`guardrayl check` runs all of them, and tells you which errors no example covers.
 
 ## Two people who change the same thing
 
@@ -76,7 +76,7 @@ With an [idempotency key](/docs/http/transactions#idempotency-keys), the second 
 
 These checks cost code. We wrote one small feature twice: close a ticket that is stored in PostgreSQL, with its tests.
 
-| | Onacea | Express and Zod |
+| | Guardrayl | Express and Zod |
 | --- | --- | --- |
 | Files | 5 | 3 |
 | Lines | 151 | 105 |

@@ -1,6 +1,6 @@
 ---
-"@onacea/core": minor
-"@onacea/cli": minor
+"@guardrayl/core": minor
+"@guardrayl/cli": minor
 ---
 
 **Breaking:** `command()` and `query()` take `input`, `output`, and `errors` in one `schema`, which is what callers of the operation see. Move the three fields of each operation into it. Pages, guards, and saga steps do not change.

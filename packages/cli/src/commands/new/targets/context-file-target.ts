@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { ContextLayout } from "@onacea/core/internal";
+import { ContextLayout } from "@guardrayl/core/internal";
 import {
   KINDS_WITH_FOLDERS,
   renderScaffold,

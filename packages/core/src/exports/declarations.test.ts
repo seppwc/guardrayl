@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 const PROJECT_DIR = resolve(__dirname, "../../test/fixtures/every-definition");
 
 describe("the declarations of an app", () => {
-  // Errors such as TS2742 and TS4023 mean that a type is missing from the exports of @onacea/core.
+  // Errors such as TS2742 and TS4023 mean that a type is missing from the exports of @guardrayl/core.
   it("can be written with only the exported types", () => {
     const program = ts.createProgram(ts.sys.readDirectory(PROJECT_DIR, [".ts"]), {
       allowImportingTsExtensions: true,

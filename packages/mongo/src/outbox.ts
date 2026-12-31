@@ -1,4 +1,4 @@
-import type { ClaimedDelivery, OutboxStore } from "@onacea/core/runtime";
+import type { ClaimedDelivery, OutboxStore } from "@guardrayl/core/runtime";
 import type { ClientSession, Db } from "mongodb";
 
 interface OutboxDocument {
@@ -39,11 +39,11 @@ function toDelivery(document: OutboxDocument): ClaimedDelivery {
 }
 
 /**
- * Stores events in the collection `onacea_outbox`. Use it with `mongoTransaction()`,
+ * Stores events in the collection `guardrayl_outbox`. Use it with `mongoTransaction()`,
  * on the same database.
  */
 export function mongoOutbox(database: Db): OutboxStore {
-  const outbox = database.collection<OutboxDocument>("onacea_outbox");
+  const outbox = database.collection<OutboxDocument>("guardrayl_outbox");
   return {
     async add(deliveries, tx) {
       const upserts = deliveries.map(

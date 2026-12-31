@@ -1,5 +1,5 @@
 import { relative, sep } from "node:path";
-import { ContextLayout } from "@onacea/core/internal";
+import { ContextLayout } from "@guardrayl/core/internal";
 import type ts from "typescript";
 import type { CheckRule, RuleContext, Version } from "../program";
 import { createDiagnostic, findModuleReferences, resolveImportTarget } from "./ast-helpers";

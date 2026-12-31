@@ -1,5 +1,5 @@
 ---
-"@onacea/core": minor
+"@guardrayl/core": minor
 ---
 
 Call the methods of a value object on the value: `price.add(tax)` replaces `Money.add(price, tax)`.

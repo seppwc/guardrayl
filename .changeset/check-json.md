@@ -1,5 +1,5 @@
 ---
-"@onacea/cli": minor
+"@guardrayl/cli": minor
 ---
 
-`onacea check --json` prints the diagnostics and the results of the examples as JSON.
+`guardrayl check --json` prints the diagnostics and the results of the examples as JSON.

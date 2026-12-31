@@ -6,11 +6,11 @@ const DATE = "2026-01-02";
 
 test("lists what breaks an app first, and keeps its instructions", () => {
   const changesets = [
-    parseChangeset("fix", '---\n"@onacea/core": patch\n---\n\nHandle empty input.\n'),
-    parseChangeset("add", '---\n"@onacea/core": patch\n"@onacea/cli": minor\n---\n\nAdd `cors`.\n'),
+    parseChangeset("fix", '---\n"@guardrayl/core": patch\n---\n\nHandle empty input.\n'),
+    parseChangeset("add", '---\n"@guardrayl/core": patch\n"@guardrayl/cli": minor\n---\n\nAdd `cors`.\n'),
     parseChangeset(
       "drop",
-      '---\n"@onacea/core": minor\n---\n\nRename ports.\n\n- **Breaking:** use `readPort()`.\n',
+      '---\n"@guardrayl/core": minor\n---\n\nRename ports.\n\n- **Breaking:** use `readPort()`.\n',
     ),
   ];
 
@@ -40,7 +40,7 @@ test("lists what breaks an app first, and keeps its instructions", () => {
 });
 
 test("lists a major change as breaking without the mark", () => {
-  const changeset = parseChangeset("drop", '---\n"@onacea/core": major\n---\n\nRemove `old()`.\n');
+  const changeset = parseChangeset("drop", '---\n"@guardrayl/core": major\n---\n\nRemove `old()`.\n');
 
   assert.match(renderChangelogSection("2.0.0", DATE, [changeset]), /### Breaking Changes/);
 });
@@ -53,8 +53,8 @@ test("says when a release has no changes for users", () => {
 
 for (const [problem, content] of [
   ["no bumps", "Handle empty input.\n"],
-  ["an unknown bump", '---\n"@onacea/core": huge\n---\n\nHandle empty input.\n'],
-  ["no text", '---\n"@onacea/core": patch\n---\n'],
+  ["an unknown bump", '---\n"@guardrayl/core": huge\n---\n\nHandle empty input.\n'],
+  ["no text", '---\n"@guardrayl/core": patch\n---\n'],
 ]) {
   test(`rejects a changeset with ${problem}`, () => {
     assert.throws(() => parseChangeset("broken", content), /Changeset "broken" needs/);

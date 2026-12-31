@@ -9,7 +9,7 @@ import {
   t,
   type AdapterContext,
   type AppOptions,
-  type OnaceaServer,
+  type GuardraylServer,
 } from "../../index";
 
 const Reports = readPort<{ load(): Promise<string> }>("Reports");
@@ -27,7 +27,7 @@ const showReport = query({
 });
 
 describe("request context", () => {
-  let server: OnaceaServer | undefined;
+  let server: GuardraylServer | undefined;
 
   afterEach(async () => {
     await server?.close();

@@ -539,7 +539,7 @@ describe("outbox", () => {
 
     await vi.waitFor(() => expect(written).toHaveBeenCalled());
     expect(written.mock.calls).toEqual([
-      ["[onacea] mail.failing failed (request req_1):", new Error("mail server is down")],
+      ["[guardrayl] mail.failing failed (request req_1):", new Error("mail server is down")],
     ]);
     written.mockRestore();
   });

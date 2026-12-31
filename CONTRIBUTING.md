@@ -1,6 +1,6 @@
-# Contributing to Onacea
+# Contributing to Guardrayl
 
-Thank you for your interest in contributing to Onacea! Please take a moment to review these guidelines before opening an issue or pull request.
+Thank you for your interest in contributing to Guardrayl! Please take a moment to review these guidelines before opening an issue or pull request.
 
 ## Prerequisites
 
@@ -41,35 +41,35 @@ Thank you for your interest in contributing to Onacea! Please take a moment to r
 
 ## Monorepo Structure
 
-- `packages/core`: Core runtime and framework primitives (`@onacea/core`)
-- `packages/compiler`: Ahead-of-time compiler and build transforms (`@onacea/compiler`)
-- `packages/cli`: Command-line interface for Onacea projects (`@onacea/cli`)
-- `packages/rpc-client`: Typed client for the RPC API (`@onacea/rpc-client`)
-- `packages/postgres`: PostgreSQL transactions and outbox (`@onacea/postgres`). Its tests with several connections need a server, and are skipped without one: set `ONACEA_TEST_POSTGRES_URL`, such as `postgres://postgres:postgres@127.0.0.1:5432/postgres`
-- `packages/mongo`: MongoDB transactions and outbox (`@onacea/mongo`). Its tests download MongoDB once. To use one that you have, set `MONGOMS_SYSTEM_BINARY` to the path of `mongod`
-- `packages/lambda`: Handlers for AWS Lambda (`@onacea/lambda`)
-- `packages/cloud-function`: HTTP functions for Google Cloud (`@onacea/cloud-function`)
-- `packages/jwt`: Authentication with JSON Web Tokens (`@onacea/jwt`)
-- `packages/opentelemetry`: Traces and metrics with OpenTelemetry (`@onacea/opentelemetry`)
-- `packages/swagger`: Swagger UI for the OpenAPI document (`@onacea/swagger`)
-- `packages/explorer`: A small page that shows and calls operations (`@onacea/explorer`). `src/browser/` runs in the browser
-- `packages/typescript-plugin`: Shows the problems of `onacea check` in editors (`@onacea/typescript-plugin`)
+- `packages/core`: Core runtime and framework primitives (`@guardrayl/core`)
+- `packages/compiler`: Ahead-of-time compiler and build transforms (`@guardrayl/compiler`)
+- `packages/cli`: Command-line interface for Guardrayl projects (`@guardrayl/cli`)
+- `packages/rpc-client`: Typed client for the RPC API (`@guardrayl/rpc-client`)
+- `packages/postgres`: PostgreSQL transactions and outbox (`@guardrayl/postgres`). Its tests with several connections need a server, and are skipped without one: set `GUARDRAYL_TEST_POSTGRES_URL`, such as `postgres://postgres:postgres@127.0.0.1:5432/postgres`
+- `packages/mongo`: MongoDB transactions and outbox (`@guardrayl/mongo`). Its tests download MongoDB once. To use one that you have, set `MONGOMS_SYSTEM_BINARY` to the path of `mongod`
+- `packages/lambda`: Handlers for AWS Lambda (`@guardrayl/lambda`)
+- `packages/cloud-function`: HTTP functions for Google Cloud (`@guardrayl/cloud-function`)
+- `packages/jwt`: Authentication with JSON Web Tokens (`@guardrayl/jwt`)
+- `packages/opentelemetry`: Traces and metrics with OpenTelemetry (`@guardrayl/opentelemetry`)
+- `packages/swagger`: Swagger UI for the OpenAPI document (`@guardrayl/swagger`)
+- `packages/explorer`: A small page that shows and calls operations (`@guardrayl/explorer`). `src/browser/` runs in the browser
+- `packages/typescript-plugin`: Shows the problems of `guardrayl check` in editors (`@guardrayl/typescript-plugin`)
 - `apps/docs`: Documentation site
-- `apps/docs-check`: Assembles the apps in the documentation from their code blocks, and runs `onacea check` on them. Also tests `examples/support-desk`: `pnpm test:browser` clicks through it in Google Chrome, or in the browser that `CHROME_PATH` names
+- `apps/docs-check`: Assembles the apps in the documentation from their code blocks, and runs `guardrayl check` on them. Also tests `examples/support-desk`: `pnpm test:browser` clicks through it in Google Chrome, or in the browser that `CHROME_PATH` names
 - `examples/support-desk`: An app to run and learn from
 
-## Entry Points of `@onacea/core`
+## Entry Points of `@guardrayl/core`
 
 Everything that `packages/core` exports is a promise, so export only what somebody needs. Choose the entry point by who uses it:
 
 | Entry point | For |
 | --- | --- |
-| `@onacea/core` | People who write an app |
-| `@onacea/core/runtime` | People who run an app in another way, or connect it to a database or a monitoring tool |
-| `@onacea/core/rules` | People who write rules for `onacea check` |
-| `@onacea/core/internal` | Only our compiler and CLI. It can change in any release |
+| `@guardrayl/core` | People who write an app |
+| `@guardrayl/core/runtime` | People who run an app in another way, or connect it to a database or a monitoring tool |
+| `@guardrayl/core/rules` | People who write rules for `guardrayl check` |
+| `@guardrayl/core/internal` | Only our compiler and CLI. It can change in any release |
 
-A test compares the exports with the lists in `packages/core/src/exports/`. After a change on purpose, update them with `pnpm --filter @onacea/core test exports -u`, and explain new names in the pull request.
+A test compares the exports with the lists in `packages/core/src/exports/`. After a change on purpose, update them with `pnpm --filter @guardrayl/core test exports -u`, and explain new names in the pull request.
 
 ## Pull Request Guidelines
 

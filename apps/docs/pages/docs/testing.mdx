@@ -1,9 +1,9 @@
 # Testing
 
-Operations and pages carry their own `examples`: executable specifications that run in memory, with no server or database. Every operation and page needs at least one example. `command()`, `query()`, and `page()` throw without one. `onacea check` also [warns](/docs/tools/architecture-rules#success-example) if none of them succeeds.
+Operations and pages carry their own `examples`: executable specifications that run in memory, with no server or database. Every operation and page needs at least one example. `command()`, `query()`, and `page()` throw without one. `guardrayl check` also [warns](/docs/tools/architecture-rules#success-example) if none of them succeeds.
 
 ```ts filename="src/contexts/ordering/operations/cancel-order.op.ts"
-import { command, t, type Id } from "@onacea/core";
+import { command, t, type Id } from "@guardrayl/core";
 import { roles } from "~/access/roles.ts";
 import { OrderCancelled } from "../domain/order-events.ts";
 import { Order } from "../domain/order.ts";
@@ -131,14 +131,14 @@ Examples run the full pipeline: roles, input parsing, the guard, `run()` or `loa
 
 ## Running examples
 
-`onacea check` runs the examples of every discovered operation, [saga](/docs/building-blocks/sagas#examples), and [subscriber](/docs/building-blocks/subscribers#examples), and of every page with a `template`. It prints a warning for each declared error that no example expects. That is not a failure, because an error borrowed from an aggregate may be unreachable. It also warns about pages with a `view`, which it skips because the `renderer` they need is only known to your `app()` call.
+`guardrayl check` runs the examples of every discovered operation, [saga](/docs/building-blocks/sagas#examples), and [subscriber](/docs/building-blocks/subscribers#examples), and of every page with a `template`. It prints a warning for each declared error that no example expects. That is not a failure, because an error borrowed from an aggregate may be unreachable. It also warns about pages with a `view`, which it skips because the `renderer` they need is only known to your `app()` call.
 
 To include those, or to run examples elsewhere, call `runExamples()` from a script or a test. It takes a record of names to definitions:
 
 ```ts
 import { fileURLToPath } from "node:url";
-import { runExamples } from "@onacea/core";
-import { loadContexts } from "@onacea/core/runtime";
+import { runExamples } from "@guardrayl/core";
+import { loadContexts } from "@guardrayl/core/runtime";
 
 const { operations, pages, sagas, subscribers } = await loadContexts(
   fileURLToPath(new URL("../contexts", import.meta.url)),
@@ -175,7 +175,7 @@ Aggregates and value objects need no server or database, so test them directly i
 
 ```ts
 import assert from "node:assert/strict";
-import type { Id } from "@onacea/core";
+import type { Id } from "@guardrayl/core";
 import { Order } from "../contexts/ordering/domain/order.ts";
 
 const order = Order.create({
@@ -190,4 +190,4 @@ const result = order.cancel("changed my mind");
 assert.equal(result.ok, false);
 ```
 
-If the files you test use the [import aliases](/docs/building-blocks/layout#outside-the-onacea-command) `@/` and `~/`, run them with `node --import @onacea/cli/aliases --test`. The same goes for a script that calls `loadContexts()`.
+If the files you test use the [import aliases](/docs/building-blocks/layout#outside-the-guardrayl-command) `@/` and `~/`, run them with `node --import @guardrayl/cli/aliases --test`. The same goes for a script that calls `loadContexts()`.

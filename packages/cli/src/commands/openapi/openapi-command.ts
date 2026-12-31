@@ -1,6 +1,6 @@
 import { join } from "node:path";
-import { buildOpenApiDocument, loadContexts } from "@onacea/core/runtime";
-import { readAppInfo } from "@onacea/core/internal";
+import { buildOpenApiDocument, loadContexts } from "@guardrayl/core/runtime";
+import { readAppInfo } from "@guardrayl/core/internal";
 import {
   EXIT_SUCCESS,
   type CliCommand,

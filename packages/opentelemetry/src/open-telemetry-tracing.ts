@@ -10,9 +10,9 @@ import {
   type Histogram,
   type Span,
 } from "@opentelemetry/api";
-import type { Activity, ActivityResult, Tracing } from "@onacea/core/runtime";
+import type { Activity, ActivityResult, Tracing } from "@guardrayl/core/runtime";
 
-const INSTRUMENTATION_NAME = "@onacea/opentelemetry";
+const INSTRUMENTATION_NAME = "@guardrayl/opentelemetry";
 const MILLISECONDS_PER_SECOND = 1_000;
 
 /** The boundaries that OpenTelemetry advises for durations in seconds. */
@@ -21,7 +21,7 @@ const DURATION_BUCKETS = [
 ];
 
 function createDurationHistogram(): Histogram {
-  return metrics.getMeter(INSTRUMENTATION_NAME).createHistogram("onacea.activity.duration", {
+  return metrics.getMeter(INSTRUMENTATION_NAME).createHistogram("guardrayl.activity.duration", {
     description: "How long operations, pages, subscribers, and saga steps take",
     unit: "s",
     advice: { explicitBucketBoundaries: DURATION_BUCKETS },
@@ -30,12 +30,12 @@ function createDurationHistogram(): Histogram {
 
 function spanAttributesOf({ kind, name, requestId, event, step, attempt }: Activity): Attributes {
   return {
-    "onacea.kind": kind,
-    "onacea.name": name,
-    "onacea.request_id": requestId,
-    "onacea.event": event,
-    "onacea.step": step,
-    "onacea.attempt": attempt,
+    "guardrayl.kind": kind,
+    "guardrayl.name": name,
+    "guardrayl.request_id": requestId,
+    "guardrayl.event": event,
+    "guardrayl.step": step,
+    "guardrayl.attempt": attempt,
   };
 }
 
@@ -49,7 +49,7 @@ function parentOf({ headers }: Activity): { readonly parent: Context; readonly k
 
 /** Refusals and declared errors are answers. Only what was thrown is a failure of the app. */
 function recordResult(span: Span, { outcome, thrown }: ActivityResult): void {
-  span.setAttribute("onacea.outcome", outcome);
+  span.setAttribute("guardrayl.outcome", outcome);
   if (thrown === undefined) {
     return;
   }
@@ -77,9 +77,9 @@ export function openTelemetryTracing(): Tracing {
       // Not created earlier, because a meter from before the SDK is registered never works.
       duration ??= createDurationHistogram();
       duration.record(result.durationMs / MILLISECONDS_PER_SECOND, {
-        "onacea.kind": activity.kind,
-        "onacea.name": activity.name,
-        "onacea.outcome": result.outcome,
+        "guardrayl.kind": activity.kind,
+        "guardrayl.name": activity.name,
+        "guardrayl.outcome": result.outcome,
       });
     });
   };

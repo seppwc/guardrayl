@@ -1,9 +1,9 @@
-# `@onacea/jwt`
+# `@guardrayl/jwt`
 
-JSON Web Token authentication for Onacea. It verifies tokens that a service such as Auth0, Clerk, or Amazon Cognito issued, with [`jose`](https://github.com/panva/jose). It does not issue tokens.
+JSON Web Token authentication for Guardrayl. It verifies tokens that a service such as Auth0, Clerk, or Amazon Cognito issued, with [`jose`](https://github.com/panva/jose). It does not issue tokens.
 
 ```ts
-import { jwtAuthentication } from "@onacea/jwt";
+import { jwtAuthentication } from "@guardrayl/jwt";
 
 export const authenticate = jwtAuthentication({
   jwksUrl: "https://id.example.com/.well-known/jwks.json",

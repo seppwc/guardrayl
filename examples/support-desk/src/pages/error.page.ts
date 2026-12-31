@@ -1,4 +1,4 @@
-import { page, t } from "@onacea/core";
+import { page, t } from "@guardrayl/core";
 
 export const error = page({
   access: "public",

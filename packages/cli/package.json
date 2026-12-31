@@ -1,6 +1,6 @@
 {
-  "name": "@onacea/cli",
-  "description": "Command-line interface for Onacea",
+  "name": "@guardrayl/cli",
+  "description": "Command-line interface for Guardrayl",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.1.0",
   "private": false,
@@ -8,7 +8,7 @@
     "node": ">=22.18"
   },
   "bin": {
-    "onacea": "./bin/onacea.mjs"
+    "guardrayl": "./bin/guardrayl.mjs"
   },
   "license": "MIT",
   "homepage": "https://github.com/seppwc/onacea#readme",
@@ -52,17 +52,17 @@
     "dev": "unbuild --stub"
   },
   "dependencies": {
-    "@onacea/compiler": "workspace:*"
+    "@guardrayl/compiler": "workspace:*"
   },
   "peerDependencies": {
-    "@onacea/core": "workspace:*"
+    "@guardrayl/core": "workspace:*"
   },
   "devDependencies": {
-    "@onacea/eslint-config": "workspace:*",
-    "@onacea/rpc-client": "workspace:*",
-    "@onacea/typescript-config": "workspace:*",
+    "@guardrayl/eslint-config": "workspace:*",
+    "@guardrayl/rpc-client": "workspace:*",
+    "@guardrayl/typescript-config": "workspace:*",
     "eslint": "^8.57.1",
-    "@onacea/core": "workspace:*",
+    "@guardrayl/core": "workspace:*",
     "typescript": "^5.9.3",
     "unbuild": "^2.0.0"
   }

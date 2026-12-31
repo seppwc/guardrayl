@@ -2,7 +2,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    name: "@onacea/mongo",
+    name: "@guardrayl/mongo",
     environment: "node",
     globalSetup: "./src/testing/replica-set.ts",
   },

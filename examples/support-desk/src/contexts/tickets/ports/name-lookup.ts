@@ -1,4 +1,4 @@
-import { readPort } from "@onacea/core";
+import { readPort } from "@guardrayl/core";
 
 export const NameLookup = readPort<{
   nameOf(personId: string): Promise<string>;

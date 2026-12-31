@@ -1,7 +1,7 @@
 ---
-"@onacea/core": minor
-"@onacea/compiler": minor
-"@onacea/cli": minor
+"@guardrayl/core": minor
+"@guardrayl/compiler": minor
+"@guardrayl/cli": minor
 ---
 
 Define a decision that can be made in several ways with `strategy(name, { input, output, variants })`.

@@ -22,7 +22,7 @@ const MINIMAL_APP_FIXTURE = resolve(
   "test/fixtures/minimal-app",
 );
 
-describe("onacea build", () => {
+describe("guardrayl build", () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
@@ -45,7 +45,7 @@ describe("onacea build", () => {
     ).toBe(true);
   });
 
-  it("runs onacea build CLI subcommand", () => {
+  it("runs guardrayl build CLI subcommand", () => {
     const projectDir = createTempProject(tempDirs);
 
     const cliResult = spawnSync(process.execPath, [BIN_PATH, "build"], {
@@ -59,7 +59,7 @@ describe("onacea build", () => {
     expect(existsSync(join(projectDir, "dist/server.js"))).toBe(true);
   });
 
-  it("supports --out <dir> on onacea build CLI subcommand", () => {
+  it("supports --out <dir> on guardrayl build CLI subcommand", () => {
     const projectDir = createTempProject(tempDirs);
 
     const cliResult = spawnSync(
@@ -105,11 +105,11 @@ describe("onacea build", () => {
   });
 
   function createTempProject(dirs: string[]): string {
-    const dir = mkdtempSync(join(tmpdir(), "onacea-build-test-"));
+    const dir = mkdtempSync(join(tmpdir(), "guardrayl-build-test-"));
     dirs.push(dir);
     cpSync(MINIMAL_APP_FIXTURE, dir, { recursive: true });
-    mkdirSync(join(dir, "node_modules/@onacea"), { recursive: true });
-    symlinkSync(CORE_PACKAGE_ROOT, join(dir, "node_modules/@onacea/core"), "dir");
+    mkdirSync(join(dir, "node_modules/@guardrayl"), { recursive: true });
+    symlinkSync(CORE_PACKAGE_ROOT, join(dir, "node_modules/@guardrayl/core"), "dir");
     return dir;
   }
 });

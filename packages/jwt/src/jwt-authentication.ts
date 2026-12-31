@@ -1,4 +1,4 @@
-import type { Actor, Authenticate, EntryPointCall } from "@onacea/core";
+import type { Actor, Authenticate, EntryPointCall } from "@guardrayl/core";
 import {
   createRemoteJWKSet,
   errors,

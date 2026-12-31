@@ -1,6 +1,6 @@
 {
-  "name": "@onacea/core",
-  "description": "Core runtime and framework primitives for Onacea",
+  "name": "@guardrayl/core",
+  "description": "Core runtime and framework primitives for Guardrayl",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.1.0",
   "private": false,
@@ -91,8 +91,8 @@
     }
   },
   "devDependencies": {
-    "@onacea/eslint-config": "workspace:*",
-    "@onacea/typescript-config": "workspace:*",
+    "@guardrayl/eslint-config": "workspace:*",
+    "@guardrayl/typescript-config": "workspace:*",
     "eslint": "^8.57.1",
     "typescript": "^5.9.3",
     "unbuild": "^2.0.0"

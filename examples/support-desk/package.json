@@ -8,17 +8,17 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "onacea dev",
-    "check": "onacea check",
-    "build": "onacea build",
+    "dev": "guardrayl dev",
+    "check": "guardrayl check",
+    "build": "guardrayl build",
     "start": "node dist/server.js"
   },
   "dependencies": {
-    "@onacea/core": "workspace:*"
+    "@guardrayl/core": "workspace:*"
   },
   "devDependencies": {
-    "@onacea/cli": "workspace:*",
-    "@onacea/compiler": "workspace:*",
+    "@guardrayl/cli": "workspace:*",
+    "@guardrayl/compiler": "workspace:*",
     "@types/node": "^22.0.0",
     "typescript": "^5.9.3"
   }

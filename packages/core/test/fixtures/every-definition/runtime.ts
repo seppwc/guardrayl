@@ -10,7 +10,7 @@ import {
   loadAdapters,
   loadPages,
   OutboxRecorder,
-} from "@onacea/core/runtime";
+} from "@guardrayl/core/runtime";
 import { place, orderPage, tell } from "./operations.ts";
 import { clock, orders, Orders } from "./ports.ts";
 export const executor = new OperationExecutor({ operations: { place }, adapters: [clock, orders] });

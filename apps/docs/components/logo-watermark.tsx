@@ -1,17 +1,17 @@
-import { OnaceaCubeMark } from "./logo";
+import { GuardraylCubeMark } from "./logo";
 
 export function LogoWatermark() {
   return (
-    <div className="onacea-bg-watermark" aria-hidden="true">
-      <OnaceaCubeMark
-        gradientId="onacea-watermark-shade-primary"
-        className="onacea-bg-watermark-primary"
+    <div className="guardrayl-bg-watermark" aria-hidden="true">
+      <GuardraylCubeMark
+        gradientId="guardrayl-watermark-shade-primary"
+        className="guardrayl-bg-watermark-primary"
       />
-      <div className="onacea-bg-watermark-roam-x">
-        <div className="onacea-bg-watermark-roam-y">
-          <OnaceaCubeMark
-            gradientId="onacea-watermark-shade-roam"
-            className="onacea-bg-watermark-roam"
+      <div className="guardrayl-bg-watermark-roam-x">
+        <div className="guardrayl-bg-watermark-roam-y">
+          <GuardraylCubeMark
+            gradientId="guardrayl-watermark-shade-roam"
+            className="guardrayl-bg-watermark-roam"
           />
         </div>
       </div>

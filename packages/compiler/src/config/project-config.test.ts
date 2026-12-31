@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkProject, loadProjectConfig, portUsageRule, type CheckRule } from "../index";
 
-describe("onacea.config.json", () => {
+describe("guardrayl.config.json", () => {
   const tempDirs: string[] = [];
 
   afterEach(() => {
@@ -61,7 +61,7 @@ describe("onacea.config.json", () => {
   ])("rejects %s", (config, message) => {
     const projectDir = createProject(config);
 
-    expect(() => checkProject(projectDir)).toThrow(`Invalid onacea.config.json: ${message}`);
+    expect(() => checkProject(projectDir)).toThrow(`Invalid guardrayl.config.json: ${message}`);
   });
 
   it("checks a project without the rules that are off", () => {
@@ -100,7 +100,7 @@ describe("onacea.config.json", () => {
 
   /** Its `order.ts` breaks `no-domain-io` and `import-paths`. */
   function createProject(config?: string): string {
-    const projectDir = mkdtempSync(join(tmpdir(), "onacea-config-"));
+    const projectDir = mkdtempSync(join(tmpdir(), "guardrayl-config-"));
     tempDirs.push(projectDir);
     const domainDir = join(projectDir, "src/contexts/ordering/domain");
     mkdirSync(join(domainDir, "orders/lines"), { recursive: true });
@@ -110,7 +110,7 @@ describe("onacea.config.json", () => {
       'import { CENTS } from "../../money";\nexport const total = CENTS * Date.now();\n',
     );
     if (config !== undefined) {
-      writeFileSync(join(projectDir, "onacea.config.json"), config);
+      writeFileSync(join(projectDir, "guardrayl.config.json"), config);
     }
     return projectDir;
   }

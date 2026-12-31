@@ -1,10 +1,10 @@
-# `@onacea/cloud-function`
+# `@guardrayl/cloud-function`
 
-Runs an Onacea app, or part of it, as an HTTP function on Google Cloud.
+Runs a Guardrayl app, or part of it, as an HTTP function on Google Cloud.
 
 ```ts
 // src/functions.ts
-import { cloudFunction } from "@onacea/cloud-function";
+import { cloudFunction } from "@guardrayl/cloud-function";
 import { application } from "./app.ts";
 
 export const billing = cloudFunction(application, { contexts: ["billing"] });

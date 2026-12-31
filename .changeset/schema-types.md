@@ -1,6 +1,6 @@
 ---
-"@onacea/core": minor
-"@onacea/cli": minor
+"@guardrayl/core": minor
+"@guardrayl/cli": minor
 ---
 
 Describe more inputs with `t`.
@@ -10,4 +10,4 @@ Describe more inputs with `t`.
 - `t.string().format("email")`, `.format("uuid")`, and `.pattern(regex, message?)`.
 - `t.discriminatedUnion(key, options)` reports what is wrong with the option that the input selects, where `t.union()` can only say that no option matched.
 
-`GET /openapi.json`, `onacea rpc-types`, and the conversion of query strings and forms support them.
+`GET /openapi.json`, `guardrayl rpc-types`, and the conversion of query strings and forms support them.

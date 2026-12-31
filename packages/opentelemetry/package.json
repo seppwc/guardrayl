@@ -1,6 +1,6 @@
 {
-  "name": "@onacea/opentelemetry",
-  "description": "OpenTelemetry traces and metrics for Onacea",
+  "name": "@guardrayl/opentelemetry",
+  "description": "OpenTelemetry traces and metrics for Guardrayl",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.1.0",
   "private": false,
@@ -39,16 +39,16 @@
   },
   "peerDependencies": {
     "@opentelemetry/api": "^1.9.0",
-    "@onacea/core": "workspace:^"
+    "@guardrayl/core": "workspace:^"
   },
   "devDependencies": {
-    "@onacea/eslint-config": "workspace:*",
-    "@onacea/typescript-config": "workspace:*",
+    "@guardrayl/eslint-config": "workspace:*",
+    "@guardrayl/typescript-config": "workspace:*",
     "@opentelemetry/api": "^1.9.0",
     "@opentelemetry/sdk-metrics": "^2.0.0",
     "@opentelemetry/sdk-trace-node": "^2.0.0",
     "eslint": "^8.57.1",
-    "@onacea/core": "workspace:*",
+    "@guardrayl/core": "workspace:*",
     "typescript": "^5.9.3",
     "unbuild": "^2.0.0"
   }

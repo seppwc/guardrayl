@@ -2,12 +2,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 
-const INTERNAL = "@onacea/core/internal";
+const INTERNAL = "@guardrayl/core/internal";
 const PACKAGES = new URL("../packages/", import.meta.url);
-/** They need exactly the same version of @onacea/core. The others accept a range. */
+/** They need exactly the same version of @guardrayl/core. The others accept a range. */
 const MAY_IMPORT_INTERNAL = ["core", "compiler", "cli"];
 
-test("only the compiler and the CLI import @onacea/core/internal", () => {
+test("only the compiler and the CLI import @guardrayl/core/internal", () => {
   const sources = fs
     .readdirSync(PACKAGES)
     .filter((name) => !MAY_IMPORT_INTERNAL.includes(name) && fs.existsSync(new URL(`${name}/src`, PACKAGES)))

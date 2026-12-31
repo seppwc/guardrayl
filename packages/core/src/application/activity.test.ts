@@ -257,7 +257,7 @@ describe("errors without onError", () => {
     await placeOrder("broken");
 
     expect(written.mock.calls).toEqual([
-      ["[onacea] orders.placeOrder failed (request req_1):", new Error("disk full")],
+      ["[guardrayl] orders.placeOrder failed (request req_1):", new Error("disk full")],
     ]);
   });
 

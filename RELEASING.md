@@ -50,7 +50,7 @@ If a rule protects `main`, the owner of the token must be allowed to bypass it.
 
 ### On npm
 
-Packages are published with [trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token. npm can only set it up for packages that exist, so publish an empty version of the new ones first. This needs an account that owns the `@onacea` scope and has two-factor authentication, and npm 11.15 or later.
+Packages are published with [trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token. npm can only set it up for packages that exist, so publish an empty version of the new ones first. This needs an account that owns the `@guardrayl` scope and has two-factor authentication, and npm 11.15 or later.
 
 Run these commands in Bash, from the root of the repository, after `npm login`. npm can skip two-factor authentication for 5 minutes after the first time.
 
@@ -84,7 +84,7 @@ Run these commands in Bash, from the root of the repository, after `npm login`. 
 
 ### After the first release
 
-Once `0.1.0` is on npm, open a pull request that removes the notices that Onacea is unreleased:
+Once `0.1.0` is on npm, open a pull request that removes the notices that Guardrayl is unreleased:
 
 - The line at the top of `README.md`.
 - `banner` in `apps/docs/theme.config.tsx`.

@@ -11,7 +11,7 @@ import {
   readPort,
   serve,
   t,
-  type OnaceaServer,
+  type GuardraylServer,
   type EntryPointCall,
   type AppOptions,
 } from "../../index";
@@ -63,7 +63,7 @@ function createCheckStockQuery(method?: OperationMethod) {
 }
 
 describe("serve (node:http)", () => {
-  const activeServers: OnaceaServer[] = [];
+  const activeServers: GuardraylServer[] = [];
 
   afterEach(async () => {
     while (activeServers.length > 0) {
@@ -76,7 +76,7 @@ describe("serve (node:http)", () => {
 
   async function startCheckStockServer(
     options: Pick<AppOptions, "maxBodyBytes" | "onError" | "openapi"> = {},
-  ): Promise<OnaceaServer> {
+  ): Promise<GuardraylServer> {
     const server = await serve(app({
       contexts: {
         operations: {
@@ -476,7 +476,7 @@ describe("serve (node:http)", () => {
 
     const { info } = (await (await fetch(`${server.url}/openapi.json`)).json()) as OpenApiDocument;
 
-    expect(info).toEqual({ title: "@onacea/core", version: "2.3.0" });
+    expect(info).toEqual({ title: "@guardrayl/core", version: "2.3.0" });
   });
 
   it("does not serve /openapi.json unless it is turned on", async () => {
@@ -500,7 +500,7 @@ describe("serve (node:http)", () => {
   });
 
   /** `fetch()` normalizes the target, so this sends it as is. */
-  function requestStatus(server: OnaceaServer, target: string): Promise<number | undefined> {
+  function requestStatus(server: GuardraylServer, target: string): Promise<number | undefined> {
     return new Promise((resolveStatus, rejectStatus) => {
       request({ port: server.port, path: target }, (res) => {
         res.resume();

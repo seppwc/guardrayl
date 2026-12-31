@@ -1,4 +1,4 @@
-import type { OpenApiDocument } from "@onacea/core/runtime";
+import type { OpenApiDocument } from "@guardrayl/core/runtime";
 import { createContextTabs } from "./context-tabs";
 import { element } from "./element";
 import { readOperations } from "./operation";

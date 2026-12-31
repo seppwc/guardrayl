@@ -19,7 +19,7 @@ describe("app({ openapi: { ui } })", () => {
   let directory: string;
 
   beforeEach(() => {
-    directory = mkdtempSync(join(tmpdir(), "onacea-openapi-ui-"));
+    directory = mkdtempSync(join(tmpdir(), "guardrayl-openapi-ui-"));
     writeFileSync(join(directory, "ui.js"), "start();");
   });
 

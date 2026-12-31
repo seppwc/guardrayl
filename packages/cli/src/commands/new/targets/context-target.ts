@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { CONTEXT_FOLDERS } from "@onacea/core/internal";
+import { CONTEXT_FOLDERS } from "@guardrayl/core/internal";
 import { createFiles, type ScaffoldResult } from "./create-files";
 import {
   assertKebabCase,

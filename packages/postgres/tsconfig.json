@@ -1,5 +1,5 @@
 {
-  "extends": "@onacea/typescript-config/library.json",
+  "extends": "@guardrayl/typescript-config/library.json",
   "include": ["src"],
   "exclude": ["dist", "build", "node_modules"]
 }

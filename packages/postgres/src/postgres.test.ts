@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import type { SubscriberDelivery } from "@onacea/core/runtime";
+import type { SubscriberDelivery } from "@guardrayl/core/runtime";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   postgresIdempotency,
@@ -24,7 +24,7 @@ describe("PostgreSQL adapters", () => {
   });
 
   afterEach(async () => {
-    await pool.query("TRUNCATE onacea_outbox, onacea_idempotency");
+    await pool.query("TRUNCATE guardrayl_outbox, guardrayl_idempotency");
   });
 
   afterAll(() => database.close());
@@ -196,7 +196,7 @@ describe("PostgreSQL adapters", () => {
 
   async function storedRows(): Promise<readonly unknown[]> {
     const { rows } = await pool.query(
-      `SELECT id, last_error, abandoned_at IS NOT NULL AS abandoned FROM onacea_outbox`,
+      `SELECT id, last_error, abandoned_at IS NOT NULL AS abandoned FROM guardrayl_outbox`,
     );
     return rows;
   }

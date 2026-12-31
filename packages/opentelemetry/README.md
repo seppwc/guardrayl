@@ -1,10 +1,10 @@
-# `@onacea/opentelemetry`
+# `@guardrayl/opentelemetry`
 
-Traces and metrics for Onacea, with [OpenTelemetry](https://opentelemetry.io).
+Traces and metrics for Guardrayl, with [OpenTelemetry](https://opentelemetry.io).
 
 ```ts
-import { openTelemetryTracing } from "@onacea/opentelemetry";
-import { app } from "@onacea/core";
+import { openTelemetryTracing } from "@guardrayl/opentelemetry";
+import { app } from "@guardrayl/core";
 
 export const orderDesk = app({
   contexts: new URL("./contexts", import.meta.url),

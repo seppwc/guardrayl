@@ -1,22 +1,22 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/onacea-logo-dark.svg" />
-    <img src="./assets/onacea-logo.svg" alt="Onacea" width="360" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/guardrayl-logo-dark.svg" />
+    <img src="./assets/guardrayl-logo.svg" alt="Guardrayl" width="360" />
   </picture>
 </p>
 
-> **Onacea is currently unreleased.** Its packages are not on npm yet.
+> **Guardrayl is currently unreleased.** Its packages are not on npm yet.
 
 A Node.js backend framework with strict boundaries, explicit capabilities, and compile-time checks.
 
-## Why Onacea
+## Why Guardrayl
 
 - **Pure domain:** aggregates, value objects, and events have no I/O, clocks, or randomness.
 - **Explicit ports:** an operation declares each thing it needs from outside the application. Queries, guards, and pages can only read.
 - **Required access and examples:** every operation states who may call it, and has examples that run as tests.
 - **No route tables:** `billing/operations/issue-invoice.op.ts` is served at `POST /rpc/billing.issueInvoice`.
-- **Checked architecture:** `onacea check` enforces these rules, and every diagnostic includes a suggested `fix`.
-- **Ready for coding agents:** `onacea mcp` lets an agent check its work, list your operations, and scaffold files through the Model Context Protocol.
+- **Checked architecture:** `guardrayl check` enforces these rules, and every diagnostic includes a suggested `fix`.
+- **Ready for coding agents:** `guardrayl mcp` lets an agent check its work, list your operations, and scaffold files through the Model Context Protocol.
 
 ## Example
 
@@ -24,7 +24,7 @@ An aggregate holds the business rule:
 
 ```ts
 // src/contexts/billing/domain/invoice.ts
-import { aggregate, t } from "@onacea/core";
+import { aggregate, t } from "@guardrayl/core";
 
 export const Invoice = aggregate("Invoice", {
   state: t.object({
@@ -49,7 +49,7 @@ A port declares how it is loaded and saved:
 
 ```ts
 // src/contexts/billing/ports/invoice-repository.ts
-import { repository } from "@onacea/core";
+import { repository } from "@guardrayl/core";
 import { Invoice } from "../domain/invoice.ts";
 
 export const InvoiceRepository = repository(Invoice);
@@ -59,7 +59,7 @@ A command coordinates the two:
 
 ```ts
 // src/contexts/billing/operations/issue-invoice.op.ts
-import { command, t, type Id } from "@onacea/core";
+import { command, t, type Id } from "@guardrayl/core";
 import { Invoice } from "../domain/invoice.ts";
 import { InvoiceRepository } from "../ports/invoice-repository.ts";
 
@@ -116,31 +116,31 @@ export const issueInvoice = command({
 });
 ```
 
-`onacea check` type-checks the project, enforces the architecture rules, and runs the examples in memory. To serve the command, add an adapter for the port, `src/app.ts`, and `src/server.ts`, as shown in [Getting Started](./apps/docs/pages/docs/getting-started.mdx).
+`guardrayl check` type-checks the project, enforces the architecture rules, and runs the examples in memory. To serve the command, add an adapter for the port, `src/app.ts`, and `src/server.ts`, as shown in [Getting Started](./apps/docs/pages/docs/getting-started.mdx).
 
 ## Packages
 
 | Package | Description |
 | --- | --- |
-| [`@onacea/core`](./packages/core/README.md) | Core runtime: schemas, domain primitives, operations, ports, pages, and the HTTP server |
-| [`@onacea/compiler`](./packages/compiler/README.md) | Architecture checks and the project build |
-| [`@onacea/cli`](./packages/cli/README.md) | The `onacea` command: `new`, `dev`, `check`, `build`, `openapi`, `rpc-types`, and `mcp` |
-| [`@onacea/postgres`](./packages/postgres/README.md) | PostgreSQL transactions, an outbox for reliable events, idempotency keys, and a store for sagas |
-| [`@onacea/mongo`](./packages/mongo/README.md) | The same for MongoDB |
-| [`@onacea/lambda`](./packages/lambda/README.md) | Runs an app, or part of it, on AWS Lambda |
-| [`@onacea/cloud-function`](./packages/cloud-function/README.md) | Runs an app, or part of it, on Google Cloud Functions |
-| [`@onacea/jwt`](./packages/jwt/README.md) | Finds the actor of a request in a JSON Web Token |
-| [`@onacea/opentelemetry`](./packages/opentelemetry/README.md) | Sends traces and metrics to OpenTelemetry |
-| [`@onacea/swagger`](./packages/swagger/README.md) | Shows your operations with Swagger UI, and lets you try them |
-| [`@onacea/explorer`](./packages/explorer/README.md) | The same with a small page made for Onacea |
-| [`@onacea/typescript-plugin`](./packages/typescript-plugin/README.md) | Shows the problems that `onacea check` finds in your editor |
-| [`@onacea/rpc-client`](./packages/rpc-client/README.md) | Typed client for calling operations from other TypeScript code |
+| [`@guardrayl/core`](./packages/core/README.md) | Core runtime: schemas, domain primitives, operations, ports, pages, and the HTTP server |
+| [`@guardrayl/compiler`](./packages/compiler/README.md) | Architecture checks and the project build |
+| [`@guardrayl/cli`](./packages/cli/README.md) | The `guardrayl` command: `new`, `dev`, `check`, `build`, `openapi`, `rpc-types`, and `mcp` |
+| [`@guardrayl/postgres`](./packages/postgres/README.md) | PostgreSQL transactions, an outbox for reliable events, idempotency keys, and a store for sagas |
+| [`@guardrayl/mongo`](./packages/mongo/README.md) | The same for MongoDB |
+| [`@guardrayl/lambda`](./packages/lambda/README.md) | Runs an app, or part of it, on AWS Lambda |
+| [`@guardrayl/cloud-function`](./packages/cloud-function/README.md) | Runs an app, or part of it, on Google Cloud Functions |
+| [`@guardrayl/jwt`](./packages/jwt/README.md) | Finds the actor of a request in a JSON Web Token |
+| [`@guardrayl/opentelemetry`](./packages/opentelemetry/README.md) | Sends traces and metrics to OpenTelemetry |
+| [`@guardrayl/swagger`](./packages/swagger/README.md) | Shows your operations with Swagger UI, and lets you try them |
+| [`@guardrayl/explorer`](./packages/explorer/README.md) | The same with a small page made for Guardrayl |
+| [`@guardrayl/typescript-plugin`](./packages/typescript-plugin/README.md) | Shows the problems that `guardrayl check` finds in your editor |
+| [`@guardrayl/rpc-client`](./packages/rpc-client/README.md) | Typed client for calling operations from other TypeScript code |
 
 ## Documentation
 
-- [Why Onacea](./apps/docs/pages/docs/why-onacea.mdx)
+- [Why Guardrayl](./apps/docs/pages/docs/why-guardrayl.mdx)
 - [Core Concepts](./apps/docs/pages/docs/core-concepts.mdx)
-- [Onacea & DDD](./apps/docs/pages/docs/onacea-and-ddd.mdx)
+- [Guardrayl & DDD](./apps/docs/pages/docs/guardrayl-and-ddd.mdx)
 - [Getting Started](./apps/docs/pages/docs/getting-started.mdx)
 - [Tutorials](./apps/docs/pages/docs/tutorials/index.mdx)
 - [Building Blocks](./apps/docs/pages/docs/building-blocks/index.mdx)

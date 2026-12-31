@@ -1,10 +1,10 @@
-# `@onacea/lambda`
+# `@guardrayl/lambda`
 
-Runs an Onacea app, or part of it, on AWS Lambda.
+Runs a Guardrayl app, or part of it, on AWS Lambda.
 
 ```ts
 // src/lambda/billing.ts
-import { lambda } from "@onacea/lambda";
+import { lambda } from "@guardrayl/lambda";
 import { application } from "../app.ts";
 
 export const handler = lambda(application, { contexts: ["billing"] });

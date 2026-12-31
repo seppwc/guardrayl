@@ -1,4 +1,4 @@
-import { ContextLayout } from "@onacea/core/internal";
+import { ContextLayout } from "@guardrayl/core/internal";
 import ts from "typescript";
 import type { CheckRule, Diagnostic, RuleContext } from "../../program";
 import {

@@ -1,4 +1,4 @@
-import { readPort, type Id } from "@onacea/core";
+import { readPort, type Id } from "@guardrayl/core";
 import type { TicketState, TicketStatus } from "../domain/ticket.ts";
 
 export const TicketLookup = readPort<{

@@ -1,5 +1,5 @@
 import { relative, sep } from "node:path";
-import { ContextLayout } from "@onacea/core/internal";
+import { ContextLayout } from "@guardrayl/core/internal";
 import type { RuleContext } from "../../program";
 import { findModuleReferences, resolveImportTarget } from "../ast-helpers";
 

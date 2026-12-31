@@ -61,6 +61,7 @@ type EventDefinition
 type Fail
 type GuardAccess
 type GuardDefinition
+type GuardraylServer
 type HttpRequest
 type HttpResponse
 type Id
@@ -69,7 +70,6 @@ type InferPortMethods
 type IntSchema
 type NumberSchema
 type Ok
-type OnaceaServer
 type OperationDefinition
 type OperationOutcome
 type OptionalSchema

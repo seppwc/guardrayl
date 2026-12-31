@@ -20,13 +20,13 @@ The command keeps its access rule, its examples, and its transaction.
 The mail service gets a role of its own:
 
 ```ts filename="src/access/roles.ts"
-import { defineRoles } from "@onacea/core";
+import { defineRoles } from "@guardrayl/core";
 
 export const roles = defineRoles("customer", "staff", "mailService");
 ```
 
 ```ts filename="src/contexts/tickets/operations/open-ticket-from-email.op.ts"
-import { command, t, type Id } from "@onacea/core";
+import { command, t, type Id } from "@guardrayl/core";
 import { roles } from "~/access/roles.ts";
 import { TicketOpened } from "../domain/ticket-events.ts";
 import { TicketFactory } from "../domain/ticket-factory.ts";
@@ -88,14 +88,14 @@ A service sends a webhook again if your answer is late, so one email could open 
 
 ```bash
 docker exec -i support-desk-postgres psql -U postgres \
-  < node_modules/@onacea/postgres/idempotency.sql
+  < node_modules/@guardrayl/postgres/idempotency.sql
 ```
 
 And add the store to the app:
 
 ```ts filename="src/app.ts"
-import { postgresIdempotency } from "@onacea/postgres";
-import { app } from "@onacea/core";
+import { postgresIdempotency } from "@guardrayl/postgres";
+import { app } from "@guardrayl/core";
 import { authenticate } from "./access/authenticate.ts";
 import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
 import {
@@ -139,7 +139,7 @@ export function isSigned(body: Uint8Array, signature: string, secret: string): b
 
 ```ts filename="src/webhooks/mail-webhook.ts"
 import { createServer, type IncomingMessage } from "node:http";
-import { app, createRequestHandler, t } from "@onacea/core";
+import { app, createRequestHandler, t } from "@guardrayl/core";
 import { supportDesk } from "../app.ts";
 import { isSigned } from "./signature.ts";
 
@@ -216,7 +216,7 @@ export function createMailWebhook(secret: string) {
 Start it next to the app, on another port:
 
 ```ts filename="src/server.ts"
-import { serve } from "@onacea/core";
+import { serve } from "@guardrayl/core";
 import { supportDesk } from "./app.ts";
 import { createMailWebhook } from "./webhooks/mail-webhook.ts";
 
@@ -238,10 +238,10 @@ In production, let your load balancer or proxy send `/webhooks/` to the second p
 
 ## 5. Try it
 
-Run `npx onacea check`, start the app with a secret, and send a signed email:
+Run `npx guardrayl check`, start the app with a secret, and send a signed email:
 
 ```bash
-MAIL_WEBHOOK_SECRET=secret npx onacea dev
+MAIL_WEBHOOK_SECRET=secret npx guardrayl dev
 ```
 
 ```bash

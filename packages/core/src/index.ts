@@ -103,7 +103,7 @@ export {
   type ContextPackage,
 } from "./composition/context-packages/context-package";
 export type { AppParts } from "./composition/app-parts";
-export { serve, type OnaceaServer } from "./http/server/node-server";
+export { serve, type GuardraylServer } from "./http/server/node-server";
 export { createRequestHandler } from "./http/server/request-handler";
 export type { HttpRequest, HttpResponse, RequestHandler } from "./http/http-message";
 export { createCookieSession, type CookieSession } from "./http/session/cookie-session";

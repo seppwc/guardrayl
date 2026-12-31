@@ -36,7 +36,7 @@ describe("buildOpenApiDocument", () => {
         post: {
           operationId: "billing.issueInvoice",
           tags: ["billing"],
-          "x-onacea-kind": "command",
+          "x-guardrayl-kind": "command",
           requestBody: {
             required: true,
             ...json({
@@ -116,7 +116,7 @@ describe("buildOpenApiDocument", () => {
 
     expect(paths["/rpc/ordering.search"]).toMatchObject({
       get: {
-        "x-onacea-kind": "query",
+        "x-guardrayl-kind": "query",
         parameters: [
           {
             name: "ids",

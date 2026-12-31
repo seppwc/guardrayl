@@ -10,7 +10,7 @@ import {
   page,
   serve,
   t,
-  type OnaceaServer,
+  type GuardraylServer,
   type AppOptions,
 } from "../../index";
 
@@ -18,7 +18,7 @@ const roles = defineRoles("member");
 const FORM = "application/x-www-form-urlencoded";
 
 describe("serve sign-in, page forms, and error pages", () => {
-  const activeServers: OnaceaServer[] = [];
+  const activeServers: GuardraylServer[] = [];
   const tempDirs: string[] = [];
 
   afterEach(async () => {
@@ -178,8 +178,8 @@ describe("serve sign-in, page forms, and error pages", () => {
     await expect(startServer(options)).rejects.toThrow(message);
   });
 
-  async function startServer(options: Partial<AppOptions> = {}): Promise<OnaceaServer> {
-    const dir = await mkdtemp(join(tmpdir(), "onacea-sign-in-"));
+  async function startServer(options: Partial<AppOptions> = {}): Promise<GuardraylServer> {
+    const dir = await mkdtemp(join(tmpdir(), "guardrayl-sign-in-"));
     tempDirs.push(dir);
     const homeTemplate = join(dir, "home.html");
     const errorTemplate = join(dir, "error.html");

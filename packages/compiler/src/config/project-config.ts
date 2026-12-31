@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isTeamRuleName } from "@onacea/core/rules";
+import { isTeamRuleName } from "@guardrayl/core/rules";
 import ts from "typescript";
 
-export const CONFIG_FILE = "onacea.config.json";
+export const CONFIG_FILE = "guardrayl.config.json";
 
-/** The IDs of the built-in rules that `onacea.config.json` can configure. */
+/** The IDs of the built-in rules that `guardrayl.config.json` can configure. */
 export const CONFIGURABLE_RULES = Object.freeze([
   "definition-location",
   "context-boundary",
@@ -111,12 +111,12 @@ function parseRuleSettings(rules: unknown): (readonly [rule: string, setting: Ru
 
 function parseExtends(packages: unknown): readonly string[] {
   if (!Array.isArray(packages) || !packages.every((name) => typeof name === "string" && name !== "")) {
-    return fail('"extends" must be a list of packages, such as ["@acme/onacea-rules"].');
+    return fail('"extends" must be a list of packages, such as ["@acme/guardrayl-rules"].');
   }
   return packages;
 }
 
-/** Reads `onacea.config.json` in `projectRoot`. Without that file, every rule is on. */
+/** Reads `guardrayl.config.json` in `projectRoot`. Without that file, every rule is on. */
 export function loadProjectConfig(projectRoot: string): ProjectConfig {
   const configPath = join(projectRoot, CONFIG_FILE);
   const config = existsSync(configPath) ? parseConfig(readFileSync(configPath, "utf8")) : {};

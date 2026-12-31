@@ -1,6 +1,6 @@
 {
-  "name": "@onacea/jwt",
-  "description": "JSON Web Token authentication for Onacea",
+  "name": "@guardrayl/jwt",
+  "description": "JSON Web Token authentication for Guardrayl",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.1.0",
   "private": false,
@@ -41,13 +41,13 @@
     "jose": "^6.0.0"
   },
   "peerDependencies": {
-    "@onacea/core": "workspace:^"
+    "@guardrayl/core": "workspace:^"
   },
   "devDependencies": {
-    "@onacea/eslint-config": "workspace:*",
-    "@onacea/typescript-config": "workspace:*",
+    "@guardrayl/eslint-config": "workspace:*",
+    "@guardrayl/typescript-config": "workspace:*",
     "eslint": "^8.57.1",
-    "@onacea/core": "workspace:*",
+    "@guardrayl/core": "workspace:*",
     "typescript": "^5.9.3",
     "unbuild": "^2.0.0"
   }

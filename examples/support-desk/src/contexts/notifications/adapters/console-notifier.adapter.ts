@@ -1,4 +1,4 @@
-import { adapter } from "@onacea/core";
+import { adapter } from "@guardrayl/core";
 import { Notifier } from "../ports/notifier.ts";
 
 /** Prints what a real app would send by email or chat. */

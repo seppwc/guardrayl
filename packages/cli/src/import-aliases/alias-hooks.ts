@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { ImportAliases } from "@onacea/core/internal";
+import { ImportAliases } from "@guardrayl/core/internal";
 
 interface ResolveContext {
   readonly parentURL?: string;

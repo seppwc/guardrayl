@@ -1,5 +1,5 @@
-import { command, query, t } from "@onacea/core";
-import { buildOpenApiDocument } from "@onacea/core/runtime";
+import { command, query, t } from "@guardrayl/core";
+import { buildOpenApiDocument } from "@guardrayl/core/runtime";
 import { describe, expect, it } from "vitest";
 import { parseOpenApiDocument } from "./openapi-document-parser";
 

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import pg from "pg";
-import type { SubscriberDelivery } from "@onacea/core/runtime";
+import type { SubscriberDelivery } from "@guardrayl/core/runtime";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   postgresIdempotency,
@@ -10,8 +10,8 @@ import {
   type PostgresPool,
 } from "./index";
 
-const SERVER_URL = process.env.ONACEA_TEST_POSTGRES_URL;
-const SCHEMA = "onacea_real_server_test";
+const SERVER_URL = process.env.GUARDRAYL_TEST_POSTGRES_URL;
+const SCHEMA = "guardrayl_real_server_test";
 const TABLES = ["../outbox.sql", "../idempotency.sql"]
   .map((path) => readFileSync(new URL(path, import.meta.url), "utf8"))
   .join("\n");
@@ -21,7 +21,7 @@ const STATEMENT_TIMEOUT_MS = 3_000;
 const SERIALIZATION_FAILURE = "40001";
 
 if (process.env.CI && !SERVER_URL) {
-  throw new Error("Set ONACEA_TEST_POSTGRES_URL in CI, so that these tests are not skipped.");
+  throw new Error("Set GUARDRAYL_TEST_POSTGRES_URL in CI, so that these tests are not skipped.");
 }
 
 describe.skipIf(!SERVER_URL)("PostgreSQL adapters on a server with several connections", () => {
@@ -34,7 +34,7 @@ describe.skipIf(!SERVER_URL)("PostgreSQL adapters on a server with several conne
   });
 
   beforeEach(async () => {
-    await pool.query("TRUNCATE onacea_outbox, onacea_idempotency, effects");
+    await pool.query("TRUNCATE guardrayl_outbox, guardrayl_idempotency, effects");
   });
 
   afterAll(async () => {

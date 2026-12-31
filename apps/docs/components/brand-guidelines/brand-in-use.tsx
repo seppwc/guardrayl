@@ -1,5 +1,5 @@
 import React from "react";
-import { OnaceaCubeMark } from "../logo";
+import { GuardraylCubeMark } from "../logo";
 import { jetBrainsMono, quicksand } from "./brand-fonts";
 import styles from "./brand-guidelines.module.css";
 
@@ -8,7 +8,7 @@ export function BrandInUse() {
     <div className={styles.examples}>
       <figure className={styles.wideExample}>
         <div className={`${styles.socialCard} ${quicksand.className}`}>
-          <OnaceaCubeMark gradientId="brand-social-card" outlined />
+          <GuardraylCubeMark gradientId="brand-social-card" outlined />
           <p>Guardrayl</p>
           <p className={styles.socialCardLine}>Strict boundaries. Explicit ports.</p>
         </div>
@@ -30,7 +30,7 @@ export function BrandInUse() {
       <figure>
         <div className={`${styles.browser} ${quicksand.className}`}>
           <p className={styles.browserTab}>
-            <OnaceaCubeMark gradientId="brand-browser-tab" outlined />
+            <GuardraylCubeMark gradientId="brand-browser-tab" outlined />
             Guardrayl docs
           </p>
           <p className={styles.browserPage}>Your first context</p>

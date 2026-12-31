@@ -1,4 +1,4 @@
-import { t, type Infer } from "@onacea/core";
+import { t, type Infer } from "@guardrayl/core";
 import type { Message, TicketState, TicketStatus } from "@/tickets/domain/ticket.ts";
 
 const STATUS_LABELS: Readonly<Record<TicketStatus, string>> = {

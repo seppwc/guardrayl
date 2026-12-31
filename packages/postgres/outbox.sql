@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS onacea_outbox (
+CREATE TABLE IF NOT EXISTS guardrayl_outbox (
   id TEXT PRIMARY KEY,
   position BIGINT GENERATED ALWAYS AS IDENTITY,
   subscriber TEXT NOT NULL,
@@ -11,6 +11,6 @@ CREATE TABLE IF NOT EXISTS onacea_outbox (
   abandoned_at TIMESTAMPTZ
 );
 
-CREATE INDEX IF NOT EXISTS onacea_outbox_due
-  ON onacea_outbox (available_at, position)
+CREATE INDEX IF NOT EXISTS guardrayl_outbox_due
+  ON guardrayl_outbox (available_at, position)
   WHERE abandoned_at IS NULL;

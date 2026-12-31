@@ -1,5 +1,5 @@
 ---
-"@onacea/cli": minor
+"@guardrayl/cli": minor
 ---
 
-Export the logic of the commands as classes: `Scaffolder`, `DevServer`, `ProjectChecker`, and `RpcClientGenerator`. They replace `runNewCommand()`, `runDevCommand()`, and `runCheckCommand()`. Instead of `runBuildCommand()`, use `buildProject()` from `@onacea/compiler`.
+Export the logic of the commands as classes: `Scaffolder`, `DevServer`, `ProjectChecker`, and `RpcClientGenerator`. They replace `runNewCommand()`, `runDevCommand()`, and `runCheckCommand()`. Instead of `runBuildCommand()`, use `buildProject()` from `@guardrayl/compiler`.

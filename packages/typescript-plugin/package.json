@@ -1,6 +1,6 @@
 {
-  "name": "@onacea/typescript-plugin",
-  "description": "Shows the problems that onacea check finds in your editor",
+  "name": "@guardrayl/typescript-plugin",
+  "description": "Shows the problems that guardrayl check finds in your editor",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.1.0",
   "private": false,
@@ -34,16 +34,16 @@
     "dev": "unbuild --stub"
   },
   "dependencies": {
-    "@onacea/compiler": "workspace:*"
+    "@guardrayl/compiler": "workspace:*"
   },
   "peerDependencies": {
-    "@onacea/core": "workspace:*"
+    "@guardrayl/core": "workspace:*"
   },
   "devDependencies": {
-    "@onacea/eslint-config": "workspace:*",
-    "@onacea/typescript-config": "workspace:*",
+    "@guardrayl/eslint-config": "workspace:*",
+    "@guardrayl/typescript-config": "workspace:*",
     "eslint": "^8.57.1",
-    "@onacea/core": "workspace:*",
+    "@guardrayl/core": "workspace:*",
     "typescript": "^5.9.3",
     "unbuild": "^2.0.0"
   }

@@ -1,4 +1,4 @@
-import { query } from "@onacea/core";
+import { query } from "@guardrayl/core";
 import { findAccountSchema } from "../schemas.ts";
 import { AccountLookup } from "../ports/account-lookup.ts";
 

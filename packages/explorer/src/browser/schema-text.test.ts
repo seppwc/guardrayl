@@ -1,4 +1,4 @@
-import type { JsonSchema } from "@onacea/core/runtime";
+import type { JsonSchema } from "@guardrayl/core/runtime";
 import { describe, expect, it } from "vitest";
 import { describeSchema } from "./schema-text";
 

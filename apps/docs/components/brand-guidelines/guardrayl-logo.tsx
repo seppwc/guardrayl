@@ -1,5 +1,5 @@
 import React from "react";
-import { CUBE_CELLS, OnaceaCubeMark } from "../logo";
+import { CUBE_CELLS, GuardraylCubeMark } from "../logo";
 import { quicksand } from "./brand-fonts";
 import styles from "./brand-guidelines.module.css";
 
@@ -30,7 +30,7 @@ interface GuardraylLogoProps {
 export function GuardraylLogo({ gradientId, singleColor = false }: GuardraylLogoProps) {
   return (
     <span className={`${styles.logo} ${quicksand.className}`}>
-      {singleColor ? <SingleColorMark /> : <OnaceaCubeMark gradientId={gradientId} outlined />}
+      {singleColor ? <SingleColorMark /> : <GuardraylCubeMark gradientId={gradientId} outlined />}
       Guardrayl
     </span>
   );

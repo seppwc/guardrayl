@@ -1,4 +1,4 @@
-import { page, t, type Id } from "@onacea/core";
+import { page, t, type Id } from "@guardrayl/core";
 import { canViewTicket } from "../access/can-view-ticket.ts";
 import type { TicketState } from "../domain/ticket.ts";
 import { NameLookup } from "../ports/name-lookup.ts";

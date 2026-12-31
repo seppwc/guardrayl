@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { CUBE_CELLS, OnaceaCubeMark } from "../logo";
+import { CUBE_CELLS, GuardraylCubeMark } from "../logo";
 import { crookedCellStyle } from "./crooked-cell";
 import { UNTOUCHED_CUBE, clickCube, loosensCell } from "./cube-clicks";
 import styles from "./headline-mark.module.css";
 import { LooseCells } from "./loose-cells";
 
-const GRADIENT_ID = "onacea-headline-shade";
+const GRADIENT_ID = "guardrayl-headline-shade";
 
 /**
  * The cube in the headline. A click plays its animation again. Many clicks knock
@@ -30,7 +30,7 @@ export function HeadlineMark() {
     <span className={styles.trigger} onClick={handleClick}>
       <React.Fragment key={`${cube.stage}-${cube.clickCount}`}>
         {cube.stage === "whole" ? (
-          <OnaceaCubeMark
+          <GuardraylCubeMark
             gradientId={GRADIENT_ID}
             className={`${styles.mark} ${styles.snapping} ${
               cube.clickCount === 0 ? styles.firstSnap : ""
@@ -45,7 +45,7 @@ export function HeadlineMark() {
           />
         ) : (
           <>
-            <OnaceaCubeMark
+            <GuardraylCubeMark
               gradientId={GRADIENT_ID}
               className={`${styles.mark} ${cube.stage === "collapsed" ? styles.snapping : ""}`}
               outlined

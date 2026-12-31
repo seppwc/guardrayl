@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import { event, saga, step, t, type DomainEvent } from "@onacea/core";
-import { OutboxRecorder, OutboxRelay, type SagaRecord } from "@onacea/core/runtime";
+import { event, saga, step, t, type DomainEvent } from "@guardrayl/core";
+import { OutboxRecorder, OutboxRelay, type SagaRecord } from "@guardrayl/core/runtime";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { postgresOutbox, postgresSagas, postgresTransaction, type PostgresPool } from "./index";
 
@@ -46,7 +46,7 @@ describe("postgresSagas()", () => {
   });
 
   afterEach(async () => {
-    await pool.query("TRUNCATE onacea_outbox, onacea_sagas");
+    await pool.query("TRUNCATE guardrayl_outbox, guardrayl_sagas");
   });
 
   afterAll(() => database.close());
@@ -181,7 +181,7 @@ describe("postgresSagas()", () => {
   }
 
   async function storedSagas(): Promise<readonly { id: string; status: string }[]> {
-    const { rows } = await pool.query("SELECT id, status FROM onacea_sagas");
+    const { rows } = await pool.query("SELECT id, status FROM guardrayl_sagas");
     return rows as readonly { id: string; status: string }[];
   }
 

@@ -1,4 +1,4 @@
-import { guard, t } from "@onacea/core";
+import { guard, t } from "@guardrayl/core";
 import { TicketLookup } from "../ports/ticket-lookup.ts";
 import { roles } from "~/access/roles.ts";
 

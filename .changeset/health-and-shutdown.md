@@ -1,5 +1,5 @@
 ---
-"@onacea/core": minor
+"@guardrayl/core": minor
 ---
 
 Add health checks, and limit how long a shutdown takes.

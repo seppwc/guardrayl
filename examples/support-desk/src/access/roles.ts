@@ -1,3 +1,3 @@
-import { defineRoles } from "@onacea/core";
+import { defineRoles } from "@guardrayl/core";
 
 export const roles = defineRoles("customer", "staff");

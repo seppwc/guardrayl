@@ -1,5 +1,5 @@
-import { explorer } from "@onacea/explorer";
-import { app, command, createCookieSession, defineRoles, query, serve, t } from "@onacea/core";
+import { explorer } from "@guardrayl/explorer";
+import { app, command, createCookieSession, defineRoles, query, serve, t } from "@guardrayl/core";
 import { chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -42,7 +42,7 @@ const findInvoices = query({
   ],
 });
 
-describe("@onacea/explorer in a browser", () => {
+describe("@guardrayl/explorer in a browser", () => {
   const operations = {
     "billing.issueInvoice": issueInvoice,
     "reports.findInvoices": findInvoices,

@@ -6,20 +6,20 @@
     "test": {
       "dependsOn": ["^build"]
     },
-    "@onacea/core#test": {
+    "@guardrayl/core#test": {
       "dependsOn": ["build"]
     },
-    "@onacea/cli#test": {
+    "@guardrayl/cli#test": {
       "dependsOn": ["build"]
     },
-    "@onacea/explorer#test": {
+    "@guardrayl/explorer#test": {
       "dependsOn": ["build"]
     },
-    "@onacea/postgres#test": {
+    "@guardrayl/postgres#test": {
       "dependsOn": ["^build"],
-      "env": ["CI", "ONACEA_TEST_POSTGRES_URL"]
+      "env": ["CI", "GUARDRAYL_TEST_POSTGRES_URL"]
     },
-    "@onacea/typescript-plugin#test": {
+    "@guardrayl/typescript-plugin#test": {
       "dependsOn": ["build"]
     },
     "docs-check#test": {

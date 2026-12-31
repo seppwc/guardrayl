@@ -1,4 +1,4 @@
-import { command, t, type Id } from "@onacea/core";
+import { command, t, type Id } from "@guardrayl/core";
 import { canViewTicket } from "../access/can-view-ticket.ts";
 import { TicketAnswered } from "../domain/ticket-events.ts";
 import { Ticket } from "../domain/ticket.ts";

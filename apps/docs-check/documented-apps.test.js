@@ -38,7 +38,7 @@ describe("apps in the documentation", () => {
     ["custom-outbox", [...SUPPORT_DESK, "tutorials/custom-outbox"]],
     ["aws-sns-sqs", [...OUTBOX, "tutorials/aws-sns-sqs"]],
     ["gcp-pubsub", [...OUTBOX, "tutorials/gcp-pubsub"]],
-  ])("%s passes onacea check", async (name, pages) => {
+  ])("%s passes guardrayl check", async (name, pages) => {
     const appDir = createDocumentedApp(name, pages);
 
     const { diagnostics, examples } = await checkApp(appDir);
@@ -50,7 +50,7 @@ describe("apps in the documentation", () => {
 });
 
 describe("examples/support-desk", () => {
-  it("passes onacea check", async () => {
+  it("passes guardrayl check", async () => {
     const appDir = fileURLToPath(new URL("../../examples/support-desk", import.meta.url));
 
     const { diagnostics, examples } = await checkApp(appDir);

@@ -8,7 +8,7 @@ import {
   value,
   type Id,
   type Fail,
-} from "@onacea/core";
+} from "@guardrayl/core";
 export const Money = value(
   "Money",
   t.object({ cents: t.int().min(0), currency: t.enum(["EUR", "USD"]) }),

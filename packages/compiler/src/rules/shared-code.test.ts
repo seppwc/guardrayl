@@ -1,7 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { ImportAliases } from "@onacea/core/internal";
+import { ImportAliases } from "@guardrayl/core/internal";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkProject } from "../index";
 
@@ -35,18 +35,18 @@ describe("src/shared/", () => {
   it("can be imported by an operation and a port", () => {
     const messages = check({
       "src/shared/price.ts": `
-        import { t } from "@onacea/core";
+        import { t } from "@guardrayl/core";
         export const PriceSchema = t.object({ cents: t.int() });
         export const double = (cents: number) => cents * 2;
         export type Cents = number;
       `,
       "src/contexts/ordering/ports/prices.ts": `
-        import { readPort } from "@onacea/core";
+        import { readPort } from "@guardrayl/core";
         import type { Cents } from "~/shared/price";
         export const Prices = readPort<{ find(): Promise<Cents> }>("Prices");
       `,
       "src/contexts/ordering/operations/get-price.op.ts": `
-        import { query, t } from "@onacea/core";
+        import { query, t } from "@guardrayl/core";
         import { double, PriceSchema } from "~/shared/price";
         export const getPrice = query({
           access: "public",
@@ -97,11 +97,11 @@ describe("src/shared/", () => {
     "cannot define something with %s()",
     (name) => {
       const messages = check({
-        "src/shared/definition.ts": `import { ${name} } from "@onacea/core";\nexport const define = ${name};\n`,
+        "src/shared/definition.ts": `import { ${name} } from "@guardrayl/core";\nexport const define = ${name};\n`,
       });
 
       expect(messages).toEqual([
-        `no-domain-io: Shared modules must not import "${name}" from "@onacea/core".`,
+        `no-domain-io: Shared modules must not import "${name}" from "@guardrayl/core".`,
       ]);
     },
   );
@@ -127,7 +127,7 @@ describe("src/shared/", () => {
   });
 
   function check(files: Record<string, string>): string[] {
-    const projectDir = mkdtempSync(join(tmpdir(), "onacea-shared-code-"));
+    const projectDir = mkdtempSync(join(tmpdir(), "guardrayl-shared-code-"));
     tempDirs.push(projectDir);
     const tsconfig = JSON.stringify({
       compilerOptions: {
@@ -137,7 +137,7 @@ describe("src/shared/", () => {
         strict: true,
         skipLibCheck: true,
         noEmit: true,
-        paths: { ...ImportAliases.tsconfigPaths, "@onacea/core": [CORE_ENTRY] },
+        paths: { ...ImportAliases.tsconfigPaths, "@guardrayl/core": [CORE_ENTRY] },
       },
       include: ["src"],
     });

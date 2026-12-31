@@ -4,16 +4,16 @@ import { describe, expect, it } from "vitest";
 
 const SOURCE_DIR = resolve(__dirname, "..");
 /** In the name of the test, because Vitest does not show a message for a snapshot in a file. */
-const HOW_TO_UPDATE = "to change it on purpose, run: pnpm --filter @onacea/core test exports -u";
+const HOW_TO_UPDATE = "to change it on purpose, run: pnpm --filter @guardrayl/core test exports -u";
 
 const ENTRY_POINTS = [
-  { entryPoint: "@onacea/core", source: "index.ts", list: "core.txt" },
-  { entryPoint: "@onacea/core/runtime", source: "runtime/index.ts", list: "runtime.txt" },
-  { entryPoint: "@onacea/core/rules", source: "rules/index.ts", list: "rules.txt" },
-  { entryPoint: "@onacea/core/internal", source: "internal/index.ts", list: "internal.txt" },
+  { entryPoint: "@guardrayl/core", source: "index.ts", list: "core.txt" },
+  { entryPoint: "@guardrayl/core/runtime", source: "runtime/index.ts", list: "runtime.txt" },
+  { entryPoint: "@guardrayl/core/rules", source: "rules/index.ts", list: "rules.txt" },
+  { entryPoint: "@guardrayl/core/internal", source: "internal/index.ts", list: "internal.txt" },
 ];
 
-describe("the entry points of @onacea/core", () => {
+describe("the entry points of @guardrayl/core", () => {
   const exportsBySource = readExports(ENTRY_POINTS.map(({ source }) => source));
 
   it.each(ENTRY_POINTS)(`$entryPoint matches $list (${HOW_TO_UPDATE})`, async ({ source, list }) => {

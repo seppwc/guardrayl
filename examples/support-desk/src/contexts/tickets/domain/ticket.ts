@@ -1,4 +1,4 @@
-import { aggregate, t, type Infer } from "@onacea/core";
+import { aggregate, t, type Infer } from "@guardrayl/core";
 import { TicketAnswered } from "./ticket-events.ts";
 
 const MessageSchema = t.object({

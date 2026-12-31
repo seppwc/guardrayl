@@ -1,4 +1,4 @@
-import { repository } from "@onacea/core";
+import { repository } from "@guardrayl/core";
 import { Ticket } from "../domain/ticket.ts";
 
 export const TicketRepository = repository(Ticket);

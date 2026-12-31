@@ -1,6 +1,6 @@
 /**
- * For those who connect Onacea to something else, such as a database, a monitoring tool, or
- * another way to run an app. Most apps need only `@onacea/core`.
+ * For those who connect Guardrayl to something else, such as a database, a monitoring tool, or
+ * another way to run an app. Most apps need only `@guardrayl/core`.
  */
 export {
   buildOpenApiDocument,

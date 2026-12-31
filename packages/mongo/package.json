@@ -1,6 +1,6 @@
 {
-  "name": "@onacea/mongo",
-  "description": "MongoDB transactions, outbox, idempotency keys, and saga store for Onacea",
+  "name": "@guardrayl/mongo",
+  "description": "MongoDB transactions, outbox, idempotency keys, and saga store for Guardrayl",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.1.0",
   "private": false,
@@ -47,14 +47,14 @@
     "dev": "unbuild --stub"
   },
   "peerDependencies": {
-    "@onacea/core": "workspace:^",
+    "@guardrayl/core": "workspace:^",
     "mongodb": "^6.0.0 || ^7.0.0 || ^8.0.0"
   },
   "devDependencies": {
-    "@onacea/eslint-config": "workspace:*",
-    "@onacea/typescript-config": "workspace:*",
+    "@guardrayl/eslint-config": "workspace:*",
+    "@guardrayl/typescript-config": "workspace:*",
     "eslint": "^8.57.1",
-    "@onacea/core": "workspace:*",
+    "@guardrayl/core": "workspace:*",
     "mongodb": "^7.0.0",
     "mongodb-memory-server": "^12.1.0",
     "typescript": "^5.9.3",

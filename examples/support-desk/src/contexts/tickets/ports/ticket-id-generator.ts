@@ -1,4 +1,4 @@
-import { readPort, type Id } from "@onacea/core";
+import { readPort, type Id } from "@guardrayl/core";
 
 export const TicketIdGenerator = readPort<{
   next(): Id<"ticket">;

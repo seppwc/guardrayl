@@ -1,5 +1,5 @@
 ---
-"@onacea/core": minor
+"@guardrayl/core": minor
 ---
 
 Send security headers, and accept several session secrets.

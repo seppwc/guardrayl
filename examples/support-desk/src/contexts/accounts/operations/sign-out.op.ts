@@ -1,4 +1,4 @@
-import { command, t } from "@onacea/core";
+import { command, t } from "@guardrayl/core";
 
 export const signOut = command({
   access: "public",

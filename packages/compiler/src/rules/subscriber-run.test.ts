@@ -43,7 +43,7 @@ describe("thin-run in a subscriber", () => {
   );
 
   function checkRun(body: string): Diagnostic[] {
-    const projectDir = mkdtempSync(join(tmpdir(), "onacea-subscriber-run-"));
+    const projectDir = mkdtempSync(join(tmpdir(), "guardrayl-subscriber-run-"));
     tempDirs.push(projectDir);
     const compilerOptions = {
       target: "ES2022",
@@ -51,7 +51,7 @@ describe("thin-run in a subscriber", () => {
       moduleResolution: "Bundler",
       strict: true,
       skipLibCheck: true,
-      paths: { "@onacea/core": [CORE_ENTRY] },
+      paths: { "@guardrayl/core": [CORE_ENTRY] },
     };
     const files = {
       "tsconfig.json": JSON.stringify({ compilerOptions, include: ["src"] }),
@@ -66,7 +66,7 @@ describe("thin-run in a subscriber", () => {
 
   function subscriberSource(body: string): string {
     return `
-      import { event, subscriber, t, writePort } from "@onacea/core";
+      import { event, subscriber, t, writePort } from "@guardrayl/core";
       const Placed = event("Placed", t.object({ id: t.string(), lines: t.array(t.string()) }));
       const Log = writePort<{ add(line: string): Promise<void> }>("Log");
       export const logOrder = subscriber({
