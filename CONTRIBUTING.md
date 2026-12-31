@@ -12,8 +12,8 @@ Thank you for your interest in contributing to Guardrayl! Please take a moment t
 1. Fork and clone the repository:
 
    ```bash
-   git clone https://github.com/seppwc/onacea.git
-   cd onacea
+   git clone https://github.com/seppwc/guardrayl.git
+   cd guardrayl
    ```
 
 2. Install dependencies:

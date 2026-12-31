@@ -14,7 +14,7 @@ Please **do not** report security vulnerabilities through public GitHub issues.
 Instead, please report them privately using one of the following methods:
 
 1. **GitHub Security Advisories** (preferred):
-   Open a private report at [https://github.com/seppwc/onacea/security/advisories/new](https://github.com/seppwc/onacea/security/advisories/new).
+   Open a private report at [https://github.com/seppwc/guardrayl/security/advisories/new](https://github.com/seppwc/guardrayl/security/advisories/new).
 2. **Email**:
    Send details to [phl3bas87@gmail.com](mailto:phl3bas87@gmail.com) with the subject line `[SECURITY] Guardrayl: <short description>`.
 

@@ -44,7 +44,7 @@ jobs:
       - name: Build Docs
         run: pnpm turbo run build --filter=docs
         env:
-          # The path GitHub Pages serves the site under, such as /onacea. It is empty for a custom domain.
+          # The path GitHub Pages serves the site under, such as /guardrayl. It is empty for a custom domain.
           DOCS_BASE_PATH: ${{ steps.pages.outputs.base_path }}
 
       - name: Upload artifact

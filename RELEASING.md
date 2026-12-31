@@ -75,7 +75,7 @@ Run these commands in Bash, from the root of the repository, after `npm login`. 
 
    ```bash
    for name in $names; do
-     npm trust github "$name" --repo seppwc/onacea --file ci.yml --env release --allow-publish --yes
+     npm trust github "$name" --repo seppwc/guardrayl --file ci.yml --env release --allow-publish --yes
      sleep 2
    done
    ```

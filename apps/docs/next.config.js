@@ -1,4 +1,4 @@
-// The path the site is served under, such as /onacea on GitHub Pages. Empty when it is served from the root of a domain.
+// The path the site is served under, such as /guardrayl on GitHub Pages. Empty when it is served from the root of a domain.
 const basePath = process.env.DOCS_BASE_PATH ?? "";
 
 const remarkPackageManagerTabs = require("./package-managers/remark-package-manager-tabs");

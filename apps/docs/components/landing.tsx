@@ -7,10 +7,10 @@ import { HeadlineMark } from "./headline-mark/headline-mark";
 import styles from "./landing.module.css";
 import { MistakeChecker } from "./guardrayl-check/mistake-checker";
 
-const REPOSITORY_URL = "https://github.com/seppwc/onacea";
+const REPOSITORY_URL = "https://github.com/seppwc/guardrayl";
 
 const RUN_EXAMPLE = `git clone ${REPOSITORY_URL}.git
-cd onacea
+cd guardrayl
 pnpm install
 pnpm --filter "support-desk^..." build
 cd examples/support-desk
