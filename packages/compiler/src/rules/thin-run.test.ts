@@ -7,7 +7,7 @@ import { checkProject, thinRunRule, type Diagnostic } from "../index";
 const CORE_ENTRY = resolve(__dirname, "../../../core/src/index.ts");
 
 const DOMAIN_SOURCE = `
-  import { aggregate, t } from "@guardrayl/core";
+  import { aggregate, t } from "guardrayl";
   export const Order = aggregate("Order", {
     state: t.object({ id: t.string(), status: t.enum(["draft", "shipped"]), totalCents: t.int() }),
     errors: {},
@@ -75,7 +75,7 @@ describe("thin-run and the state of an aggregate", () => {
       noEmit: true,
       strict: true,
       skipLibCheck: true,
-      paths: { "@guardrayl/core": [CORE_ENTRY] },
+      paths: { "guardrayl": [CORE_ENTRY] },
     };
     const files = {
       "tsconfig.json": JSON.stringify({ compilerOptions, include: ["src"] }),
@@ -91,7 +91,7 @@ describe("thin-run and the state of an aggregate", () => {
 
   function operationSource(condition: string): string {
     return `
-      import { command, repository, t } from "@guardrayl/core";
+      import { command, repository, t } from "guardrayl";
       import { isLate, Order } from "../domain/order.ts";
       const other = { state: { status: "shipped" as "draft" | "shipped" } };
       export const helpers = { isLate, other };

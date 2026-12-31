@@ -1,4 +1,4 @@
-import { page, t } from "@guardrayl/core";
+import { page, t } from "guardrayl";
 
 export const signIn = page({
   access: "public",

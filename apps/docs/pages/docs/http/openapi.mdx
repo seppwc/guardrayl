@@ -13,7 +13,7 @@
 It is off by default. To turn it on, say who may read it:
 
 ```ts
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 
 export const billing = app({
   contexts: new URL("./contexts", import.meta.url),
@@ -90,7 +90,7 @@ To make a file, for example to keep with your code or to compare in a pull reque
 guardrayl openapi > openapi.json
 ```
 
-In code, `buildOpenApiDocument(operations, { name, version })` from `@guardrayl/core/runtime` returns the same document.
+In code, `buildOpenApiDocument(operations, { name, version })` from `guardrayl/runtime` returns the same document.
 
 ## Pages for people
 
@@ -113,7 +113,7 @@ npm install @guardrayl/explorer
 
 ```ts
 import { explorer } from "@guardrayl/explorer";
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 
 export const billing = app({
   contexts: new URL("./contexts", import.meta.url),
@@ -138,7 +138,7 @@ npm install @guardrayl/swagger
 
 ```ts
 import { swaggerUi } from "@guardrayl/swagger";
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 
 export const billing = app({
   contexts: new URL("./contexts", import.meta.url),
@@ -158,7 +158,7 @@ Start the app and open `/openapi`. To run an operation, open it and select **Try
 
 ```ts
 import { explorer } from "@guardrayl/explorer";
-import { app, createCookieSession, defineRoles } from "@guardrayl/core";
+import { app, createCookieSession, defineRoles } from "guardrayl";
 
 const roles = defineRoles("developer");
 

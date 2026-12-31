@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { ContextLayout, SiteLayout } from "@guardrayl/core/internal";
+import { ContextLayout, SiteLayout } from "guardrayl/internal";
 import ts from "typescript";
 import type { Diagnostic, RuleContext } from "../program";
 import { createDiagnostic, toDiagnosticRange } from "./ast-helpers";

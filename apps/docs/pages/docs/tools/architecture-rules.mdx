@@ -89,7 +89,7 @@ The other rules read definitions from source, so a definition they cannot read i
 - `src/contexts/` must exist, and every module in it must belong to a layer. Every module in `src/pages/` must be a [site page](/docs/building-blocks/layout#site-pages), or be in a subfolder.
 - Every module in `src/contexts/`, `src/pages/`, and `src/shared/`, and `src/access/roles.ts`, must be part of the TypeScript project, and must not contain `// @ts-nocheck`. A JavaScript file is part of it with `allowJs`. Tests are not limited. Put generated code in another folder, such as `src/generated/`, and import it from an adapter.
 - Each file must export what its place in the [layout](/docs/building-blocks/layout#discovery-and-naming) asks for: one definition named after the file, at least one `adapter()` in an `.adapter.ts` file, and only the [contract](/docs/building-blocks/contracts#offer-something) in `index.ts`.
-- `command()`, `query()`, `page()`, `subscriber()`, `saga()`, `step()`, and `guard()` must receive an object literal without spreads, with `run`, `load`, `initialState`, or `check` written inline. Call them as imported from `@guardrayl/core`, under any name, and not through a variable or a wrapper.
+- `command()`, `query()`, `page()`, `subscriber()`, `saga()`, `step()`, and `guard()` must receive an object literal without spreads, with `run`, `load`, `initialState`, or `check` written inline. Call them as imported from `guardrayl`, under any name, and not through a variable or a wrapper.
 
 The rules look at what a name refers to, so your own function named `query()` or `page()` is not a definition.
 
@@ -121,7 +121,7 @@ An `index.ts` that is not one `contract()` with everything written inline is rep
 
 ### `package-imports`
 
-A [package](/docs/building-blocks/layout#packages) here is anything from npm except `@guardrayl/core`, or a module of Node.js, such as `node:fs`. Importing one is rejected in `access/`, `operations/`, `pages/`, `subscribers/`, `sagas/`, `events.ts`, `package.ts`, and `src/pages/`, even for only its types. `domain/`, `src/shared/`, and `ports/` have the same limit through `no-domain-io` and `port-declaration`.
+A [package](/docs/building-blocks/layout#packages) here is anything from npm except `guardrayl`, or a module of Node.js, such as `node:fs`. Importing one is rejected in `access/`, `operations/`, `pages/`, `subscribers/`, `sagas/`, `events.ts`, `package.ts`, and `src/pages/`, even for only its types. `domain/`, `src/shared/`, and `ports/` have the same limit through `no-domain-io` and `port-declaration`.
 
 Pages may import one package: the [view library](/docs/building-blocks/pages#view-libraries) that the `renderer` of `app()` names. There is no setting to allow others: use them in an adapter.
 
@@ -139,7 +139,7 @@ Rejected in `access/`, `operations/`, `pages/`, `subscribers/`, `sagas/`, `event
 
 Rejected in `domain/` and `src/shared/`:
 
-- Importing anything except the module's own `domain/`, `src/shared/`, and `t`, `value`, `event`, `aggregate`, `entity`, `factory`, `strategy`, and types from `@guardrayl/core`. In `src/shared/`, only `t` and types.
+- Importing anything except the module's own `domain/`, `src/shared/`, and `t`, `value`, `event`, `aggregate`, `entity`, `factory`, `strategy`, and types from `guardrayl`. In `src/shared/`, only `t` and types.
 - `fetch`, `WebSocket`, `XMLHttpRequest`, and `EventSource`.
 - `setTimeout`, `setInterval`, and `setImmediate`.
 - `Date.now`, `new Date()` without arguments, and `performance`.
@@ -162,7 +162,7 @@ A port is an interface to something outside the application, so files in `ports/
 
 - `export const <Name> = readPort<...>("<Name>")`, `writePort<...>("<Name>")`, or `repository(<Aggregate>)`.
 - Interfaces, type aliases, and type exports.
-- Imports from `@guardrayl/core`, `domain/`, `src/shared/`, and other ports. Importing a client library, even only its types, would tie the port to one implementation.
+- Imports from `guardrayl`, `domain/`, `src/shared/`, and other ports. Importing a client library, even only its types, would tie the port to one implementation.
 
 Put business rules in `domain/`, and code that talks to the outside in `adapters/`.
 
@@ -221,7 +221,7 @@ For a rule about more than one aggregate, call a [function in `domain/`](/docs/b
 An operation that passes:
 
 ```ts
-import { command, t } from "@guardrayl/core";
+import { command, t } from "guardrayl";
 
 export const rename = command({
   access: "public",

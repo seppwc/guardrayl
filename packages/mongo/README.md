@@ -4,7 +4,7 @@ MongoDB transactions, outbox, idempotency keys, and saga store for Guardrayl.
 
 ```ts
 import { mongoOutbox, mongoTransaction } from "@guardrayl/mongo";
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 import { MongoClient } from "mongodb";
 
 const client = new MongoClient(process.env.MONGODB_URL ?? "mongodb://127.0.0.1:27017/shop");

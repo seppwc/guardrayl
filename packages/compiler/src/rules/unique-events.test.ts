@@ -52,7 +52,7 @@ describe("unique-events", () => {
   });
 
   function eventSource(name: string): string {
-    return `import { event, t } from "@guardrayl/core";\nexport const Example = event(${name}, t.object({}));\n`;
+    return `import { event, t } from "guardrayl";\nexport const Example = event(${name}, t.object({}));\n`;
   }
 
   function check(files: Readonly<Record<string, string>>): string[] {
@@ -66,7 +66,7 @@ describe("unique-events", () => {
       noEmit: true,
       strict: true,
       skipLibCheck: true,
-      paths: { "@guardrayl/core": [CORE_ENTRY] },
+      paths: { "guardrayl": [CORE_ENTRY] },
     };
     const project = {
       "tsconfig.json": JSON.stringify({ compilerOptions, include: ["src"] }),

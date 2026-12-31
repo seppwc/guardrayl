@@ -9,7 +9,7 @@ Write such an agreement as a rule, and `guardrayl check` keeps it for you. Every
 `guardrayl new rule acme/no-moment` creates a rule and its test in `rules/no-moment/`, next to `src/`:
 
 ```ts filename="rules/no-moment/no-moment.rule.ts"
-import { rule } from "@guardrayl/core/rules";
+import { rule } from "guardrayl/rules";
 
 export const noMoment = rule("acme/no-moment", {
   why: "We use Temporal, so that all dates have a time zone.",
@@ -52,10 +52,10 @@ Each one returns a list. Every item has the `node` for `report()`, the `path` in
 
 ### `findDefinitions()`
 
-`findDefinitions("command", "query")` finds what is made with these functions of `@guardrayl/core`. Without an argument, it finds all that define something, such as `aggregate()`, `event()`, and `adapter()`. Each has its `kind`, the `name` of its constant, and `option()`, which returns the code of one option:
+`findDefinitions("command", "query")` finds what is made with these functions of `guardrayl`. Without an argument, it finds all that define something, such as `aggregate()`, `event()`, and `adapter()`. Each has its `kind`, the `name` of its constant, and `option()`, which returns the code of one option:
 
 ```ts filename="rules/commands-need-a-user/commands-need-a-user.rule.ts"
-import { rule } from "@guardrayl/core/rules";
+import { rule } from "guardrayl/rules";
 
 export const commandsNeedAUser = rule("acme/commands-need-a-user", {
   why: "The audit log names a person for every change.",
@@ -78,7 +78,7 @@ export const commandsNeedAUser = rule("acme/commands-need-a-user", {
 `findGlobals("console")` finds `console.log()`, and also `globalThis.console`. A variable of your own that is called `console` does not count. `members` has what the code reads from it, such as `["log"]`:
 
 ```ts filename="rules/no-console-in-contexts/no-console-in-contexts.rule.ts"
-import { rule } from "@guardrayl/core/rules";
+import { rule } from "guardrayl/rules";
 
 export const noConsoleInContexts = rule("acme/no-console-in-contexts", {
   why: "Only the logger removes personal data.",
@@ -110,7 +110,7 @@ A rule that reports too much makes people turn it off, and one that finds nothin
 ```ts filename="rules/no-moment/no-moment.test.ts"
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { testRule } from "@guardrayl/core/rules";
+import { testRule } from "guardrayl/rules";
 import { noMoment } from "./no-moment.rule.ts";
 
 const FILE = "src/contexts/billing/adapters/invoices.adapter.ts";
@@ -193,10 +193,10 @@ In `package.json`, `prepack` runs it before each `npm publish`:
   "exports": "./dist/index.js",
   "files": ["dist"],
   "scripts": { "prepack": "tsc" },
-  "peerDependencies": { "@guardrayl/core": "^0.1.0" },
+  "peerDependencies": { "guardrayl": "^0.1.0" },
   "devDependencies": {
     "@guardrayl/compiler": "^0.1.0",
-    "@guardrayl/core": "^0.1.0",
+    "guardrayl": "^0.1.0",
     "typescript": "^5.9.3 || ^6.0.0"
   }
 }

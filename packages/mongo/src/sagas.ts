@@ -1,4 +1,4 @@
-import type { SagaRecord, SagaStore } from "@guardrayl/core/runtime";
+import type { SagaRecord, SagaStore } from "guardrayl/runtime";
 import type { ClientSession, Db } from "mongodb";
 
 interface SagaKey {

@@ -1,5 +1,5 @@
 ---
-"@guardrayl/core": minor
+"guardrayl": minor
 ---
 
 Make cookie sessions safe by default.

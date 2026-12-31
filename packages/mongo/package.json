@@ -47,14 +47,14 @@
     "dev": "unbuild --stub"
   },
   "peerDependencies": {
-    "@guardrayl/core": "workspace:^",
+    "guardrayl": "workspace:^",
     "mongodb": "^6.0.0 || ^7.0.0 || ^8.0.0"
   },
   "devDependencies": {
     "@guardrayl/eslint-config": "workspace:*",
     "@guardrayl/typescript-config": "workspace:*",
     "eslint": "^8.57.1",
-    "@guardrayl/core": "workspace:*",
+    "guardrayl": "workspace:*",
     "mongodb": "^7.0.0",
     "mongodb-memory-server": "^12.1.0",
     "typescript": "^5.9.3",

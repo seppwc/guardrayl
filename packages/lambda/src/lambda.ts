@@ -1,4 +1,4 @@
-import { createRequestHandler, type App, type AppParts } from "@guardrayl/core";
+import { createRequestHandler, type App, type AppParts } from "guardrayl";
 import {
   toHttpRequest,
   toLambdaResult,

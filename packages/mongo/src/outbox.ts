@@ -1,4 +1,4 @@
-import type { ClaimedDelivery, OutboxStore } from "@guardrayl/core/runtime";
+import type { ClaimedDelivery, OutboxStore } from "guardrayl/runtime";
 import type { ClientSession, Db } from "mongodb";
 
 interface OutboxDocument {

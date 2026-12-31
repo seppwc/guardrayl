@@ -14,7 +14,7 @@ const MISTAKES: readonly LabelledMistake[] = [
     firstLine: 1,
     line: 2,
     column: 1,
-    source: `import { command, t, type Id } from "@guardrayl/core";
+    source: `import { command, t, type Id } from "guardrayl";
 import { database } from "~/database/sqlite.ts";
 import { roles } from "~/access/roles.ts";
 import { Ticket } from "../domain/ticket.ts";
@@ -45,7 +45,7 @@ import { TicketRepository } from "../ports/ticket-repository.ts";`,
     firstLine: 1,
     line: 2,
     column: 1,
-    source: `import { subscriber } from "@guardrayl/core";
+    source: `import { subscriber } from "guardrayl";
 import { TicketOpened } from "@/tickets/domain/ticket-events.ts";
 import { Notifier } from "../ports/notifier.ts";
 
@@ -62,7 +62,7 @@ export const alertAgents = subscriber({
     firstLine: 1,
     line: 3,
     column: 32,
-    source: `import { command, t } from "@guardrayl/core";
+    source: `import { command, t } from "guardrayl";
 
 export const signOut = command({
   schema: {

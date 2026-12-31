@@ -1,4 +1,4 @@
-import type { CommandReceipt, IdempotencyStore } from "@guardrayl/core/runtime";
+import type { CommandReceipt, IdempotencyStore } from "guardrayl/runtime";
 import type { PostgresClient } from "./client";
 
 // Waits while another transaction holds the same key.

@@ -26,7 +26,7 @@ ordering/sagas/fulfil-order/
 The state is what the saga remembers between its steps. It must have an `id`, which tells one order from another:
 
 ```ts filename="src/contexts/ordering/sagas/fulfil-order/fulfil-order.state.ts"
-import { t } from "@guardrayl/core";
+import { t } from "guardrayl";
 
 export const FulfilOrderState = t.object({
   id: t.string(),
@@ -38,7 +38,7 @@ export const FulfilOrderState = t.object({
 The saga says which event starts it, and lists its steps in the order in which they run:
 
 ```ts filename="src/contexts/ordering/sagas/fulfil-order/fulfil-order.saga.ts"
-import { saga } from "@guardrayl/core";
+import { saga } from "guardrayl";
 import { Payments } from "@/payments";
 import { OrderPlaced } from "@/ordering/events.ts";
 import { FulfilOrderState } from "./fulfil-order.state.ts";
@@ -87,7 +87,7 @@ An event for an `id` that already has a saga does not start another.
 ## Steps
 
 ```ts filename="src/contexts/ordering/sagas/fulfil-order/steps/reserve-stock.step.ts"
-import { step, t } from "@guardrayl/core";
+import { step, t } from "guardrayl";
 import { Stock } from "@/ordering/ports/stock.ts";
 import { FulfilOrderState } from "../fulfil-order.state.ts";
 
@@ -125,7 +125,7 @@ export const reserveStock = step("reserveStock", {
 A step with `waitFor` pauses the saga after `run`, for minutes or weeks, until one of the events happens:
 
 ```ts filename="src/contexts/ordering/sagas/fulfil-order/steps/charge-card.step.ts"
-import { step, t } from "@guardrayl/core";
+import { step, t } from "guardrayl";
 import { Payments as PaymentsContext } from "@/payments";
 import { Payments } from "@/ordering/ports/payments.ts";
 import { FulfilOrderState } from "../fulfil-order.state.ts";
@@ -193,7 +193,7 @@ Sagas need an [outbox](/docs/building-blocks/subscribers#outbox) and a store for
 
 ```ts filename="src/app.ts"
 import { postgresOutbox, postgresSagas, postgresTransaction } from "@guardrayl/postgres";
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 import { pool } from "./database.ts";
 
 export const shop = app({
@@ -215,7 +215,7 @@ WHERE status NOT IN ('done', 'failed') ORDER BY updated_at;
 
 For MongoDB, `@guardrayl/mongo` has `mongoTransaction(client)`, `mongoOutbox(database)`, and `mongoSagas(database)`.
 
-For another database, implement `SagaStore` from `@guardrayl/core/runtime`:
+For another database, implement `SagaStore` from `guardrayl/runtime`:
 
 | Method | Must |
 | --- | --- |

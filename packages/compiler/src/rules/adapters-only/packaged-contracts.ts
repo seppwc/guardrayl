@@ -1,4 +1,4 @@
-import { ContextLayout } from "@guardrayl/core/internal";
+import { ContextLayout } from "guardrayl/internal";
 import ts from "typescript";
 import type { RuleContext } from "../../program";
 

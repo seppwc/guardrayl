@@ -4,7 +4,7 @@ A small page that shows the operations of a Guardrayl app, and lets you call the
 
 ```ts
 import { explorer } from "@guardrayl/explorer";
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 
 export const billing = app({
   contexts: new URL("./contexts", import.meta.url),

@@ -1,4 +1,4 @@
-import { serve } from "@guardrayl/core";
+import { serve } from "guardrayl";
 import { minimalApp } from "./app.ts";
 
 const DEFAULT_PORT = 3000;

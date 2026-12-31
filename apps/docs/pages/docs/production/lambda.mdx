@@ -53,7 +53,7 @@ If you have pages, copy their templates to the same paths as in `dist/`, such as
 **2. Load large packages when they are needed.** Take an adapter that sends text messages, for this port:
 
 ```ts filename="src/contexts/notifications/ports/text-messages.ts"
-import { writePort } from "@guardrayl/core";
+import { writePort } from "guardrayl";
 
 export const TextMessages = writePort<{
   send(phoneNumber: string, text: string): Promise<void>;
@@ -72,7 +72,7 @@ export const sns = new SNSClient({});
 Import that file inside the adapter, instead of at the top:
 
 ```ts filename="src/contexts/notifications/adapters/sns-text-messages.ts" {6}
-import { adapter } from "@guardrayl/core";
+import { adapter } from "guardrayl";
 import { TextMessages } from "../ports/text-messages.ts";
 
 export const snsTextMessages = adapter(TextMessages, {

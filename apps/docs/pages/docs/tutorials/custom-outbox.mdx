@@ -21,7 +21,7 @@ You will add two files and change `app.ts`.
 The support desk has none yet, and the outbox needs one:
 
 ```ts filename="src/database/sqlite-transaction.ts"
-import type { TransactionPort } from "@guardrayl/core";
+import type { TransactionPort } from "guardrayl";
 import { database } from "./sqlite.ts";
 
 let lastTransaction: Promise<unknown> = Promise.resolve();
@@ -54,7 +54,7 @@ The ticket repository does not change. It uses the same connection, so its write
 ## 2. Write the store
 
 ```ts filename="src/database/sqlite-outbox.ts"
-import type { OutboxStore } from "@guardrayl/core/runtime";
+import type { OutboxStore } from "guardrayl/runtime";
 import { sqliteTransaction } from "./sqlite-transaction.ts";
 import { database } from "./sqlite.ts";
 
@@ -141,7 +141,7 @@ export const sqliteOutbox: OutboxStore = {
 ## 3. Turn it on
 
 ```ts filename="src/app.ts"
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 import { authenticate } from "./access/authenticate.ts";
 import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
 import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";

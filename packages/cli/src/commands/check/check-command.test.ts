@@ -285,10 +285,10 @@ describe("guardrayl check", () => {
     tempDirs.push(projectDir);
     cpSync(MINIMAL_APP_FIXTURE, projectDir, { recursive: true });
     rmSync(join(projectDir, "src/server.ts"));
-    mkdirSync(join(projectDir, "node_modules/@guardrayl"), { recursive: true });
+    mkdirSync(join(projectDir, "node_modules"), { recursive: true });
     symlinkSync(
       CORE_PACKAGE_ROOT,
-      join(projectDir, "node_modules/@guardrayl/core"),
+      join(projectDir, "node_modules/guardrayl"),
       "dir",
     );
 
@@ -297,7 +297,7 @@ describe("guardrayl check", () => {
     writeFileSync(join(pagesDir, "home.html"), "<h1>{{ title }}</h1>", "utf8");
     writeFileSync(
       join(pagesDir, "say-hello.page.ts"),
-      `import { page, t } from "@guardrayl/core";
+      `import { page, t } from "guardrayl";
 export const sayHello = page({
   access: "public",
   input: t.object({}),

@@ -3,7 +3,7 @@
 Operations and pages carry their own `examples`: executable specifications that run in memory, with no server or database. Every operation and page needs at least one example. `command()`, `query()`, and `page()` throw without one. `guardrayl check` also [warns](/docs/tools/architecture-rules#success-example) if none of them succeeds.
 
 ```ts filename="src/contexts/ordering/operations/cancel-order.op.ts"
-import { command, t, type Id } from "@guardrayl/core";
+import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
 import { OrderCancelled } from "../domain/order-events.ts";
 import { Order } from "../domain/order.ts";
@@ -137,8 +137,8 @@ To include those, or to run examples elsewhere, call `runExamples()` from a scri
 
 ```ts
 import { fileURLToPath } from "node:url";
-import { runExamples } from "@guardrayl/core";
-import { loadContexts } from "@guardrayl/core/runtime";
+import { runExamples } from "guardrayl";
+import { loadContexts } from "guardrayl/runtime";
 
 const { operations, pages, sagas, subscribers } = await loadContexts(
   fileURLToPath(new URL("../contexts", import.meta.url)),
@@ -175,7 +175,7 @@ Aggregates and value objects need no server or database, so test them directly i
 
 ```ts
 import assert from "node:assert/strict";
-import type { Id } from "@guardrayl/core";
+import type { Id } from "guardrayl";
 import { Order } from "../contexts/ordering/domain/order.ts";
 
 const order = Order.create({

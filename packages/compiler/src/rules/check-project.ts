@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { isTeamRule, type TeamRule } from "@guardrayl/core/rules";
+import { isTeamRule, type TeamRule } from "guardrayl/rules";
 import ts from "typescript";
 import { loadProjectConfig } from "../config/project-config";
 import {

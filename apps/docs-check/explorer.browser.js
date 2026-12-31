@@ -1,5 +1,5 @@
 import { explorer } from "@guardrayl/explorer";
-import { app, command, createCookieSession, defineRoles, query, serve, t } from "@guardrayl/core";
+import { app, command, createCookieSession, defineRoles, query, serve, t } from "guardrayl";
 import { chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 

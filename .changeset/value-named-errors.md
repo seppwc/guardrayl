@@ -1,5 +1,5 @@
 ---
-"@guardrayl/core": minor
+"guardrayl": minor
 ---
 
 Let a value object return a failure instead of throwing, and compare values.

@@ -28,11 +28,11 @@ describe("the built entry points", () => {
   it.each([
     [
       "module",
-      `import ${NAMES} from "@guardrayl/core"; import { OperationExecutor } from "@guardrayl/core/runtime";`,
+      `import ${NAMES} from "guardrayl"; import { OperationExecutor } from "guardrayl/runtime";`,
     ],
     [
       "commonjs",
-      `const ${NAMES} = require("@guardrayl/core"); const { OperationExecutor } = require("@guardrayl/core/runtime");`,
+      `const ${NAMES} = require("guardrayl"); const { OperationExecutor } = require("guardrayl/runtime");`,
     ],
   ])("accept each other's results as %s", (format, imports) => {
     const output = execFileSync(

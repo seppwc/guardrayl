@@ -1,4 +1,4 @@
-import type { TransactionPort } from "@guardrayl/core";
+import type { TransactionPort } from "guardrayl";
 import type { MongoClient } from "mongodb";
 
 /**

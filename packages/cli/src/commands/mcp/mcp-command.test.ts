@@ -178,10 +178,10 @@ describe("guardrayl mcp", { timeout: TEST_TIMEOUT_MS }, () => {
       recursive: true,
     });
     rmSync(join(projectDir, "src/server.ts"));
-    mkdirSync(join(projectDir, "node_modules/@guardrayl"), { recursive: true });
+    mkdirSync(join(projectDir, "node_modules"), { recursive: true });
     symlinkSync(
       resolve(CLI_PACKAGE_ROOT, "../core"),
-      join(projectDir, "node_modules/@guardrayl/core"),
+      join(projectDir, "node_modules/guardrayl"),
       "dir",
     );
     return projectDir;

@@ -10,7 +10,7 @@ import {
   NodeTracerProvider,
   SimpleSpanProcessor,
 } from "@opentelemetry/sdk-trace-node";
-import { adapter, app, command, createRequestHandler, readPort, t } from "@guardrayl/core";
+import { adapter, app, command, createRequestHandler, readPort, t } from "guardrayl";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openTelemetryTracing } from "./index";
 

@@ -1,4 +1,4 @@
-import type { CommandReceipt, IdempotencyStore } from "@guardrayl/core/runtime";
+import type { CommandReceipt, IdempotencyStore } from "guardrayl/runtime";
 import type { ClientSession, Db } from "mongodb";
 
 interface IdempotencyDocument {

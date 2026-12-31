@@ -1,5 +1,5 @@
-import { command, query, t } from "@guardrayl/core";
-import { buildOpenApiDocument } from "@guardrayl/core/runtime";
+import { command, query, t } from "guardrayl";
+import { buildOpenApiDocument } from "guardrayl/runtime";
 import { describe, expect, it } from "vitest";
 import { readOperations } from "./operation";
 

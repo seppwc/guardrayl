@@ -1,4 +1,4 @@
-import { readPort } from "@guardrayl/core";
+import { readPort } from "guardrayl";
 
 export interface Account {
   readonly id: string;

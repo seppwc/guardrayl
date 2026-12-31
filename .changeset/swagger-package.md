@@ -1,6 +1,6 @@
 ---
 "@guardrayl/swagger": minor
-"@guardrayl/core": minor
+"guardrayl": minor
 ---
 
 Add `@guardrayl/swagger`. `app({ openapi: { access, ui: swaggerUi() } })` shows your operations at `/openapi` with Swagger UI, and lets you call them there.

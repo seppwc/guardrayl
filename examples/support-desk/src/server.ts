@@ -1,4 +1,4 @@
-import { serve } from "@guardrayl/core";
+import { serve } from "guardrayl";
 import { supportDesk } from "./app.ts";
 
 const server = await serve(supportDesk, { port: Number(process.env.PORT ?? 3000) });

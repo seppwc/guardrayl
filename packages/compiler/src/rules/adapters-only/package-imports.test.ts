@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { checkProject, packageImportsRule } from "../../index";
 
 const BILLING_PACKAGE = {
-  "node_modules/@guardrayl/core/index.d.ts":
+  "node_modules/guardrayl/index.d.ts":
     'export interface ContractDefinition { readonly kind: "contract" }\n',
   "node_modules/@acme/billing/index.d.ts": `
-    import type { ContractDefinition } from "@guardrayl/core";
+    import type { ContractDefinition } from "guardrayl";
     export declare const Billing: ContractDefinition;
     export declare const billing: () => unknown;
   `,
@@ -95,7 +95,7 @@ describe("package imports", () => {
   it.each([
     ["src/contexts/ordering/adapters/orders.ts", 'import { Pool } from "pg";\n'],
     ["src/contexts/ordering/operations/list-orders.test.ts", 'import { it } from "vitest";\n'],
-    ["src/contexts/ordering/operations/list-orders.op.ts", 'import { query } from "@guardrayl/core";\n'],
+    ["src/contexts/ordering/operations/list-orders.op.ts", 'import { query } from "guardrayl";\n'],
     ["src/contexts/ordering/operations/list-orders.op.ts", 'import "@/ordering/domain/missing.ts";\n'],
     ["src/app.ts", 'import { Pool } from "pg";\n'],
   ])("are allowed in %s: %s", (path, source) => {

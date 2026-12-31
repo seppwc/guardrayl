@@ -16,8 +16,7 @@ export function createMinimalApp(): string {
   const projectDir = mkdtempSync(join(tmpdir(), "guardrayl-session-test-"));
   cpSync(MINIMAL_APP_FIXTURE, projectDir, { recursive: true });
   mkdirSync(join(projectDir, "node_modules/@types"), { recursive: true });
-  mkdirSync(join(projectDir, "node_modules/@guardrayl"), { recursive: true });
-  symlinkSync(CORE_PACKAGE_ROOT, join(projectDir, "node_modules/@guardrayl/core"), "dir");
+  symlinkSync(CORE_PACKAGE_ROOT, join(projectDir, "node_modules/guardrayl"), "dir");
   symlinkSync(NODE_TYPES, join(projectDir, "node_modules/@types/node"), "dir");
   return projectDir;
 }

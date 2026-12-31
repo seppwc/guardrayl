@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join, normalize, relative, resolve, sep } from "node:path";
-import { ImportAliases } from "@guardrayl/core/internal";
-import type { RuleContext } from "@guardrayl/core/rules";
+import { ImportAliases } from "guardrayl/internal";
+import type { RuleContext } from "guardrayl/rules";
 import ts from "typescript";
 
 export type Version = `${number}.${number}.${number}`;

@@ -53,7 +53,7 @@
     "dev": "unbuild --stub"
   },
   "peerDependencies": {
-    "@guardrayl/core": "workspace:^",
+    "guardrayl": "workspace:^",
     "pg": "^8.0.0"
   },
   "devDependencies": {
@@ -62,7 +62,7 @@
     "@guardrayl/typescript-config": "workspace:*",
     "@types/pg": "^8.0.0",
     "eslint": "^8.57.1",
-    "@guardrayl/core": "workspace:*",
+    "guardrayl": "workspace:*",
     "pg": "^8.0.0",
     "typescript": "^5.9.3",
     "unbuild": "^2.0.0"

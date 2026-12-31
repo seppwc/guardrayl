@@ -40,7 +40,7 @@ It also **runs the command again** when MongoDB reports a temporary error, such 
 
 ```ts filename="src/contexts/tickets/adapters/mongo-tickets.ts"
 import { MongoServerError, type ClientSession, type WithId } from "mongodb";
-import { adapter } from "@guardrayl/core";
+import { adapter } from "guardrayl";
 import { database } from "~/database/mongo.ts";
 import { Ticket, type TicketState } from "../domain/ticket.ts";
 import { TicketLookup } from "../ports/ticket-lookup.ts";
@@ -127,7 +127,7 @@ docker exec support-desk-mongo mongosh support-desk --quiet --eval \
 ## 4. Swap the adapters
 
 ```ts filename="src/app.ts"
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 import { authenticate } from "./access/authenticate.ts";
 import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
 import {

@@ -27,7 +27,7 @@
     "@google-cloud/pubsub": "^6.0.0",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.0.0",
-    "@guardrayl/core": "workspace:*",
+    "guardrayl": "workspace:*",
     "mongodb": "^7.0.0",
     "pg": "^8.0.0",
     "playwright-core": "^1.66.1",

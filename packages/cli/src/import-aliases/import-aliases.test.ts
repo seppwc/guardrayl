@@ -92,7 +92,7 @@ describe("import aliases in a new app", () => {
     }
     mkdirSync(join(appDir, "node_modules/@guardrayl"), { recursive: true });
     mkdirSync(join(appDir, "node_modules/@types"), { recursive: true });
-    symlinkSync(CORE_PACKAGE_ROOT, join(appDir, "node_modules/@guardrayl/core"), "dir");
+    symlinkSync(CORE_PACKAGE_ROOT, join(appDir, "node_modules/guardrayl"), "dir");
     symlinkSync(CLI_PACKAGE_ROOT, join(appDir, "node_modules/@guardrayl/cli"), "dir");
     symlinkSync(
       resolve(CLI_PACKAGE_ROOT, "../../node_modules/@types/node"),

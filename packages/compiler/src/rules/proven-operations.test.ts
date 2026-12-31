@@ -8,7 +8,7 @@ const CORE_ENTRY = resolve(__dirname, "../../../core/src/index.ts");
 const FAILURE = '{ name: "is closed", input: {}, expect: { error: "closed" } }';
 const SUCCESS = '{ name: "is open", input: {}, expect: { output: { id: "1" } } }';
 const ORDER = `
-  import { aggregate, t } from "@guardrayl/core";
+  import { aggregate, t } from "guardrayl";
   export const Order = aggregate("Order", {
     state: t.object({ id: t.string() }),
     errors: {},
@@ -100,9 +100,9 @@ describe("operations that prove that they work", () => {
     const diagnostics = check({
       "domain/order.ts": ORDER,
       "events.ts":
-        'import { event, t } from "@guardrayl/core";\nexport const OrderPlaced = event("OrderPlaced", t.object({ id: t.string() }));\n',
+        'import { event, t } from "guardrayl";\nexport const OrderPlaced = event("OrderPlaced", t.object({ id: t.string() }));\n',
       "subscribers/restore.subscriber.ts": `
-        import { subscriber } from "@guardrayl/core";
+        import { subscriber } from "guardrayl";
         import { Order } from "../domain/order";
         import { OrderPlaced } from "../events";
         export const restore = subscriber({
@@ -145,7 +145,7 @@ describe("operations that prove that they work", () => {
     examples: string;
   }): string {
     return `
-      import { command, t } from "@guardrayl/core";
+      import { command, t } from "guardrayl";
       ${before}
       export const show = command({
         access: "public",
@@ -173,7 +173,7 @@ describe("operations that prove that they work", () => {
       moduleResolution: "Bundler",
       strict: true,
       skipLibCheck: true,
-      paths: { "@guardrayl/core": [CORE_ENTRY] },
+      paths: { "guardrayl": [CORE_ENTRY] },
     };
     writeFileSync(
       join(projectDir, "tsconfig.json"),

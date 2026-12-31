@@ -7,7 +7,7 @@ import {
   repository,
   writePort,
   t,
-} from "@guardrayl/core";
+} from "guardrayl";
 import { Order, Placed } from "./domain.ts";
 export const roles = defineRoles("customer", "staff");
 export const anyone = roles.any("customer", "staff");

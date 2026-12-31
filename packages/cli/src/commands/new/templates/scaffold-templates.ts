@@ -58,7 +58,7 @@ function renderOperation(
   return [
     {
       path: `operations/${name}.op.ts`,
-      content: `import { ${kind}, t } from "@guardrayl/core";
+      content: `import { ${kind}, t } from "guardrayl";
 
 export const ${toCamelCase(name)} = ${kind}({
   ${ACCESS_DECISION}
@@ -93,7 +93,7 @@ function renderAggregate(name: string, folder?: ScaffoldFolder): ScaffoldFile[] 
   return [
     {
       path: `domain/${name}.ts`,
-      content: `import { aggregate, t } from "@guardrayl/core";
+      content: `import { aggregate, t } from "guardrayl";
 
 export const ${typeName} = aggregate("${typeName}", {
   state: t.object({
@@ -106,7 +106,7 @@ export const ${typeName} = aggregate("${typeName}", {
     },
     {
       path: `ports/${name}-repository.ts`,
-      content: `import { repository } from "@guardrayl/core";
+      content: `import { repository } from "guardrayl";
 import { ${typeName} } from "${aggregatePath}";
 
 export const ${typeName}Repository = repository(${typeName});
@@ -120,7 +120,7 @@ function renderEntity(name: string): ScaffoldFile[] {
   return [
     {
       path: `domain/${name}.ts`,
-      content: `import { entity, t } from "@guardrayl/core";
+      content: `import { entity, t } from "guardrayl";
 
 // Use ${typeName}.list as a field of the aggregate that it is part of.
 export const ${typeName} = entity(
@@ -140,7 +140,7 @@ function renderFactory(name: string): ScaffoldFile[] {
   return [
     {
       path: `domain/${name}-factory.ts`,
-      content: `import { factory, type Id } from "@guardrayl/core";
+      content: `import { factory, type Id } from "guardrayl";
 import { ${typeName} } from "./${name}.ts";
 
 export const ${typeName}Factory = factory("${typeName}Factory", {
@@ -163,7 +163,7 @@ function renderStrategy(name: string): ScaffoldFile[] {
   return [
     {
       path: `domain/${name}.ts`,
-      content: `import { strategy, t } from "@guardrayl/core";
+      content: `import { strategy, t } from "guardrayl";
 
 export const ${typeName} = strategy("${typeName}", {
   input: t.object({}),
@@ -183,7 +183,7 @@ function renderPort(name: string): ScaffoldFile[] {
   return [
     {
       path: `ports/${name}.ts`,
-      content: `import { readPort } from "@guardrayl/core";
+      content: `import { readPort } from "guardrayl";
 
 // An interface only: implement it with adapter() in adapters/.
 // Use writePort() instead if a method has an effect outside the application.
@@ -199,7 +199,7 @@ function renderGuard(name: string): ScaffoldFile[] {
   return [
     {
       path: `access/${name}.ts`,
-      content: `import { guard, t } from "@guardrayl/core";
+      content: `import { guard, t } from "guardrayl";
 
 export const ${toCamelCase(name)} = guard({
   // Required: add access: roles.any("<role>") with roles from src/access/roles.ts, or "public" to run check() for everyone.
@@ -218,7 +218,7 @@ function renderPage(name: string): ScaffoldFile[] {
   return [
     {
       path: `pages/${name}.page.ts`,
-      content: `import { page, t } from "@guardrayl/core";
+      content: `import { page, t } from "guardrayl";
 
 export const ${toCamelCase(name)} = page({
   ${ACCESS_DECISION}
@@ -258,7 +258,7 @@ function renderSubscriber(name: string): ScaffoldFile[] {
   return [
     {
       path: `subscribers/${name}.subscriber.ts`,
-      content: `import { subscriber } from "@guardrayl/core";
+      content: `import { subscriber } from "guardrayl";
 
 export const ${toCamelCase(name)} = subscriber({
   // Required: add on: <Event>, from the events.ts of this context or the contract() of another one.
@@ -276,7 +276,7 @@ function renderSaga(name: string): ScaffoldFile[] {
   return [
     {
       path: `sagas/${name}/${name}.saga.ts`,
-      content: `import { saga } from "@guardrayl/core";
+      content: `import { saga } from "guardrayl";
 import { ${stateName} } from "./${name}.state.ts";
 
 export const ${toCamelCase(name)} = saga({
@@ -294,7 +294,7 @@ export const ${toCamelCase(name)} = saga({
     },
     {
       path: `sagas/${name}/${name}.state.ts`,
-      content: `import { t } from "@guardrayl/core";
+      content: `import { t } from "guardrayl";
 
 /** What the saga remembers between its steps. */
 export const ${stateName} = t.object({
@@ -311,7 +311,7 @@ export function renderStep(sagaName: string, name: string): ScaffoldFile {
   const stepName = toCamelCase(name);
   return {
     path: `sagas/${sagaName}/steps/${name}.step.ts`,
-    content: `import { step } from "@guardrayl/core";
+    content: `import { step } from "guardrayl";
 import { ${stateName} } from "../${sagaName}.state.ts";
 
 export const ${stepName} = step("${stepName}", {
@@ -390,7 +390,7 @@ nowhere else. \`access/\`, \`operations/\`, \`pages/\`, and \`adapters/\` may im
 
 General helpers that several contexts need go in \`src/shared/\`, such as a function that makes a slug.
 Every layer may import it. It has the same limits as \`domain/\`, and may use only \`t\` and types from
-\`@guardrayl/core\`. Business concepts, such as a \`value()\` for money, stay in the \`domain/\` of each context.
+\`guardrayl\`. Business concepts, such as a \`value()\` for money, stay in the \`domain/\` of each context.
 
 Pages that belong to no context go in \`src/pages/<name>.page.ts\`: \`index.page.ts\` is served at \`/\`,
 and \`about.page.ts\` at \`/about\`. Create them with \`guardrayl new page <name>\`. From the project, they

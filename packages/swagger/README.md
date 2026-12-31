@@ -4,7 +4,7 @@ Shows the operations of a Guardrayl app with [Swagger UI](https://swagger.io/too
 
 ```ts
 import { swaggerUi } from "@guardrayl/swagger";
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 
 export const billing = app({
   contexts: new URL("./contexts", import.meta.url),

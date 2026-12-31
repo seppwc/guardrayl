@@ -108,8 +108,8 @@ describe("guardrayl build", () => {
     const dir = mkdtempSync(join(tmpdir(), "guardrayl-build-test-"));
     dirs.push(dir);
     cpSync(MINIMAL_APP_FIXTURE, dir, { recursive: true });
-    mkdirSync(join(dir, "node_modules/@guardrayl"), { recursive: true });
-    symlinkSync(CORE_PACKAGE_ROOT, join(dir, "node_modules/@guardrayl/core"), "dir");
+    mkdirSync(join(dir, "node_modules"), { recursive: true });
+    symlinkSync(CORE_PACKAGE_ROOT, join(dir, "node_modules/guardrayl"), "dir");
     return dir;
   }
 });

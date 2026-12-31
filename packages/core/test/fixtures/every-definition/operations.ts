@@ -13,7 +13,7 @@ import {
   step,
   subscriber,
   t,
-} from "@guardrayl/core";
+} from "guardrayl";
 import { Order, OrderFactory, Placed } from "./domain.ts";
 import { canSee, Clock, findSchema, Mail, Ordering, Orders, roles } from "./ports.ts";
 export const place = command({

@@ -1,7 +1,7 @@
 import type { AddressInfo } from "node:net";
 import { http } from "@google-cloud/functions-framework";
 import { getTestServer } from "@google-cloud/functions-framework/testing";
-import { app, command, createCookieSession, query, t } from "@guardrayl/core";
+import { app, command, createCookieSession, query, t } from "guardrayl";
 import { afterEach, describe, expect, it } from "vitest";
 import { cloudFunction, type CloudFunctionHandler } from "./index";
 

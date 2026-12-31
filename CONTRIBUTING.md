@@ -41,7 +41,7 @@ Thank you for your interest in contributing to Guardrayl! Please take a moment t
 
 ## Monorepo Structure
 
-- `packages/core`: Core runtime and framework primitives (`@guardrayl/core`)
+- `packages/core`: Core runtime and framework primitives (`guardrayl`)
 - `packages/compiler`: Ahead-of-time compiler and build transforms (`@guardrayl/compiler`)
 - `packages/cli`: Command-line interface for Guardrayl projects (`@guardrayl/cli`)
 - `packages/rpc-client`: Typed client for the RPC API (`@guardrayl/rpc-client`)
@@ -58,18 +58,18 @@ Thank you for your interest in contributing to Guardrayl! Please take a moment t
 - `apps/docs-check`: Assembles the apps in the documentation from their code blocks, and runs `guardrayl check` on them. Also tests `examples/support-desk`: `pnpm test:browser` clicks through it in Google Chrome, or in the browser that `CHROME_PATH` names
 - `examples/support-desk`: An app to run and learn from
 
-## Entry Points of `@guardrayl/core`
+## Entry Points of `guardrayl`
 
 Everything that `packages/core` exports is a promise, so export only what somebody needs. Choose the entry point by who uses it:
 
 | Entry point | For |
 | --- | --- |
-| `@guardrayl/core` | People who write an app |
-| `@guardrayl/core/runtime` | People who run an app in another way, or connect it to a database or a monitoring tool |
-| `@guardrayl/core/rules` | People who write rules for `guardrayl check` |
-| `@guardrayl/core/internal` | Only our compiler and CLI. It can change in any release |
+| `guardrayl` | People who write an app |
+| `guardrayl/runtime` | People who run an app in another way, or connect it to a database or a monitoring tool |
+| `guardrayl/rules` | People who write rules for `guardrayl check` |
+| `guardrayl/internal` | Only our compiler and CLI. It can change in any release |
 
-A test compares the exports with the lists in `packages/core/src/exports/`. After a change on purpose, update them with `pnpm --filter @guardrayl/core test exports -u`, and explain new names in the pull request.
+A test compares the exports with the lists in `packages/core/src/exports/`. After a change on purpose, update them with `pnpm --filter guardrayl test exports -u`, and explain new names in the pull request.
 
 ## Pull Request Guidelines
 

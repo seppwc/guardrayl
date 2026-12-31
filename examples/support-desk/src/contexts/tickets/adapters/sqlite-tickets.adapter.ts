@@ -1,4 +1,4 @@
-import { adapter } from "@guardrayl/core";
+import { adapter } from "guardrayl";
 import { database } from "~/database/sqlite.ts";
 import { Ticket, type TicketState } from "../domain/ticket.ts";
 import { TicketLookup } from "../ports/ticket-lookup.ts";

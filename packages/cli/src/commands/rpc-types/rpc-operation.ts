@@ -1,5 +1,5 @@
-import type { TypeIr } from "@guardrayl/core";
-import type { OperationMethod } from "@guardrayl/core/internal";
+import type { TypeIr } from "guardrayl";
+import type { OperationMethod } from "guardrayl/internal";
 
 /** What a client has to know to call an operation. */
 export interface RpcOperation {

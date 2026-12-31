@@ -1,4 +1,4 @@
-import type { SubscriberDelivery } from "@guardrayl/core/runtime";
+import type { SubscriberDelivery } from "guardrayl/runtime";
 import { MongoClient } from "mongodb";
 import { afterAll, afterEach, describe, expect, inject, it } from "vitest";
 import { mongoOutbox, mongoTransaction } from "./index";

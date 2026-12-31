@@ -9,7 +9,7 @@ import {
   page,
   query,
   t,
-} from "@guardrayl/core";
+} from "guardrayl";
 import { describe, expect, it } from "vitest";
 import { lambda, type LambdaHttpEvent } from "./index";
 

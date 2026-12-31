@@ -1,4 +1,4 @@
-import { command, t } from "@guardrayl/core";
+import { command, t } from "guardrayl";
 
 export const signOut = command({
   access: "public",

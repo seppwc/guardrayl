@@ -93,7 +93,7 @@ const EDITOR_FILES: EditorFile[] = [
   {
     path: "src/contexts/ticketing/domain/venue.ts",
     layer: "Pure Domain",
-    source: `import { aggregate, event, t } from "@guardrayl/core";
+    source: `import { aggregate, event, t } from "guardrayl";
 
 export const SeatReserved = event(
   "SeatReserved",
@@ -115,7 +115,7 @@ export const Venue = aggregate("Venue", {
   {
     path: "src/contexts/ticketing/ports/venue-repository.ts",
     layer: "Ports",
-    source: `import { repository } from "@guardrayl/core";
+    source: `import { repository } from "guardrayl";
 import { Venue } from "../domain/venue.ts";
 
 export const VenueRepository = repository(Venue);`,
@@ -123,7 +123,7 @@ export const VenueRepository = repository(Venue);`,
   {
     path: "src/contexts/ticketing/ports/venue-lookup.ts",
     layer: "Ports",
-    source: `import { readPort } from "@guardrayl/core";
+    source: `import { readPort } from "guardrayl";
 
 export const VenueLookup = readPort<{
   findSummary(
@@ -134,7 +134,7 @@ export const VenueLookup = readPort<{
   {
     path: "src/contexts/ticketing/access/can-reserve.ts",
     layer: "Access Guard",
-    source: `import { guard, t } from "@guardrayl/core";
+    source: `import { guard, t } from "guardrayl";
 import { roles } from "~/access/roles.ts";
 import { VenueLookup } from "../ports/venue-lookup.ts";
 
@@ -155,7 +155,7 @@ export const canReserve = guard({
   {
     path: "src/contexts/ticketing/operations/reserve-seat.op.ts",
     layer: "Command",
-    source: `import { command, t, type Id } from "@guardrayl/core";
+    source: `import { command, t, type Id } from "guardrayl";
 import { canReserve } from "../access/can-reserve.ts";
 import { SeatReserved, Venue } from "../domain/venue.ts";
 import { VenueRepository } from "../ports/venue-repository.ts";
@@ -204,7 +204,7 @@ export const reserveSeat = command({
   {
     path: "src/contexts/ticketing/operations/get-venue.op.ts",
     layer: "Read Query",
-    source: `import { query, t, type Id } from "@guardrayl/core";
+    source: `import { query, t, type Id } from "guardrayl";
 import { roles } from "../access/can-reserve.ts";
 import { VenueLookup } from "../ports/venue-lookup.ts";
 
@@ -237,7 +237,7 @@ export const getVenue = query({
   {
     path: "src/contexts/ticketing/adapters/pg-venues.ts",
     layer: "Adapter",
-    source: `import { adapter } from "@guardrayl/core";
+    source: `import { adapter } from "guardrayl";
 import { db } from "~/infra/postgres.ts";
 import { Venue } from "../domain/venue.ts";
 import { VenueLookup } from "../ports/venue-lookup.ts";
@@ -266,7 +266,7 @@ export const pgVenueLookup = adapter(VenueLookup, {
   {
     path: "src/contexts/notifications/ports/mailer.ts",
     layer: "Ports",
-    source: `import { writePort } from "@guardrayl/core";
+    source: `import { writePort } from "guardrayl";
 
 export const Mailer = writePort<{
   sendPass(memberId: string, seat: string): Promise<void>;
@@ -275,7 +275,7 @@ export const Mailer = writePort<{
   {
     path: "src/contexts/notifications/subscribers/send-pass.subscriber.ts",
     layer: "Post-Commit Subscriber",
-    source: `import { subscriber } from "@guardrayl/core";
+    source: `import { subscriber } from "guardrayl";
 import { SeatReserved } from "@/ticketing/events.ts";
 import { Mailer } from "../ports/mailer.ts";
 
@@ -290,7 +290,7 @@ export const sendPass = subscriber({
   {
     path: "src/contexts/notifications/adapters/smtp-mailer.ts",
     layer: "Adapter",
-    source: `import { adapter } from "@guardrayl/core";
+    source: `import { adapter } from "guardrayl";
 import { smtp } from "~/infra/smtp.ts";
 import { Mailer } from "../ports/mailer.ts";
 
@@ -303,7 +303,7 @@ export const smtpMailer = adapter(Mailer, {
   {
     path: "src/app.ts",
     layer: "Composition Root",
-    source: `import { app } from "@guardrayl/core";
+    source: `import { app } from "guardrayl";
 import { smtpMailer } from "./contexts/notifications/adapters/smtp-mailer.ts";
 import { pgVenueLookup, pgVenueRepository } from "./contexts/ticketing/adapters/pg-venues.ts";
 import { verifySession } from "./infra/auth.ts";

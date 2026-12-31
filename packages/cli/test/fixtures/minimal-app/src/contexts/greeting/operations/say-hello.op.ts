@@ -1,4 +1,4 @@
-import { query, t } from "@guardrayl/core";
+import { query, t } from "guardrayl";
 
 export const sayHello = query({
   access: "public",

@@ -1,4 +1,4 @@
-import { ContextLayout, type ContextLayer } from "@guardrayl/core/internal";
+import { ContextLayout, type ContextLayer } from "guardrayl/internal";
 import ts from "typescript";
 import type { CheckRule, Diagnostic, RuleContext } from "../program";
 import {

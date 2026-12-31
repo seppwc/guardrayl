@@ -4,7 +4,7 @@ Traces and metrics for Guardrayl, with [OpenTelemetry](https://opentelemetry.io)
 
 ```ts
 import { openTelemetryTracing } from "@guardrayl/opentelemetry";
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 
 export const orderDesk = app({
   contexts: new URL("./contexts", import.meta.url),

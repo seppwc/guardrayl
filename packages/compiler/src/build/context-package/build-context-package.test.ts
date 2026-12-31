@@ -22,7 +22,7 @@ const PACKAGE = 'export const billing = { context: new URL(".", import.meta.url)
 
 const CORE_PACKAGE = resolve(__dirname, "../../../../core");
 const INVOICE_SOURCE = `
-  import { aggregate, entity, event, factory, strategy, t, value } from "@guardrayl/core";
+  import { aggregate, entity, event, factory, strategy, t, value } from "guardrayl";
   export const Money = value("Money", t.object({ cents: t.int() }), {
     double: ({ value, create }) => create({ cents: value.cents * 2 }),
   });
@@ -111,18 +111,18 @@ describe("buildContextPackage", () => {
     expect(types).not.toMatch(/"[@~]\//);
   });
 
-  it("can write the types of every definition of @guardrayl/core", () => {
+  it("can write the types of every definition of guardrayl", () => {
     const projectRoot = createProject({
       "src/contexts/billing/domain/invoice.ts": INVOICE_SOURCE,
       "src/contexts/billing/ports/invoices.ts": `
-        import { readPort, repository, writePort } from "@guardrayl/core";
+        import { readPort, repository, writePort } from "guardrayl";
         import { Invoice } from "../domain/invoice.ts";
         export const Invoices = repository(Invoice);
         export const Clock = readPort<{ now(): number }>("Clock");
         export const Mail = writePort<{ send(text: string): Promise<void> }>("Mail");
       `,
       "src/contexts/billing/schemas.ts": `
-        import { t } from "@guardrayl/core";
+        import { t } from "guardrayl";
         export const findSchema = {
           input: t.object({ id: t.string().min(1), page: t.optional(t.int().min(0)), rate: t.number() }),
           output: t.nullable(t.array(t.object({ id: t.id("invoice") }))),
@@ -131,13 +131,13 @@ describe("buildContextPackage", () => {
         export const limits = { name: t.string(), page: t.int(), rate: t.number(), note: t.optional(t.string()) };
       `,
       "src/contexts/billing/index.ts": `
-        import { contract } from "@guardrayl/core";
+        import { contract } from "guardrayl";
         import { InvoiceIssued } from "./domain/invoice.ts";
         import { findSchema } from "./schemas.ts";
         export const Billing = contract("billing", { methods: { find: findSchema }, events: { InvoiceIssued } });
       `,
       "src/contexts/billing/subscribers/send-invoice.subscriber.ts": `
-        import { subscriber } from "@guardrayl/core";
+        import { subscriber } from "guardrayl";
         import { InvoiceIssued } from "../domain/invoice.ts";
         import { Invoices, Mail } from "../ports/invoices.ts";
         export const sendInvoice = subscriber({
@@ -147,7 +147,7 @@ describe("buildContextPackage", () => {
         });
       `,
       "src/contexts/billing/sagas/collect/steps/remind.step.ts": `
-        import { step, t } from "@guardrayl/core";
+        import { step, t } from "guardrayl";
         import { Mail } from "../../../ports/invoices.ts";
         export const remind = step("remind", {
           state: t.object({ id: t.string() }),
@@ -158,13 +158,13 @@ describe("buildContextPackage", () => {
         });
       `,
     });
-    mkdirSync(join(projectRoot, "node_modules/@guardrayl"), { recursive: true });
-    symlinkSync(CORE_PACKAGE, join(projectRoot, "node_modules/@guardrayl/core"), "dir");
+    mkdirSync(join(projectRoot, "node_modules"), { recursive: true });
+    symlinkSync(CORE_PACKAGE, join(projectRoot, "node_modules/guardrayl"), "dir");
 
     const { outDir } = buildContextPackage({ projectRoot, context: "billing" });
 
     const types = readFileSync(join(outDir, "contexts/billing/domain/invoice.d.ts"), "utf8");
-    expect(types).toContain('import("@guardrayl/core").AggregateDefinition<"Invoice"');
+    expect(types).toContain('import("guardrayl").AggregateDefinition<"Invoice"');
   });
 
   it.each<{ files: Record<string, string>; message: string }>([

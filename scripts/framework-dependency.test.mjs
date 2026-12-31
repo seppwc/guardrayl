@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 
-const FRAMEWORK = "@guardrayl/core";
+const FRAMEWORK = "guardrayl";
 const PACKAGES = new URL("../packages/", import.meta.url);
 
-test("no package installs a copy of @guardrayl/core next to that of the app", () => {
+test("no package installs a copy of guardrayl next to that of the app", () => {
   const packages = fs
     .readdirSync(PACKAGES)
     .map((directory) => JSON.parse(fs.readFileSync(new URL(`${directory}/package.json`, PACKAGES), "utf8")));

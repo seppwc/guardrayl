@@ -1,4 +1,4 @@
-import type { JsonSchema } from "@guardrayl/core/runtime";
+import type { JsonSchema } from "guardrayl/runtime";
 
 const INDENT = "  ";
 

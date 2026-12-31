@@ -1,6 +1,6 @@
 import { join } from "node:path";
-import { buildOpenApiDocument, loadContexts } from "@guardrayl/core/runtime";
-import { readAppInfo } from "@guardrayl/core/internal";
+import { buildOpenApiDocument, loadContexts } from "guardrayl/runtime";
+import { readAppInfo } from "guardrayl/internal";
 import {
   EXIT_SUCCESS,
   type CliCommand,

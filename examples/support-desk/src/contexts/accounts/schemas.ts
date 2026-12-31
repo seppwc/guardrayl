@@ -1,4 +1,4 @@
-import { t } from "@guardrayl/core";
+import { t } from "guardrayl";
 
 export const findAccountSchema = {
   input: t.object({ accountId: t.string() }),

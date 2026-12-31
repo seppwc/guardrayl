@@ -1,5 +1,5 @@
 ---
-"@guardrayl/core": minor
+"guardrayl": minor
 "@guardrayl/cli": minor
 ---
 

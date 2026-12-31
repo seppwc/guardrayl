@@ -1,4 +1,4 @@
-import { factory, t, type Id } from "@guardrayl/core";
+import { factory, t, type Id } from "guardrayl";
 import { TicketOpened } from "./ticket-events.ts";
 import { Ticket, type Message } from "./ticket.ts";
 

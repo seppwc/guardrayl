@@ -93,9 +93,6 @@ importers:
       '@guardrayl/compiler':
         specifier: workspace:*
         version: link:../../packages/compiler
-      '@guardrayl/core':
-        specifier: workspace:*
-        version: link:../../packages/core
       '@guardrayl/explorer':
         specifier: workspace:*
         version: link:../../packages/explorer
@@ -123,6 +120,9 @@ importers:
       '@types/pg':
         specifier: ^8.0.0
         version: 8.23.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../../packages/core
       mongodb:
         specifier: ^7.0.0
         version: 7.10.1
@@ -138,7 +138,7 @@ importers:
 
   examples/support-desk:
     dependencies:
-      '@guardrayl/core':
+      guardrayl:
         specifier: workspace:*
         version: link:../../packages/core
     devDependencies:
@@ -161,9 +161,6 @@ importers:
         specifier: workspace:*
         version: link:../compiler
     devDependencies:
-      '@guardrayl/core':
-        specifier: workspace:*
-        version: link:../core
       '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -176,6 +173,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -188,9 +188,6 @@ importers:
       '@google-cloud/functions-framework':
         specifier: ^4.0.0
         version: 4.0.1
-      '@guardrayl/core':
-        specifier: workspace:*
-        version: link:../core
       '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -200,6 +197,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -213,9 +213,6 @@ importers:
         specifier: ^5.9.3 || ^6.0.0
         version: 5.9.3
     devDependencies:
-      '@guardrayl/core':
-        specifier: workspace:*
-        version: link:../core
       '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -225,6 +222,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       unbuild:
         specifier: ^2.0.0
         version: 2.0.0(typescript@5.9.3)
@@ -273,9 +273,6 @@ importers:
 
   packages/explorer:
     devDependencies:
-      '@guardrayl/core':
-        specifier: workspace:*
-        version: link:../core
       '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -285,6 +282,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -298,9 +298,6 @@ importers:
         specifier: ^6.0.0
         version: 6.3.1
     devDependencies:
-      '@guardrayl/core':
-        specifier: workspace:*
-        version: link:../core
       '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -310,6 +307,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -319,9 +319,6 @@ importers:
 
   packages/lambda:
     devDependencies:
-      '@guardrayl/core':
-        specifier: workspace:*
-        version: link:../core
       '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -331,6 +328,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -340,9 +340,6 @@ importers:
 
   packages/mongo:
     devDependencies:
-      '@guardrayl/core':
-        specifier: workspace:*
-        version: link:../core
       '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -352,6 +349,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       mongodb:
         specifier: ^7.0.0
         version: 7.10.1
@@ -367,9 +367,6 @@ importers:
 
   packages/opentelemetry:
     devDependencies:
-      '@guardrayl/core':
-        specifier: workspace:*
-        version: link:../core
       '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -388,6 +385,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -400,9 +400,6 @@ importers:
       '@electric-sql/pglite':
         specifier: ^0.6.4
         version: 0.6.4
-      '@guardrayl/core':
-        specifier: workspace:*
-        version: link:../core
       '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -415,6 +412,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       pg:
         specifier: ^8.0.0
         version: 8.23.1
@@ -449,9 +449,6 @@ importers:
         specifier: ^5.36.0
         version: 5.36.0
     devDependencies:
-      '@guardrayl/core':
-        specifier: workspace:*
-        version: link:../core
       '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -461,6 +458,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -476,9 +476,6 @@ importers:
         specifier: workspace:*
         version: link:../compiler
     devDependencies:
-      '@guardrayl/core':
-        specifier: workspace:*
-        version: link:../core
       '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -488,6 +485,9 @@ importers:
       eslint:
         specifier: ^8.57.1
         version: 8.57.1
+      guardrayl:
+        specifier: workspace:*
+        version: link:../core
       typescript:
         specifier: ^5.9.3
         version: 5.9.3

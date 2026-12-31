@@ -24,7 +24,7 @@ An aggregate holds the business rule:
 
 ```ts
 // src/contexts/billing/domain/invoice.ts
-import { aggregate, t } from "@guardrayl/core";
+import { aggregate, t } from "guardrayl";
 
 export const Invoice = aggregate("Invoice", {
   state: t.object({
@@ -49,7 +49,7 @@ A port declares how it is loaded and saved:
 
 ```ts
 // src/contexts/billing/ports/invoice-repository.ts
-import { repository } from "@guardrayl/core";
+import { repository } from "guardrayl";
 import { Invoice } from "../domain/invoice.ts";
 
 export const InvoiceRepository = repository(Invoice);
@@ -59,7 +59,7 @@ A command coordinates the two:
 
 ```ts
 // src/contexts/billing/operations/issue-invoice.op.ts
-import { command, t, type Id } from "@guardrayl/core";
+import { command, t, type Id } from "guardrayl";
 import { Invoice } from "../domain/invoice.ts";
 import { InvoiceRepository } from "../ports/invoice-repository.ts";
 
@@ -122,7 +122,7 @@ export const issueInvoice = command({
 
 | Package | Description |
 | --- | --- |
-| [`@guardrayl/core`](./packages/core/README.md) | Core runtime: schemas, domain primitives, operations, ports, pages, and the HTTP server |
+| [`guardrayl`](./packages/core/README.md) | Core runtime: schemas, domain primitives, operations, ports, pages, and the HTTP server |
 | [`@guardrayl/compiler`](./packages/compiler/README.md) | Architecture checks and the project build |
 | [`@guardrayl/cli`](./packages/cli/README.md) | The `guardrayl` command: `new`, `dev`, `check`, `build`, `openapi`, `rpc-types`, and `mcp` |
 | [`@guardrayl/postgres`](./packages/postgres/README.md) | PostgreSQL transactions, an outbox for reliable events, idempotency keys, and a store for sagas |

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { isTeamRuleName } from "@guardrayl/core/rules";
+import { isTeamRuleName } from "guardrayl/rules";
 import ts from "typescript";
 
 export const CONFIG_FILE = "guardrayl.config.json";

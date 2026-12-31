@@ -1,4 +1,4 @@
-import type { HttpRequest, HttpResponse } from "@guardrayl/core";
+import type { HttpRequest, HttpResponse } from "guardrayl";
 
 const PAYLOAD_VERSION = "2.0";
 

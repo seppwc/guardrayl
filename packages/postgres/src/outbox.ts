@@ -1,4 +1,4 @@
-import type { ClaimedDelivery, OutboxStore } from "@guardrayl/core/runtime";
+import type { ClaimedDelivery, OutboxStore } from "guardrayl/runtime";
 import type { PostgresClient, PostgresPool } from "./client";
 
 interface OutboxRow {

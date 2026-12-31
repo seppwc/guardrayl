@@ -1,5 +1,5 @@
 ---
-"@guardrayl/core": minor
+"guardrayl": minor
 ---
 
 Add health checks, and limit how long a shutdown takes.

@@ -7,7 +7,7 @@ A transaction makes a command change everything or nothing. An idempotency key m
 `transaction` is an object with one method, `run(fn)`. Call `fn` with your transaction handle, commit when it resolves, and roll back when it rejects:
 
 ```ts
-import type { TransactionPort } from "@guardrayl/core";
+import type { TransactionPort } from "guardrayl";
 
 interface Connection {
   query(sql: string): Promise<unknown>;
@@ -55,7 +55,7 @@ The first request places the order. Others with the same key return the same res
 ```ts
 import pg from "pg";
 import { postgresIdempotency, postgresTransaction } from "@guardrayl/postgres";
-import { app, serve } from "@guardrayl/core";
+import { app, serve } from "guardrayl";
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 
@@ -82,4 +82,4 @@ The store keeps the output of each command. Delete old rows [on a schedule](/doc
 DELETE FROM guardrayl_idempotency WHERE created_at < now() - interval '1 day';
 ```
 
-For another database, implement `IdempotencyStore` from `@guardrayl/core/runtime`. `reserve(key, tx)` inserts the key in `tx` and returns `null`, or waits for the transaction that has it and returns the receipt. `save(key, receipt, tx)` stores the receipt.
+For another database, implement `IdempotencyStore` from `guardrayl/runtime`. `reserve(key, tx)` inserts the key in `tx` and returns `null`, or waits for the transaction that has it and returns the receipt. `save(key, receipt, tx)` stores the receipt.

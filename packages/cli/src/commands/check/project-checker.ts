@@ -7,8 +7,8 @@ import {
   type CheckedDiagnostic,
   type CheckProjectOptions,
 } from "@guardrayl/compiler";
-import { runExamples, type RunExamplesResult } from "@guardrayl/core";
-import { loadContexts, loadPages, type LoadedContexts } from "@guardrayl/core/runtime";
+import { runExamples, type RunExamplesResult } from "guardrayl";
+import { loadContexts, loadPages, type LoadedContexts } from "guardrayl/runtime";
 import { enableAliases } from "../../import-aliases/enable-aliases";
 
 export interface ProjectCheckResult {

@@ -1,5 +1,5 @@
 ---
-"@guardrayl/core": patch
+"guardrayl": patch
 "@guardrayl/compiler": patch
 ---
 

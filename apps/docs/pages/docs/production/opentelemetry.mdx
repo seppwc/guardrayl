@@ -24,7 +24,7 @@ Pass `openTelemetryTracing()` to the app:
 
 ```ts
 import { openTelemetryTracing } from "@guardrayl/opentelemetry";
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 
 export const orderDesk = app({
   contexts: new URL("./contexts", import.meta.url),
@@ -121,7 +121,7 @@ The environment variables still work for everything that you do not set in code.
 ```ts
 import { openTelemetryTracing } from "@guardrayl/opentelemetry";
 import { trace } from "@opentelemetry/api";
-import type { Tracing } from "@guardrayl/core/runtime";
+import type { Tracing } from "guardrayl/runtime";
 
 const openTelemetry = openTelemetryTracing();
 

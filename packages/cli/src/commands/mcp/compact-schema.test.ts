@@ -1,5 +1,5 @@
-import { command, query, t, type OperationDefinition } from "@guardrayl/core";
-import { buildOpenApiDocument } from "@guardrayl/core/runtime";
+import { command, query, t, type OperationDefinition } from "guardrayl";
+import { buildOpenApiDocument } from "guardrayl/runtime";
 import { describe, expect, it } from "vitest";
 import { createCompactSchema } from "./compact-schema";
 

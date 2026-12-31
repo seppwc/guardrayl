@@ -1,4 +1,4 @@
-import type { ExprNode } from "@guardrayl/core/internal";
+import type { ExprNode } from "guardrayl/internal";
 import ts from "typescript";
 
 function isStringLikeType(type: ts.Type): boolean {

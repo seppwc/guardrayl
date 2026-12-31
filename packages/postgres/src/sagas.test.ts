@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import { event, saga, step, t, type DomainEvent } from "@guardrayl/core";
-import { OutboxRecorder, OutboxRelay, type SagaRecord } from "@guardrayl/core/runtime";
+import { event, saga, step, t, type DomainEvent } from "guardrayl";
+import { OutboxRecorder, OutboxRelay, type SagaRecord } from "guardrayl/runtime";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { postgresOutbox, postgresSagas, postgresTransaction, type PostgresPool } from "./index";
 

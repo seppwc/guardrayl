@@ -17,8 +17,8 @@ import {
   type GuardraylServer,
   type GuardAccess,
   type OperationDefinition,
-} from "@guardrayl/core";
-import { buildOpenApiDocument } from "@guardrayl/core/runtime";
+} from "guardrayl";
+import { buildOpenApiDocument } from "guardrayl/runtime";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCommand, type CommandRun } from "../../testing/run-command";
 import { RpcTypesCommand } from "./rpc-types-command";

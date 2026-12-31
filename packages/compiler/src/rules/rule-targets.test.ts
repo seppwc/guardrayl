@@ -42,7 +42,7 @@ describe("what the rules apply to", () => {
   it("checks a guard that is imported under another name", () => {
     const diagnostics = check({
       "src/contexts/ordering/access/owner.ts": `
-        import { guard as allow, t } from "@guardrayl/core";
+        import { guard as allow, t } from "guardrayl";
         const parts = { access: "public" as const };
         export const owner = allow({ ...parts, input: t.object({}), uses: {}, check: () => ({}) });
       `,
@@ -56,19 +56,19 @@ describe("what the rules apply to", () => {
   it("rejects an operation whose command() is a wrapper", () => {
     const diagnostics = check({
       "src/contexts/ordering/access/define.ts": `
-        import * as framework from "@guardrayl/core";
+        import * as framework from "guardrayl";
         const { command: define } = framework;
         export const command = ((config: Parameters<typeof define>[0]) =>
           define.call(null, config)) as unknown as typeof define;
       `,
       [OPERATION_FILE]: operationSource("return ok({ part: input.part });").replace(
-        'import { command, t } from "@guardrayl/core";',
-        'import { t } from "@guardrayl/core";\nimport { command } from "../access/define";',
+        'import { command, t } from "guardrayl";',
+        'import { t } from "guardrayl";\nimport { command } from "../access/define";',
       ),
     });
 
     expect(diagnostics.map(({ message }) => message)).toEqual([
-      'command() must be called as imported from "@guardrayl/core", not through a variable or a wrapper.',
+      'command() must be called as imported from "guardrayl", not through a variable or a wrapper.',
     ]);
   });
 
@@ -150,7 +150,7 @@ describe("what the rules apply to", () => {
   });
 
   function operationSource(body: string): string {
-    return `import { command, t } from "@guardrayl/core";
+    return `import { command, t } from "guardrayl";
       export const show = command({
         access: "public",
         schema: {
@@ -177,7 +177,7 @@ describe("what the rules apply to", () => {
       moduleResolution: "Bundler",
       strict: true,
       skipLibCheck: true,
-      paths: { "@guardrayl/core": [CORE_ENTRY] },
+      paths: { "guardrayl": [CORE_ENTRY] },
     };
     const tsconfig = JSON.stringify({ compilerOptions, include: ["src"] });
     for (const [path, content] of Object.entries({ "tsconfig.json": tsconfig, ...files })) {

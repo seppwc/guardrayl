@@ -19,7 +19,7 @@ A package is an ordinary project with one more file in the context, `package.ts`
 The context has an aggregate, and a repository for it:
 
 ```ts filename="packages/billing/src/contexts/billing/domain/invoice.ts"
-import { aggregate, event, factory, t } from "@guardrayl/core";
+import { aggregate, event, factory, t } from "guardrayl";
 
 export const InvoiceIssued = event(
   "InvoiceIssued",
@@ -49,7 +49,7 @@ export const InvoiceFactory = factory("InvoiceFactory", {
 ```
 
 ```ts filename="packages/billing/src/contexts/billing/ports/invoice-repository.ts"
-import { repository } from "@guardrayl/core";
+import { repository } from "guardrayl";
 import { Invoice } from "../domain/invoice.ts";
 
 export const InvoiceRepository = repository(Invoice);
@@ -58,13 +58,13 @@ export const InvoiceRepository = repository(Invoice);
 How long a customer has to pay differs for each app. The context asks for it through a port, like for anything else that comes from outside:
 
 ```ts filename="packages/billing/src/contexts/billing/ports/payment-terms.ts"
-import { readPort } from "@guardrayl/core";
+import { readPort } from "guardrayl";
 
 export const PaymentTerms = readPort<{ days(): number }>("PaymentTerms");
 ```
 
 ```ts filename="packages/billing/src/contexts/billing/operations/issue-invoice.op.ts"
-import { command, t } from "@guardrayl/core";
+import { command, t } from "guardrayl";
 import { Invoice, InvoiceFactory, InvoiceIssued } from "../domain/invoice.ts";
 import { InvoiceRepository } from "../ports/invoice-repository.ts";
 import { PaymentTerms } from "../ports/payment-terms.ts";
@@ -113,7 +113,7 @@ export { InvoiceIssued } from "./domain/invoice.ts";
 ```
 
 ```ts filename="packages/billing/src/contexts/billing/index.ts"
-import { contract } from "@guardrayl/core";
+import { contract } from "guardrayl";
 import { InvoiceIssued } from "./events.ts";
 
 export const Billing = contract("billing", { events: { InvoiceIssued } });
@@ -124,7 +124,7 @@ export const Billing = contract("billing", { events: { InvoiceIssued } });
 `contextPackage()` says what an app has to provide, and what it can set:
 
 ```ts filename="packages/billing/src/contexts/billing/package.ts"
-import { contextPackage, t } from "@guardrayl/core";
+import { contextPackage, t } from "guardrayl";
 import { fixedPaymentTerms } from "./adapters/fixed-payment-terms.ts";
 import { Billing } from "./index.ts";
 import { InvoiceRepository } from "./ports/invoice-repository.ts";
@@ -141,7 +141,7 @@ export const billing = contextPackage(Billing, {
 ```
 
 ```ts filename="packages/billing/src/contexts/billing/adapters/fixed-payment-terms.ts"
-import { adapter } from "@guardrayl/core";
+import { adapter } from "guardrayl";
 import { PaymentTerms } from "../ports/payment-terms.ts";
 
 export const fixedPaymentTerms = (days: number) => adapter(PaymentTerms, { days: () => days });
@@ -174,11 +174,11 @@ Point `exports` at `package.ts`, so that nothing else can be imported:
   "version": "1.0.0",
   "type": "module",
   "exports": "./src/contexts/billing/package.ts",
-  "peerDependencies": { "@guardrayl/core": "^0.1.0" }
+  "peerDependencies": { "guardrayl": "^0.1.0" }
 }
 ```
 
-`@guardrayl/core` is a peer dependency, so that the package and the app use the same one.
+`guardrayl` is a peer dependency, so that the package and the app use the same one.
 
 Inside a package that apps use as TypeScript, import with relative paths instead of `@/`. An app has its own `@/`, and TypeScript would look for your files there. A [published](#publish-it) package has no such limit, because the build replaces them.
 
@@ -200,7 +200,7 @@ This writes `dist/contexts/billing/package.js`, with type declarations next to i
   "type": "module",
   "exports": "./dist/contexts/billing/package.js",
   "files": ["dist"],
-  "peerDependencies": { "@guardrayl/core": "^0.1.0" }
+  "peerDependencies": { "guardrayl": "^0.1.0" }
 }
 ```
 
@@ -225,7 +225,7 @@ The build takes the context, and the files that it imports from the rest of `src
 Call the package in `app()`:
 
 ```ts filename="apps/shop/src/app.ts"
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 import { billing } from "@acme/billing";
 import { memoryInvoices } from "./contexts/billing/adapters/memory-invoices.adapter.ts";
 
@@ -248,7 +248,7 @@ A missing or wrong adapter is a type error, and stops the app when it starts. So
 `billing.requires` has the ports, so you write an adapter for one like for a port of your own:
 
 ```ts filename="apps/shop/src/contexts/billing/adapters/memory-invoices.adapter.ts"
-import { adapter } from "@guardrayl/core";
+import { adapter } from "guardrayl";
 import { billing, type Invoice } from "@acme/billing";
 
 const invoices = new Map<string, ReturnType<typeof Invoice.create>>();
@@ -278,7 +278,7 @@ Choose it before you go live. After that, a new name breaks links and clients, a
 A subscriber imports the contract from the package:
 
 ```ts filename="apps/shop/src/contexts/notifications/subscribers/announce-invoice.subscriber.ts"
-import { subscriber } from "@guardrayl/core";
+import { subscriber } from "guardrayl";
 import { Billing } from "@acme/billing";
 import { Announcer } from "../ports/announcer.ts";
 
@@ -292,13 +292,13 @@ export const announceInvoice = subscriber({
 ```
 
 ```ts filename="apps/shop/src/contexts/notifications/ports/announcer.ts"
-import { writePort } from "@guardrayl/core";
+import { writePort } from "guardrayl";
 
 export const Announcer = writePort<{ announce(text: string): Promise<void> }>("Announcer");
 ```
 
 ```ts filename="apps/shop/src/contexts/notifications/adapters/console-announcer.adapter.ts"
-import { adapter } from "@guardrayl/core";
+import { adapter } from "guardrayl";
 import { Announcer } from "../ports/announcer.ts";
 
 export const consoleAnnouncer = adapter(Announcer, {

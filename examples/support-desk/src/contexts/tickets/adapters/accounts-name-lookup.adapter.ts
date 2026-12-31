@@ -1,4 +1,4 @@
-import { adapter } from "@guardrayl/core";
+import { adapter } from "guardrayl";
 import { Accounts } from "@/accounts";
 import { NameLookup } from "../ports/name-lookup.ts";
 

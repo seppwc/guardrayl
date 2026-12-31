@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { CONTEXT_FOLDERS } from "@guardrayl/core/internal";
+import { CONTEXT_FOLDERS } from "guardrayl/internal";
 import { afterEach, describe, expect, it } from "vitest";
 import { CliProcess } from "./command-line/cli-process";
 import { CheckCommand } from "./commands/check/check-command";
@@ -164,7 +164,7 @@ describe("@guardrayl/cli", () => {
 
     await runNew(["app", "hello-desk"], parentDir);
     const appDir = join(parentDir, "hello-desk");
-    linkPackage(appDir, "@guardrayl/core", CORE_PACKAGE_ROOT);
+    linkPackage(appDir, "guardrayl", CORE_PACKAGE_ROOT);
     linkPackage(appDir, "@types/node", join(CLI_PACKAGE_ROOT, "../../node_modules/@types/node"));
     const { exitCode, stdout, stderr } = await runCommand(new CheckCommand(CLI_PROCESS), [], appDir);
 
@@ -264,7 +264,7 @@ describe("@guardrayl/cli", () => {
     writeFileSync(
       join(projectDir, "src/contexts/ordering/operations/failing.op.ts"),
       [
-        'import { query, t } from "@guardrayl/core";',
+        'import { query, t } from "guardrayl";',
         "export const failing = query({",
         '  access: "public",',
         "  schema: { input: t.object({}), output: t.object({ ok: t.boolean() }), errors: {} },",
@@ -308,7 +308,7 @@ describe("@guardrayl/cli", () => {
 
   function createProjectWithCoreLink(dirs: string[]): string {
     const dir = createTempDir(dirs);
-    linkPackage(dir, "@guardrayl/core", CORE_PACKAGE_ROOT);
+    linkPackage(dir, "guardrayl", CORE_PACKAGE_ROOT);
     writeFileSync(
       join(dir, "tsconfig.json"),
       JSON.stringify({

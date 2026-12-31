@@ -1,7 +1,7 @@
 ---
 "@guardrayl/cli": minor
 "@guardrayl/compiler": minor
-"@guardrayl/core": minor
+"guardrayl": minor
 ---
 
 Add `guardrayl new saga <context>/<name>` and `guardrayl new step <context>/<saga>/<name>`, and check sagas.

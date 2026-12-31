@@ -1,4 +1,4 @@
-import { contract } from "@guardrayl/core";
+import { contract } from "guardrayl";
 import { findAccountSchema } from "./schemas.ts";
 
 export const Accounts = contract("accounts", {

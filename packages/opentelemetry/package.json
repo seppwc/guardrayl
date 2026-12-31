@@ -39,7 +39,7 @@
   },
   "peerDependencies": {
     "@opentelemetry/api": "^1.9.0",
-    "@guardrayl/core": "workspace:^"
+    "guardrayl": "workspace:^"
   },
   "devDependencies": {
     "@guardrayl/eslint-config": "workspace:*",
@@ -48,7 +48,7 @@
     "@opentelemetry/sdk-metrics": "^2.0.0",
     "@opentelemetry/sdk-trace-node": "^2.0.0",
     "eslint": "^8.57.1",
-    "@guardrayl/core": "workspace:*",
+    "guardrayl": "workspace:*",
     "typescript": "^5.9.3",
     "unbuild": "^2.0.0"
   }

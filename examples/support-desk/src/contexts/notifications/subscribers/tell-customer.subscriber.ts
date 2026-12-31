@@ -1,4 +1,4 @@
-import { subscriber } from "@guardrayl/core";
+import { subscriber } from "guardrayl";
 import { Tickets } from "@/tickets";
 import { Notifier } from "../ports/notifier.ts";
 

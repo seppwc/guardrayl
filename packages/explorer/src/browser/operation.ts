@@ -1,4 +1,4 @@
-import type { JsonSchema, OpenApiDocument, OpenApiOperation } from "@guardrayl/core/runtime";
+import type { JsonSchema, OpenApiDocument, OpenApiOperation } from "guardrayl/runtime";
 
 const DECLARED_ERRORS_STATUS = 422;
 const NO_DATA: JsonSchema = { not: {} };

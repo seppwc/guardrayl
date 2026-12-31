@@ -1,10 +1,10 @@
 import { setTimeout as wait } from "node:timers/promises";
-import { event, saga, step, t, type DomainEvent } from "@guardrayl/core";
+import { event, saga, step, t, type DomainEvent } from "guardrayl";
 import {
   OutboxRecorder,
   OutboxRelay,
   type SagaRecord,
-} from "@guardrayl/core/runtime";
+} from "guardrayl/runtime";
 import { MongoClient } from "mongodb";
 import { afterAll, afterEach, describe, expect, inject, it, vi } from "vitest";
 import { mongoOutbox, mongoSagas, mongoTransaction } from "./index";

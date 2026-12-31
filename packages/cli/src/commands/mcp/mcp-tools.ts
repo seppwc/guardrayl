@@ -1,4 +1,4 @@
-import type { OpenApiDocument } from "@guardrayl/core/runtime";
+import type { OpenApiDocument } from "guardrayl/runtime";
 import { Scaffolder } from "../new/scaffolder";
 import {
   AGENTS_GUIDE,

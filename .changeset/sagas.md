@@ -1,5 +1,5 @@
 ---
-"@guardrayl/core": minor
+"guardrayl": minor
 "@guardrayl/compiler": minor
 "@guardrayl/cli": minor
 "@guardrayl/postgres": minor

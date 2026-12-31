@@ -1,4 +1,4 @@
-import type { SagaRecord, SagaStore } from "@guardrayl/core/runtime";
+import type { SagaRecord, SagaStore } from "guardrayl/runtime";
 import type { PostgresClient } from "./client";
 
 interface SagaRow extends Omit<SagaRecord, "toUndo" | "earlyEvents"> {

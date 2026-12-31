@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import type { OpenApiPage, OpenApiUi } from "@guardrayl/core/runtime";
+import type { OpenApiPage, OpenApiUi } from "guardrayl/runtime";
 
 const HTML_ENTITIES: Readonly<Record<string, string>> = {
   "&": "&amp;",

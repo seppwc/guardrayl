@@ -1,5 +1,5 @@
 ---
-"@guardrayl/core": minor
+"guardrayl": minor
 "@guardrayl/lambda": minor
 "@guardrayl/cloud-function": minor
 "@guardrayl/compiler": minor

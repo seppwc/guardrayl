@@ -1,5 +1,5 @@
-import type { TypeIr } from "@guardrayl/core";
-import type { OperationMethod } from "@guardrayl/core/internal";
+import type { TypeIr } from "guardrayl";
+import type { OperationMethod } from "guardrayl/internal";
 import type { RpcOperation } from "./rpc-operation";
 
 const SUPPORTED_VERSION = "3.1.0";

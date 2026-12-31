@@ -1,5 +1,5 @@
 import { join, relative, resolve, sep } from "node:path";
-import type { RuleTester } from "@guardrayl/core/rules";
+import type { RuleTester } from "guardrayl/rules";
 import ts from "typescript";
 import { createDefaultOptions, toRuleContext } from "../program";
 import { runTeamRule } from "./run-team-rule";
@@ -28,7 +28,7 @@ function createHost(
   };
 }
 
-/** Does the work of `testRule()` in `@guardrayl/core/rules`, which describes it. */
+/** Does the work of `testRule()` in `guardrayl/rules`, which describes it. */
 export const testRule: RuleTester = (rule, files) => {
   const projectRoot = resolve(TEST_PROJECT);
   const contents = new Map(

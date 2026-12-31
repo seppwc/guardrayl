@@ -5,7 +5,7 @@ PostgreSQL transactions, outbox, idempotency keys, and saga store for Guardrayl.
 ```ts
 import pg from "pg";
 import { postgresOutbox, postgresTransaction } from "@guardrayl/postgres";
-import { app } from "@guardrayl/core";
+import { app } from "guardrayl";
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 

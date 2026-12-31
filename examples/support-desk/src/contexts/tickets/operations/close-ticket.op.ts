@@ -1,4 +1,4 @@
-import { command, t, type Id } from "@guardrayl/core";
+import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
 import { Ticket } from "../domain/ticket.ts";
 import { TicketRepository } from "../ports/ticket-repository.ts";

@@ -10,7 +10,7 @@ import {
   type Histogram,
   type Span,
 } from "@opentelemetry/api";
-import type { Activity, ActivityResult, Tracing } from "@guardrayl/core/runtime";
+import type { Activity, ActivityResult, Tracing } from "guardrayl/runtime";
 
 const INSTRUMENTATION_NAME = "@guardrayl/opentelemetry";
 const MILLISECONDS_PER_SECOND = 1_000;

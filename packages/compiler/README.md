@@ -18,7 +18,7 @@ The rules look at what a name refers to. They find a definition or a global unde
 
 ### Your own rules
 
-`rule()` and `testRule()` are in [`@guardrayl/core/rules`](../core/README.md#rules-guardraylcorerules). `loadTeamRules(projectRoot)` imports the rules in `rules/`, and those of the packages in `extends`. Pass them to `checkProject()` as `extraRules`.
+`rule()` and `testRule()` are in [`guardrayl/rules`](../core/README.md#rules-guardraylcorerules). `loadTeamRules(projectRoot)` imports the rules in `rules/`, and those of the packages in `extends`. Pass them to `checkProject()` as `extraRules`.
 
 [Rules of Your Team](../../apps/docs/pages/docs/tools/team-rules.mdx) describes them.
 
