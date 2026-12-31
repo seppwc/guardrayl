@@ -1,7 +1,7 @@
-import { JetBrains_Mono, Quicksand } from "next/font/google";
+import localFont from "next/font/local";
 
-/** For the wordmark, headlines, and text. The build downloads it, so readers load it from this site. */
-export const quicksand = Quicksand({ subsets: ["latin"], weight: ["500", "600"] });
+/** For the wordmark, headlines, and text. */
+export const quicksand = localFont({ src: "./fonts/quicksand.woff2", weight: "300 700" });
 
 /** For code, commands, and file paths. */
-export const jetBrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "600"] });
+export const jetBrainsMono = localFont({ src: "./fonts/jetbrains-mono.woff2", weight: "100 800" });
