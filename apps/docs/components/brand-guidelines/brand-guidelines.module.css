@@ -1,4 +1,4 @@
-/* The samples keep the brand colors in the light and the dark theme. */
+/* The samples keep the brand colors in the light and the dark theme, except for the terminal. */
 .cover,
 .versions,
 .clearSpace,
@@ -178,6 +178,11 @@
   text-align: left;
 }
 
+/* Fills the row when the number of colors is odd. */
+.palette button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .palette button:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: -8px;
@@ -199,7 +204,7 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   padding: 36px;
   border-radius: 16px;
-  background: var(--deep-plum);
+  background: var(--plum);
   color: #fff;
 }
 
@@ -268,7 +273,7 @@
   min-height: 230px;
   padding: 22px;
   border-radius: 16px;
-  background: var(--deep-plum);
+  background: var(--code-background);
   color: var(--blush);
   font-size: 13px;
   line-height: 1.7;

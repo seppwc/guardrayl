@@ -13,8 +13,9 @@ interface BrandColor {
 
 const BRAND_COLORS: readonly BrandColor[] = [
   { name: "Fuchsia", hex: "#FF2BE6", use: "Large shapes, accents", textHex: "#240420" },
-  { name: "Plum", hex: "#3A0A33", use: "Text, dark backgrounds", textHex: "#FFFFFF" },
-  { name: "Deep plum", hex: "#240420", use: "Terminals, code", textHex: "#FFFFFF" },
+  { name: "Plum", hex: "#3A0A33", use: "Text, covers, cards", textHex: "#FFFFFF" },
+  { name: "Deep plum", hex: "#240420", use: "Dark theme, code in the light theme", textHex: "#FFFFFF" },
+  { name: "Ink", hex: "#120C12", use: "Code in the dark theme", textHex: "#FFFFFF" },
   { name: "Berry", hex: "#B0158F", use: "Links, small accents", textHex: "#FFFFFF" },
   { name: "Blush", hex: "#FFE3FA", use: "Soft backgrounds", textHex: "#3A0A33" },
   { name: "White", hex: "#FFFFFF", use: "Main background", textHex: "#3A0A33" },

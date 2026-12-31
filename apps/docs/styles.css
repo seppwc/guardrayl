@@ -6,6 +6,7 @@
   --brand-fuchsia: #ff2be6;
   --brand-plum: #3a0a33;
   --brand-deep-plum: #240420;
+  --brand-ink: #120c12;
   --brand-berry: #b0158f;
   --brand-blush: #ffe3fa;
 
@@ -17,6 +18,7 @@
   --page-footer: var(--brand-blush);
 
   /* Code and terminals are dark in both themes. */
+  --code-background: var(--brand-deep-plum);
   --code-text: var(--brand-blush);
   --code-muted-text: rgba(255, 227, 250, 0.68);
   --code-line: rgba(255, 227, 250, 0.14);
@@ -24,12 +26,15 @@
 }
 
 html.dark {
-  --page-background: var(--brand-plum);
+  --page-background: var(--brand-deep-plum);
   --page-text: #fff;
   --page-muted-text: rgba(255, 255, 255, 0.8);
   --page-line: rgba(255, 255, 255, 0.2);
   --page-accent: var(--brand-fuchsia);
-  --page-footer: var(--brand-deep-plum);
+  --page-footer: var(--brand-ink);
+
+  /* Darker than the page, so that code stands out. */
+  --code-background: var(--brand-ink);
 }
 
 div.nextra-banner-container {
@@ -44,7 +49,7 @@ div.nextra-banner-container {
   height: auto;
   padding: 4px 6px 4px 0 !important;
   color: #fff;
-  background: var(--brand-deep-plum) !important;
+  background: var(--code-background) !important;
   border: 1px solid var(--brand-fuchsia);
   border-radius: 10px;
 }
@@ -146,11 +151,11 @@ html.dark body :is(.nextra-sidebar-container, .dark\:nx-bg-dark) {
 
 html.dark body :is(.dark\:nx-bg-neutral-800, .dark\:nx-bg-neutral-900),
 html.dark body .nextra-search ul {
-  background-color: var(--brand-deep-plum);
+  background-color: var(--code-background);
 }
 
 html.dark body main :not(pre) > code[class*="nx-bg-"] {
-  background-color: var(--brand-deep-plum);
+  background-color: var(--code-background);
 }
 
 html[class] body [class*="nx-shadow-[0_-12px_16px"] {
@@ -259,7 +264,7 @@ html.dark .guardrayl-bg-watermark svg.guardrayl-bg-watermark-roam {
 }
 
 .guardrayl-hero-editor {
-  background: var(--brand-deep-plum);
+  background: var(--code-background);
   color: var(--code-text);
   border-radius: 14px;
   border: 1px solid rgba(255, 43, 230, 0.25);
@@ -535,7 +540,7 @@ html.dark .guardrayl-bg-watermark svg.guardrayl-bg-watermark-roam {
 
 /* Style all Nextra markdown code blocks to match HeroEditor without 3D transform */
 .nextra-code-block {
-  background: var(--brand-deep-plum);
+  background: var(--code-background);
   color: var(--code-text);
   border-radius: 14px;
   border: 1px solid rgba(255, 43, 230, 0.25);
