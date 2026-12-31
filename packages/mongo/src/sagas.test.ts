@@ -1,14 +1,6 @@
 import { setTimeout as wait } from "node:timers/promises";
-import {
-  event,
-  OutboxRecorder,
-  OutboxRelay,
-  saga,
-  step,
-  t,
-  type DomainEvent,
-  type SagaRecord,
-} from "onaceajs";
+import { event, saga, step, t, type DomainEvent } from "onaceajs";
+import { OutboxRecorder, OutboxRelay, type SagaRecord } from "onaceajs/runtime";
 import { MongoClient } from "mongodb";
 import { afterAll, afterEach, describe, expect, inject, it, vi } from "vitest";
 import { mongoOutbox, mongoSagas, mongoTransaction } from "./index";

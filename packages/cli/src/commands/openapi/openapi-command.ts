@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { buildOpenApiDocument, loadContexts } from "onaceajs";
+import { buildOpenApiDocument, loadContexts } from "onaceajs/runtime";
 import { readAppInfo } from "onaceajs/internal";
 import {
   EXIT_SUCCESS,

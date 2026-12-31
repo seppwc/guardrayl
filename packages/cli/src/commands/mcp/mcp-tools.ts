@@ -1,4 +1,4 @@
-import type { OpenApiDocument } from "onaceajs";
+import type { OpenApiDocument } from "onaceajs/runtime";
 import { Scaffolder } from "../new/scaffolder";
 import {
   AGENTS_GUIDE,

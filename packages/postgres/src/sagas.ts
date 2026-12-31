@@ -1,4 +1,4 @@
-import type { SagaRecord, SagaStore } from "onaceajs";
+import type { SagaRecord, SagaStore } from "onaceajs/runtime";
 import type { PostgresClient } from "./client";
 
 interface SagaRow extends Omit<SagaRecord, "toUndo" | "earlyEvents"> {

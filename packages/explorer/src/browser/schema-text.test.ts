@@ -1,4 +1,4 @@
-import type { JsonSchema } from "onaceajs";
+import type { JsonSchema } from "onaceajs/runtime";
 import { describe, expect, it } from "vitest";
 import { describeSchema } from "./schema-text";
 

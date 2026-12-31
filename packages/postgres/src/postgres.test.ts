@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
-import type { SubscriberDelivery } from "onaceajs";
+import type { SubscriberDelivery } from "onaceajs/runtime";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   postgresIdempotency,

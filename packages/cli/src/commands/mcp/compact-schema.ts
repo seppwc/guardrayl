@@ -1,4 +1,4 @@
-import type { JsonSchema, OpenApiDocument, OpenApiOperation } from "onaceajs";
+import type { JsonSchema, OpenApiDocument, OpenApiOperation } from "onaceajs/runtime";
 
 const DECLARED_ERRORS_STATUS = 422;
 
