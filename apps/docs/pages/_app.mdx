@@ -1,9 +1,11 @@
 import '../styles.css'
 import { LogoWatermark } from '../components/logo-watermark'
+import { SiteTypefaces } from '../components/typefaces/site-typefaces'
 
 export default function MyApp({ Component, pageProps }) {
   return (
     <>
+      <SiteTypefaces />
       <LogoWatermark />
       <Component {...pageProps} />
     </>

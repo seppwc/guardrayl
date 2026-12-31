@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { jetBrainsMono, quicksand } from "./brand-fonts";
+import { jetBrainsMono, quicksand } from "../typefaces/brand-fonts";
 import styles from "./brand-guidelines.module.css";
 
 const COPY_NOTICE_IN_MILLISECONDS = 1800;

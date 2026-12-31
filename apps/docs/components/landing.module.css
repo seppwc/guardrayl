@@ -1,10 +1,10 @@
 .page {
-  --ink: #1c1b20;
-  --muted: #5d5b66;
-  --line: #d9d8de;
-  --surface: #ffffff;
-  --accent: #a3127f;
-  --on-accent: #ffffff;
+  --ink: var(--page-text);
+  --muted: var(--page-muted-text);
+  --line: var(--page-line);
+  --surface: var(--page-background);
+  --accent: var(--page-accent);
+  --on-accent: #fff;
 
   /* Above the background watermark. */
   position: relative;
@@ -22,12 +22,7 @@
 }
 
 :global(html.dark) .page {
-  --ink: #f1f0f4;
-  --muted: #a9a7b3;
-  --line: #34333b;
-  --surface: #1a1a1f;
-  --accent: #f08fdc;
-  --on-accent: #2a0822;
+  --on-accent: var(--brand-deep-plum);
 }
 
 .hero {
@@ -37,7 +32,7 @@
 .page h1 {
   max-width: 17ch;
   font-size: clamp(2.25rem, 6vw, 3.75rem);
-  font-weight: 750;
+  font-weight: 600;
   line-height: 1.07;
   letter-spacing: -0.03em;
   text-wrap: balance;
@@ -54,7 +49,7 @@
 
 .page h2 {
   font-size: clamp(1.6rem, 3.5vw, 2.1rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -191,7 +186,7 @@
 
 .feature dt {
   font-size: 1.1rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .feature dd {
@@ -283,8 +278,8 @@
   margin-top: 20px;
   padding: 16px 18px;
   border-radius: 10px;
-  background: #141418;
-  color: #e4e4e7;
+  background: var(--brand-deep-plum);
+  color: var(--code-text);
   font-size: 13px;
   line-height: 1.7;
 }
