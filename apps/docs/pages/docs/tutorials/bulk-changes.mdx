@@ -142,7 +142,7 @@ export const closeCustomerTickets = command({
 
 ## 3. Save with one statement
 
-```ts filename="src/contexts/tickets/adapters/postgres-customer-tickets.ts"
+```ts filename="src/contexts/tickets/adapters/postgres-customer-tickets.adapter.ts"
 import { adapter } from "guardrayl";
 import { connectionOf } from "~/database/postgres.ts";
 import { CustomerTickets } from "../domain/customer-tickets.ts";
@@ -191,36 +191,7 @@ if (count !== closedIds.length) return { ok: false, error: "conflict" };
 
 ## 4. Try it
 
-Add the adapter:
-
-```ts filename="src/app.ts"
-import { app } from "guardrayl";
-import { authenticate } from "./access/authenticate.ts";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
-import { postgresCustomerTicketsRepository } from "./contexts/tickets/adapters/postgres-customer-tickets.ts";
-import {
-  postgresTicketLookup,
-  postgresTicketRepository,
-} from "./contexts/tickets/adapters/postgres-tickets.ts";
-import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";
-import { transaction } from "./database/postgres.ts";
-
-export const supportDesk = app({
-  contexts: new URL("./contexts", import.meta.url),
-  adapters: [
-    postgresTicketRepository,
-    postgresTicketLookup,
-    postgresCustomerTicketsRepository,
-    randomTicketIdGenerator,
-    consoleStaffNotifier,
-  ],
-  transaction,
-  authenticate,
-  onError: (error, call) => console.error(call.name, error),
-});
-```
-
-Run `npx guardrayl check` and `npx guardrayl dev`, open two tickets [as before](/docs/tutorials/support-desk#9-try-it), and close them:
+The app finds the new adapter by its file name, so `app.ts` stays the same. Run `npx guardrayl check` and `npx guardrayl dev`, open two tickets [as before](/docs/tutorials/support-desk#9-try-it), and close them:
 
 ```bash
 curl -X POST http://127.0.0.1:3000/rpc/tickets.closeCustomerTickets \

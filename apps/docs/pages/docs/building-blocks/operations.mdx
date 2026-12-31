@@ -242,8 +242,8 @@ import { OperationExecutor } from "guardrayl/runtime";
 import {
   inMemoryOrderLookup,
   inMemoryOrderRepository,
-} from "../contexts/ordering/adapters/in-memory-orders.ts";
-import { randomOrderIdGenerator } from "../contexts/ordering/adapters/random-order-id-generator.ts";
+} from "../contexts/ordering/adapters/in-memory-orders.adapter.ts";
+import { randomOrderIdGenerator } from "../contexts/ordering/adapters/random-order-id-generator.adapter.ts";
 import { getOrder } from "../contexts/ordering/operations/get-order.op.ts";
 import { placeOrder } from "../contexts/ordering/operations/place-order.op.ts";
 

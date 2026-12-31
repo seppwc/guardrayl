@@ -126,26 +126,26 @@ export const publishTicketOpened = subscriber({
 
 **Why one subscriber per event?** Other teams will depend on what you publish. This way each event leaves your app because someone decided that it should.
 
-```ts filename="src/contexts/integration/adapters/sns-event-publisher.ts"
+```ts filename="src/contexts/integration/adapters/sns-event-publisher.adapter.ts"
 import { PublishCommand, SNSClient } from "@aws-sdk/client-sns";
 import { adapter } from "guardrayl";
+import { requireEnvironmentVariable } from "~/environment.ts";
 import { EventPublisher } from "../ports/event-publisher.ts";
 
-export function snsEventPublisher(topicArn: string) {
-  const sns = new SNSClient();
+const topicArn = requireEnvironmentVariable("EVENTS_TOPIC_ARN");
+const sns = new SNSClient();
 
-  return adapter(EventPublisher, {
-    async publish({ type, payload }, idempotencyKey) {
-      await sns.send(
-        new PublishCommand({
-          TopicArn: topicArn,
-          Message: JSON.stringify({ id: idempotencyKey, type, payload }),
-          MessageAttributes: { type: { DataType: "String", StringValue: type } },
-        }),
-      );
-    },
-  });
-}
+export const snsEventPublisher = adapter(EventPublisher, {
+  async publish({ type, payload }, idempotencyKey) {
+    await sns.send(
+      new PublishCommand({
+        TopicArn: topicArn,
+        Message: JSON.stringify({ id: idempotencyKey, type, payload }),
+        MessageAttributes: { type: { DataType: "String", StringValue: type } },
+      }),
+    );
+  },
+});
 ```
 
 `MessageAttributes` lets an SNS subscription use a filter policy to receive only certain event types.
@@ -158,39 +158,7 @@ export function requireEnvironmentVariable(name: string): string {
 }
 ```
 
-Add it to `app.ts`:
-
-```ts filename="src/app.ts"
-import { postgresOutbox } from "@guardrayl/postgres";
-import { app } from "guardrayl";
-import { authenticate } from "./access/authenticate.ts";
-import { snsEventPublisher } from "./contexts/integration/adapters/sns-event-publisher.ts";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
-import {
-  postgresTicketLookup,
-  postgresTicketRepository,
-} from "./contexts/tickets/adapters/postgres-tickets.ts";
-import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";
-import { transaction, pool } from "./database/postgres.ts";
-import { requireEnvironmentVariable } from "./environment.ts";
-
-export const supportDesk = app({
-  contexts: new URL("./contexts", import.meta.url),
-  adapters: [
-    postgresTicketRepository,
-    postgresTicketLookup,
-    randomTicketIdGenerator,
-    consoleStaffNotifier,
-    snsEventPublisher(requireEnvironmentVariable("EVENTS_TOPIC_ARN")),
-  ],
-  transaction,
-  outbox: { store: postgresOutbox(pool) },
-  authenticate,
-  onError: (error, call) => console.error(call.name, error),
-});
-```
-
-If you run the relay in its own process, add the adapter there too.
+The app finds the adapter by its file name, so `app.ts` stays the same. So does a relay in its own process.
 
 ## 4. Consume from the queue
 

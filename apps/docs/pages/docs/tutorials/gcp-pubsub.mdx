@@ -95,59 +95,26 @@ export const publishTicketOpened = subscriber({
 
 **Why one subscriber per event?** Other teams will depend on what you publish. This way each event leaves your app because someone decided that it should.
 
-```ts filename="src/contexts/integration/adapters/pubsub-event-publisher.ts"
+```ts filename="src/contexts/integration/adapters/pubsub-event-publisher.adapter.ts"
 import { PubSub } from "@google-cloud/pubsub";
 import { adapter } from "guardrayl";
 import { EventPublisher } from "../ports/event-publisher.ts";
 
-export function pubSubEventPublisher(topicName: string) {
-  const topic = new PubSub().topic(topicName);
+const topic = new PubSub().topic("support-desk-events");
 
-  return adapter(EventPublisher, {
-    async publish({ type, payload }, idempotencyKey) {
-      await topic.publishMessage({
-        json: { id: idempotencyKey, type, payload },
-        attributes: { type },
-      });
-    },
-  });
-}
+export const pubSubEventPublisher = adapter(EventPublisher, {
+  async publish({ type, payload }, idempotencyKey) {
+    await topic.publishMessage({
+      json: { id: idempotencyKey, type, payload },
+      attributes: { type },
+    });
+  },
+});
 ```
 
 Awaiting `publishMessage()` matters. It resolves once Pub/Sub has stored the message, and only then may the subscriber succeed. The `type` attribute lets a subscription filter for certain events.
 
-Add it to `app.ts`:
-
-```ts filename="src/app.ts"
-import { postgresOutbox } from "@guardrayl/postgres";
-import { app } from "guardrayl";
-import { authenticate } from "./access/authenticate.ts";
-import { pubSubEventPublisher } from "./contexts/integration/adapters/pubsub-event-publisher.ts";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
-import {
-  postgresTicketLookup,
-  postgresTicketRepository,
-} from "./contexts/tickets/adapters/postgres-tickets.ts";
-import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";
-import { transaction, pool } from "./database/postgres.ts";
-
-export const supportDesk = app({
-  contexts: new URL("./contexts", import.meta.url),
-  adapters: [
-    postgresTicketRepository,
-    postgresTicketLookup,
-    randomTicketIdGenerator,
-    consoleStaffNotifier,
-    pubSubEventPublisher("support-desk-events"),
-  ],
-  transaction,
-  outbox: { store: postgresOutbox(pool) },
-  authenticate,
-  onError: (error, call) => console.error(call.name, error),
-});
-```
-
-If you run the relay in its own process, add the adapter there too.
+The app finds the adapter by its file name, so `app.ts` stays the same. So does a relay in its own process.
 
 ## 4. Consume from the subscription
 

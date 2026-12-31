@@ -4,7 +4,7 @@ Move the [support desk](/docs/tutorials/support-desk) from a SQLite file to a Po
 
 **Why move?** A SQLite file belongs to one machine. Once you run several app servers, they need a database they can all reach.
 
-You will add two files and change `app.ts`. Nothing in `domain/`, `ports/`, `access/`, or `operations/` changes.
+You will add two files, delete two, and add one option to `app.ts`. Nothing in `domain/`, `ports/`, `access/`, or `operations/` changes.
 
 ## 1. Start PostgreSQL
 
@@ -67,7 +67,7 @@ export function connectionOf(tx: unknown): Pick<pg.Pool, "query"> {
 
 ## 3. Write the adapter
 
-```ts filename="src/contexts/tickets/adapters/postgres-tickets.ts"
+```ts filename="src/contexts/tickets/adapters/postgres-tickets.adapter.ts"
 import { adapter } from "guardrayl";
 import { connectionOf } from "~/database/postgres.ts";
 import { Ticket } from "../domain/ticket.ts";
@@ -132,32 +132,26 @@ export const postgresTicketLookup = adapter(TicketLookup, ({ tx }) => ({
 
 ## 4. Swap the adapters
 
+The app would now find two adapters for each ticket port, and refuse to start. Delete the SQLite files:
+
+```bash
+rm src/contexts/tickets/adapters/sqlite-tickets.adapter.ts src/database/sqlite.ts
+```
+
+Then add the transaction:
+
 ```ts filename="src/app.ts"
 import { app } from "guardrayl";
 import { authenticate } from "./access/authenticate.ts";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
-import {
-  postgresTicketLookup,
-  postgresTicketRepository,
-} from "./contexts/tickets/adapters/postgres-tickets.ts";
-import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";
 import { transaction } from "./database/postgres.ts";
 
 export const supportDesk = app({
   contexts: new URL("./contexts", import.meta.url),
-  adapters: [
-    postgresTicketRepository,
-    postgresTicketLookup,
-    randomTicketIdGenerator,
-    consoleStaffNotifier,
-  ],
   transaction,
   authenticate,
   onError: (error, call) => console.error(call.name, error),
 });
 ```
-
-You can now delete `src/database/sqlite.ts` and `sqlite-tickets.ts`.
 
 ## 5. Try it
 

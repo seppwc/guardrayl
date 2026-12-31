@@ -93,7 +93,7 @@ That queries, guards, and pages only take read ports is a rule of the types, so 
 
 `adapter(port, implementation)` binds an implementation. Export it from an `.adapter.ts` file, or [pass it to `app()`](#choosing-an-adapter):
 
-```ts filename="src/contexts/ordering/adapters/random-order-id-generator.ts"
+```ts filename="src/contexts/ordering/adapters/random-order-id-generator.adapter.ts"
 import { randomUUID } from "node:crypto";
 import { adapter, type Id } from "guardrayl";
 import { OrderIdGenerator } from "../ports/order-id-generator.ts";
@@ -189,7 +189,7 @@ The adapter and the operation see different `save` signatures:
 
 `events` are the aggregate's pending events. To use the transaction, make the adapter [a function](#what-an-adapter-knows-about-a-call) that takes `{ tx }`. This one has no transaction:
 
-```ts filename="src/contexts/ordering/adapters/in-memory-orders.ts"
+```ts filename="src/contexts/ordering/adapters/in-memory-orders.adapter.ts"
 import { adapter } from "guardrayl";
 import { Order, type OrderState } from "../domain/order.ts";
 import { OrderLookup } from "../ports/order-lookup.ts";

@@ -1,7 +1,8 @@
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { checkApp } from "./check-app.js";
 import { createDocumentedApp } from "./documented-app.js";
+import { createDatabaseFile, startApp } from "./running-app.js";
 
 const REFERENCE_PAGES = [
   "building-blocks/domain",
@@ -46,6 +47,35 @@ describe("apps in the documentation", () => {
     expect(diagnostics.map(({ file, line, message }) => `${file}:${line} ${message}`)).toEqual([]);
     expect(examples.failures).toEqual([]);
     expect(examples.passed).toBeGreaterThan(0);
+  });
+});
+
+describe("adapters of the apps in the documentation", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  // Not Redis, because its app connects to a server before it starts.
+  it.each([
+    ["getting-started", ["getting-started"]],
+    ["reference", REFERENCE_PAGES],
+    ["sign-in", ["tutorials/sign-in"]],
+    ["postgres", POSTGRES],
+    ["mongodb", [...SUPPORT_DESK, "tutorials/mongodb"]],
+    ["files", [...SUPPORT_DESK, "tutorials/files"]],
+    ["scheduled-work", [...POSTGRES, "tutorials/bulk-changes", "tutorials/scheduled-work"]],
+    ["webhooks", [...POSTGRES, "tutorials/webhooks"]],
+    ["aws-sns-sqs", [...OUTBOX, "tutorials/aws-sns-sqs"]],
+    ["gcp-pubsub", [...OUTBOX, "tutorials/gcp-pubsub"]],
+  ])("%s starts with one adapter for each port", async (name, pages) => {
+    vi.stubEnv("EVENTS_TOPIC_ARN", "arn:aws:sns:us-east-1:000000000000:support-desk-events");
+    vi.stubEnv("MAIL_WEBHOOK_SECRET", "secret");
+    const appDir = createDocumentedApp(`${name}-start`, pages);
+    const databaseFile = createDatabaseFile();
+    onTestFinished(databaseFile.remove);
+
+    const app = await startApp(appDir, databaseFile.path);
+    await app.stop();
+
+    expect(app.url).toMatch(/^http:/);
   });
 });
 

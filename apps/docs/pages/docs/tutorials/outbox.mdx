@@ -38,22 +38,10 @@ docker exec -i support-desk-postgres psql -U postgres \
 import { postgresOutbox } from "@guardrayl/postgres";
 import { app } from "guardrayl";
 import { authenticate } from "./access/authenticate.ts";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
-import {
-  postgresTicketLookup,
-  postgresTicketRepository,
-} from "./contexts/tickets/adapters/postgres-tickets.ts";
-import { randomTicketIdGenerator } from "./contexts/tickets/adapters/random-ticket-id-generator.ts";
 import { transaction, pool } from "./database/postgres.ts";
 
 export const supportDesk = app({
   contexts: new URL("./contexts", import.meta.url),
-  adapters: [
-    postgresTicketRepository,
-    postgresTicketLookup,
-    randomTicketIdGenerator,
-    consoleStaffNotifier,
-  ],
   transaction,
   outbox: { store: postgresOutbox(pool) },
   authenticate,
@@ -61,7 +49,7 @@ export const supportDesk = app({
 });
 ```
 
-That is all. The repository and the subscribers do not change. `serve()` now stores the events of each command, and runs a relay next to the HTTP server. If you followed the [Redis tutorial](/docs/tutorials/redis), keep its adapters in the list.
+That is all. The repository and the subscribers do not change. `serve()` now stores the events of each command, and runs a relay next to the HTTP server. If you followed the [Redis tutorial](/docs/tutorials/redis), keep its `adapters` option.
 
 - **Several app servers can share the table.** Each relay takes a different row, and runs one subscriber at a time. If slow ones hold up the others, [run several at once](/docs/building-blocks/subscribers#several-at-once).
 - **Responses no longer wait for subscribers**, so a slow email service does not slow down customers. The other side of that is a short delay: with the Redis cache, a closed ticket can show as open for a moment.
@@ -124,15 +112,15 @@ This keeps heavy subscribers away from the servers that answer requests. Set `ou
 ```ts filename="src/relay.ts"
 import { fileURLToPath } from "node:url";
 import { postgresOutbox } from "@guardrayl/postgres";
-import { loadContexts, OutboxRelay } from "guardrayl/runtime";
-import { consoleStaffNotifier } from "./contexts/notifications/adapters/console-staff-notifier.ts";
+import { loadAdapters, loadContexts, OutboxRelay } from "guardrayl/runtime";
 import { transaction, pool } from "./database/postgres.ts";
 
-const { subscribers } = await loadContexts(fileURLToPath(new URL("./contexts", import.meta.url)));
+const contextsDir = fileURLToPath(new URL("./contexts", import.meta.url));
+const { subscribers } = await loadContexts(contextsDir);
 
 const relay = new OutboxRelay({
   subscribers,
-  adapters: [consoleStaffNotifier],
+  adapters: await loadAdapters(contextsDir),
   store: postgresOutbox(pool),
   transaction,
   onError: (error, delivery) => console.error(delivery?.subscriber ?? "outbox", error),

@@ -114,7 +114,7 @@ import { Invoice } from "../domain/invoice.ts";
 export const InvoiceRepository = repository(Invoice);
 ```
 
-```ts filename="src/contexts/billing/adapters/in-memory-invoice-repository.ts"
+```ts filename="src/contexts/billing/adapters/in-memory-invoice-repository.adapter.ts"
 import { adapter } from "guardrayl";
 import { Invoice } from "../domain/invoice.ts";
 import { InvoiceRepository } from "../ports/invoice-repository.ts";
@@ -206,15 +206,13 @@ export const issueInvoice = command({
 
 ## 7. Describe and start the app
 
-`app()` connects the ports to their adapters, and `serve()` starts the app. `guardrayl dev` runs `src/server.ts` and passes `--port` through the `PORT` environment variable, so that file has to read it.
+`app()` [finds](/docs/building-blocks/guards-and-ports#choosing-an-adapter) the adapters in `.adapter.ts` files and connects them to their ports, and `serve()` starts the app. `guardrayl dev` runs `src/server.ts` and passes `--port` through the `PORT` environment variable, so that file has to read it.
 
 ```ts filename="src/app.ts"
 import { app } from "guardrayl";
-import { inMemoryInvoiceRepository } from "./contexts/billing/adapters/in-memory-invoice-repository.ts";
 
 export const invoicing = app({
   contexts: new URL("./contexts", import.meta.url),
-  adapters: [inMemoryInvoiceRepository],
 });
 ```
 
@@ -268,11 +266,9 @@ Add it to `app()`:
 ```ts filename="src/app.ts"
 import { explorer } from "@guardrayl/explorer";
 import { app } from "guardrayl";
-import { inMemoryInvoiceRepository } from "./contexts/billing/adapters/in-memory-invoice-repository.ts";
 
 export const invoicing = app({
   contexts: new URL("./contexts", import.meta.url),
-  adapters: [inMemoryInvoiceRepository],
   openapi: { access: "public", ui: explorer() },
 });
 ```

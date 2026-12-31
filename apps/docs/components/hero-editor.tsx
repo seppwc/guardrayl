@@ -235,7 +235,7 @@ export const getVenue = query({
 });`,
   },
   {
-    path: "src/contexts/ticketing/adapters/pg-venues.ts",
+    path: "src/contexts/ticketing/adapters/pg-venues.adapter.ts",
     layer: "Adapter",
     source: `import { adapter } from "guardrayl";
 import { db } from "~/infra/postgres.ts";
@@ -288,7 +288,7 @@ export const sendPass = subscriber({
 });`,
   },
   {
-    path: "src/contexts/notifications/adapters/smtp-mailer.ts",
+    path: "src/contexts/notifications/adapters/smtp-mailer.adapter.ts",
     layer: "Adapter",
     source: `import { adapter } from "guardrayl";
 import { smtp } from "~/infra/smtp.ts";
@@ -304,8 +304,6 @@ export const smtpMailer = adapter(Mailer, {
     path: "src/app.ts",
     layer: "Composition Root",
     source: `import { app } from "guardrayl";
-import { smtpMailer } from "./contexts/notifications/adapters/smtp-mailer.ts";
-import { pgVenueLookup, pgVenueRepository } from "./contexts/ticketing/adapters/pg-venues.ts";
 import { verifySession } from "./infra/auth.ts";
 import { pgTransaction } from "./infra/postgres.ts";
 
@@ -313,7 +311,6 @@ export const ticketing = app({
   contexts: new URL("./contexts", import.meta.url),
   authenticate: verifySession,
   transaction: pgTransaction,
-  adapters: [pgVenueRepository, pgVenueLookup, smtpMailer],
 });`,
   },
 ];
