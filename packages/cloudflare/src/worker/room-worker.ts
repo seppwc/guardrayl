@@ -1,4 +1,4 @@
-import type { AppWorker } from "./app-worker";
+import type { WorkerHandler } from "./worker";
 import { roomIdOf } from "./room-url";
 
 const NOT_FOUND = 404;
@@ -10,12 +10,12 @@ export interface RoomWorker<Env> {
 
 /**
  * Connects WebSockets for `/rooms/<id>` to the room with that ID. Everything else goes to
- * `fallback`, such as `appWorker(app)`, or gets a `404` without one. `namespaceOf` returns the
+ * `fallback`, such as `worker(app)`, or gets a `404` without one. `namespaceOf` returns the
  * binding of the room: `(env) => env.GAME_ROOM`.
  */
 export function roomWorker<Env>(
   namespaceOf: (env: Env) => DurableObjectNamespace,
-  fallback?: AppWorker,
+  fallback?: WorkerHandler,
 ): RoomWorker<Env> {
   return {
     async fetch(request, env) {

@@ -8,14 +8,14 @@ Runs a Guardrayl app on Cloudflare Workers, and live rooms, such as games or sha
 
 ```ts
 // src/server.ts
-import { appWorker } from "@guardrayl/cloudflare";
+import { worker } from "@guardrayl/cloudflare";
 import { visitors } from "./app.ts";
 
-export default appWorker(visitors);
+export default worker(visitors);
 ```
 
-- `appWorker(app)` — serves the whole app: operations, pages, sessions, and public files
-- `appWorker(app, { contexts, operations, pages })` — serves only these contexts, and single operations and pages
+- `worker(app)` — serves the whole app: operations, pages, sessions, and public files
+- `worker(app, { contexts, operations, pages })` — serves only these contexts, and single operations and pages
 
 It stores events in an `outbox`, but never runs a relay. Pages and public files need a few lines in `wrangler.json`. See [Cloudflare Workers](../../apps/docs/pages/docs/production/cloudflare.mdx).
 
@@ -37,7 +37,7 @@ export default roomWorker((env: Env) => env.QUIZ_ROOM);
 ```
 
 - `room(app, options)` — creates the class of a Durable Object. Clients call operations over a WebSocket, and watch queries, which run again for each person after every change
-- `roomWorker(namespaceOf, fallback?)` — connects WebSockets for `/rooms/<id>` to the room with that ID. `fallback`, such as `appWorker(app)`, answers all other requests
+- `roomWorker(namespaceOf, fallback?)` — connects WebSockets for `/rooms/<id>` to the room with that ID. `fallback`, such as `worker(app)`, answers all other requests
 - `currentRoom()` — gives adapters the `id`, the SQLite database (`sql`), and the `timers` of their room
 
 See [Live Rooms on Cloudflare](../../apps/docs/pages/docs/production/cloudflare-rooms.mdx).

@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { app, command, createCookieSession, defineRoles, page, query, t } from "guardrayl";
-import { appWorker, roomWorker } from "../index";
+import { worker, roomWorker } from "../index";
 
 const roles = defineRoles("member");
 const MAX_BODY_BYTES = 1_000;
@@ -55,8 +55,8 @@ const notes = app({
   maxBodyBytes: MAX_BODY_BYTES,
 });
 
-const rooms = roomWorker((env: { readonly ROOM: DurableObjectNamespace }) => env.ROOM, appWorker(notes));
-const signInWorker = appWorker(notes, { operations: ["notes.signIn"] });
+const rooms = roomWorker((env: { readonly ROOM: DurableObjectNamespace }) => env.ROOM, worker(notes));
+const signInWorker = worker(notes, { operations: ["notes.signIn"] });
 
 /** Requests to the host `sign-in.example` only reach a part of the app. */
 export default {
