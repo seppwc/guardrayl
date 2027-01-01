@@ -34,7 +34,7 @@ Core runtime and framework primitives for Guardrayl.
 
 ### HTTP
 
-- `app(options)` — describes an application, to run with `serve(app)`, with `lambda(app)` from [`@guardrayl/lambda`](../lambda/README.md), with `cloudFunction(app)` from [`@guardrayl/cloud-function`](../cloud-function/README.md), or with `appWorker(app)` from [`@guardrayl/cloudflare`](../cloudflare/README.md) _(unreleased)_
+- `app(options)` — describes an application, to run with `serve(app)`, with `lambda(app)` from [`@guardrayl/lambda`](../lambda/README.md), with `cloudFunction(app)` from [`@guardrayl/cloud-function`](../cloud-function/README.md), or with `worker(app)` from [`@guardrayl/cloudflare`](../cloudflare/README.md) _(unreleased)_
 - `app({ cors: { origins } })` — lets other sites call operations from a browser, without cookies
 - `app({ health })` — serves `/health/live` and `/health/ready` for load balancers. `server.close({ drainMs, timeoutMs })` limits how long a shutdown takes
 - `app({ onActivity })` — called after every operation, page, subscriber, and saga step, with its outcome and duration. `tracing` connects a tool such as OpenTelemetry

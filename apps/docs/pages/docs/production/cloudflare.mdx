@@ -2,7 +2,7 @@
 
 > Available on `main`; not yet included in the latest published release.
 
-`appWorker(app, parts?)` from `@guardrayl/cloudflare` turns an [app](/docs/http/server#app) into a [Worker](https://developers.cloudflare.com/workers/). Operations, pages, access, sessions, and errors work as they do with `serve()`.
+`worker(app, parts?)` from `@guardrayl/cloudflare` turns an [app](/docs/http/server#app) into a [Worker](https://developers.cloudflare.com/workers/). Operations, pages, access, sessions, and errors work as they do with `serve()`.
 
 For games and other apps where people see each other's changes at once, see [Live Rooms](/docs/production/cloudflare-rooms). One Worker can [have both](#together-with-rooms).
 
@@ -16,10 +16,10 @@ npm install -D @guardrayl/cli typescript wrangler @cloudflare/workers-types @typ
 This page puts a guest book online, which keeps its entries in [D1](https://developers.cloudflare.com/d1/), the SQL database of Cloudflare. The entry of the Worker is `src/server.ts`:
 
 ```ts filename="src/server.ts"
-import { appWorker } from "@guardrayl/cloudflare";
+import { worker } from "@guardrayl/cloudflare";
 import { visitors } from "./app.ts";
 
-export default appWorker(visitors);
+export default worker(visitors);
 ```
 
 To serve only some contexts, operations, or pages, [name them](/docs/http/server#serve-part-of-an-app) in the second argument.
@@ -240,20 +240,20 @@ Save passwords and keys with `npx wrangler secret put SESSION_SECRET`, and in a 
 
 ## Together with rooms
 
-`roomWorker` takes an `appWorker` as its second argument. It gets every request that is not for `/rooms/<id>`:
+`roomWorker` takes a `worker(app)` as its second argument, which gets every request that is not for `/rooms/<id>`:
 
 ```ts
-export default roomWorker((env: Env) => env.BUZZER_ROOM, appWorker(quiz));
+export default roomWorker((env: Env) => env.BUZZER_ROOM, worker(quiz));
 ```
 
-A room keeps its own data, which operations over HTTP cannot reach. Give `appWorker` an app, or parts of one, with adapters that do not call `currentRoom()`.
+A room keeps its own data, which operations over HTTP cannot reach. Give `worker()` an app, or parts of one, with adapters that do not call `currentRoom()`.
 
 ## What is different on Workers
 
 - **Nothing can connect, wait, or make random values while the code is loaded.** Do that inside the methods of your adapters. For example, `randomBytes()` at the top of `app.ts` stops the Worker from starting.
 - **Open database connections for each request.** A request cannot use a connection that another one opened, so a shared pool, such as the one of `pg`, does not work. Bindings such as D1 have no connections.
 - **Subscribers run before the response** if there is no outbox. This makes the command slower, but nothing is cut off.
-- **An outbox needs a relay elsewhere.** `appWorker()` stores events but never runs a relay. [Run one in its own process](/docs/tutorials/outbox#run-the-relay-in-its-own-process).
+- **An outbox needs a relay elsewhere.** `worker()` stores events but never runs a relay. [Run one in its own process](/docs/tutorials/outbox#run-the-relay-in-its-own-process).
 - **`clientAddress` comes from `cf-connecting-ip`**, which Cloudflare sets itself, so it is the address of the visitor.
 - **Public files count towards the size of the Worker**, which Cloudflare limits. Put large ones in [R2](https://developers.cloudflare.com/r2/).
 - **The `ui` of `openapi` does not work**, because it reads files from `node_modules/`. Set `name` and `version` too, because there is no `package.json` to read them from.

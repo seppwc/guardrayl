@@ -5,7 +5,7 @@ import { createRequestHandler, type App, type AppParts, type HttpResponse } from
 /** A response with one of these cannot have a body, not even an empty one. */
 const STATUSES_WITHOUT_BODY: ReadonlySet<number> = new Set([204, 205, 304]);
 
-export interface AppWorker {
+export interface WorkerHandler {
   fetch(request: Request): Promise<Response>;
 }
 
@@ -21,7 +21,7 @@ function toResponse({ status, headers, body }: HttpResponse): Response {
  * Creates the default export of a Worker that answers HTTP requests. It serves the whole app,
  * or only `parts` of it.
  */
-export function appWorker<TView = unknown>(app: App<TView>, parts?: AppParts): AppWorker {
+export function worker<TView = unknown>(app: App<TView>, parts?: AppParts): WorkerHandler {
   const requestHandler = createRequestHandler(app, parts);
   return {
     async fetch(request) {

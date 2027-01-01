@@ -2,7 +2,7 @@ import type { Miniflare } from "miniflare";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startNotes } from "../testing/local-notes";
 
-describe("appWorker in the runtime of Cloudflare", () => {
+describe("worker in the runtime of Cloudflare", () => {
   let worker: Miniflare;
 
   beforeAll(async () => {
