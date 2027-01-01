@@ -1,6 +1,6 @@
 {
   "name": "@guardrayl/cloudflare",
-  "description": "Run live rooms of Guardrayl apps on Cloudflare Durable Objects",
+  "description": "Run Guardrayl apps on Cloudflare Workers, and live rooms on Durable Objects",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
   "version": "0.1.0",
   "private": false,
