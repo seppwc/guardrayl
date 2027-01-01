@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-> **Guardrayl 0.1.0 is out!** Its packages are [on npm](https://www.npmjs.com/package/guardrayl).
+> **Guardrayl 0.2.0 is out!** Its packages are [on npm](https://www.npmjs.com/package/guardrayl).
 
 A Node.js backend framework with strict boundaries, explicit capabilities, and compile-time checks.
 
@@ -129,7 +129,7 @@ export const issueInvoice = command({
 | [`@guardrayl/mongo`](./packages/mongo/README.md) | The same for MongoDB |
 | [`@guardrayl/lambda`](./packages/lambda/README.md) | Runs an app, or part of it, on AWS Lambda |
 | [`@guardrayl/cloud-function`](./packages/cloud-function/README.md) | Runs an app, or part of it, on Google Cloud Functions |
-| [`@guardrayl/cloudflare`](./packages/cloudflare/README.md) | Runs an app on Cloudflare Workers, and live rooms, such as games, on Durable Objects _(unreleased)_ |
+| [`@guardrayl/cloudflare`](./packages/cloudflare/README.md) | Runs an app on Cloudflare Workers, and live rooms, such as games, on Durable Objects |
 | [`@guardrayl/jwt`](./packages/jwt/README.md) | Finds the actor of a request in a JSON Web Token |
 | [`@guardrayl/opentelemetry`](./packages/opentelemetry/README.md) | Sends traces and metrics to OpenTelemetry |
 | [`@guardrayl/swagger`](./packages/swagger/README.md) | Shows your operations with Swagger UI, and lets you try them |
