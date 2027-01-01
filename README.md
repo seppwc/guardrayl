@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-> **Guardrayl is currently unreleased.** Its packages are not on npm yet.
+> **Guardrayl 0.1.0 is out!** Its packages are [on npm](https://www.npmjs.com/package/guardrayl).
 
 A Node.js backend framework with strict boundaries, explicit capabilities, and compile-time checks.
 

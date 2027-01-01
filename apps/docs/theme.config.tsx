@@ -12,8 +12,8 @@ const config: DocsThemeConfig = {
   logoLink: "/",
   banner: {
     // The browser remembers under this key that a reader dismissed the notice.
-    key: "unreleased-notice",
-    text: "Guardrayl is currently unreleased.",
+    key: "release-0.1.0",
+    text: "Guardrayl 0.1.0 is out!",
   },
   project: {
     link: "https://github.com/seppwc/guardrayl",
