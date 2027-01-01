@@ -60,6 +60,11 @@ div.nextra-banner-container > div {
   white-space: normal;
 }
 
+/* The release notice is empty when there is nothing to announce. */
+div.nextra-banner-container:not(:has([data-release-notice])) {
+  display: none;
+}
+
 /* On phones, the theme leaves room for a full-width banner. */
 @media (max-width: 767px) {
   div.nextra-banner-container ~ div.nextra-nav-container {

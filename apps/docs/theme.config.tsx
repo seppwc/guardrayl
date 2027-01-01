@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { DocsThemeConfig, useConfig } from "nextra-theme-docs";
 import { Logo } from "./components/logo";
+import { ReleaseNotice } from "./components/release-notice/release-notice";
 
 const DEFAULT_DESCRIPTION =
   "Guardrayl is a TypeScript Node.js backend framework built for AI to write.";
@@ -12,8 +13,8 @@ const config: DocsThemeConfig = {
   logoLink: "/",
   banner: {
     // The browser remembers under this key that a reader dismissed the notice.
-    key: "release-0.1.0",
-    text: "Guardrayl 0.1.0 is out!",
+    key: `release-${process.env.ANNOUNCED_RELEASE_VERSION}`,
+    text: ReleaseNotice,
   },
   project: {
     link: "https://github.com/seppwc/guardrayl",

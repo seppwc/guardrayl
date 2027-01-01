@@ -2,8 +2,6 @@
 
 Runs a Guardrayl app on Cloudflare Workers, and live rooms, such as games or shared documents, on Durable Objects.
 
-> Available on `main`; not yet included in the latest published release.
-
 ## An app
 
 ```ts

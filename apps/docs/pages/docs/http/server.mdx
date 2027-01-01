@@ -36,7 +36,7 @@ process.once("SIGTERM", () => void server.close());
 - `serve(orderDesk, { port, hostname })`, to start a server.
 - [`lambda(orderDesk)`](/docs/production/lambda), to run on AWS Lambda.
 - [`cloudFunction(orderDesk)`](/docs/production/cloud-function), to run on Google Cloud Functions.
-- [`worker(orderDesk)`](/docs/production/cloudflare), to run on Cloudflare Workers _(unreleased)_.
+- [`worker(orderDesk)`](/docs/production/cloudflare), to run on Cloudflare Workers.
 - `createRequestHandler(orderDesk)`, for another runtime. It resolves to a function that takes `{ method, target, headers, body, signal? }`, and resolves to `{ status, headers, body }`. Header names are lowercase, and `body` can be a stream or bytes. Abort `signal` if the client disconnects. It never runs an outbox relay.
 
 ### Serve part of an app
