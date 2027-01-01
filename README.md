@@ -5,6 +5,11 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://www.npmjs.com/package/guardrayl"><img src="https://img.shields.io/npm/v/guardrayl?color=cb3837&logo=npm" alt="npm version" /></a>
+  <a href="https://github.com/seppwc/guardrayl/actions/workflows/ci.yml"><img src="https://github.com/seppwc/guardrayl/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+</p>
+
 > **Guardrayl 0.2.0 is out!** Its packages are [on npm](https://www.npmjs.com/package/guardrayl).
 
 A Node.js backend framework with strict boundaries, explicit capabilities, and compile-time checks.
