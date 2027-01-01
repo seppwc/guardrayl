@@ -11,5 +11,15 @@
     "title": "Documentation",
     "type": "page",
     "href": "docs"
+  },
+  "branding": {
+    "title": "Branding",
+    "type": "page",
+    "display": "hidden",
+    "theme": {
+      "sidebar": false,
+      "breadcrumb": false,
+      "pagination": false
+    }
   }
 }

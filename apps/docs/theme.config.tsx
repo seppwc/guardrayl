@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import { DocsThemeConfig, useConfig } from "nextra-theme-docs";
 import { Logo } from "./components/logo";
@@ -32,7 +33,8 @@ const config: DocsThemeConfig = {
         <a href="https://github.com/seppwc/guardrayl" target="_blank">
           Guardrayl
         </a>
-        .
+        {" · "}
+        <Link href="/branding">Branding</Link>
       </span>
     ),
   },

@@ -16,7 +16,6 @@
   "production": "Production",
   "testing": "Testing",
   "tools": "Tools",
-  "brand-guidelines": "Brand Guidelines",
   "stability": {
     "title": "Stability",
     "href": "https://github.com/seppwc/guardrayl/blob/main/STABILITY.md"
