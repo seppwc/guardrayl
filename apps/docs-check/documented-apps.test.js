@@ -26,6 +26,7 @@ describe("apps in the documentation", () => {
   it.each([
     ["getting-started", ["getting-started"]],
     ["reference", REFERENCE_PAGES],
+    ["cloudflare-rooms", ["production/cloudflare-rooms"]],
     ["support-desk", SUPPORT_DESK],
     ["sign-in", ["tutorials/sign-in"]],
     ["postgres", POSTGRES],

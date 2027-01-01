@@ -10,6 +10,8 @@ export {
 export type { OpenApiPage, OpenApiUi } from "../http/openapi/openapi-ui";
 export type { JsonSchema } from "../http/openapi/json-schema";
 export { RepositoryConflictError, UnitOfWork } from "../application/unit-of-work";
+export { connectOperations, type ConnectedOperations } from "../composition/connect-operations";
+export { authenticateWithSession } from "../http/session/session-authentication";
 export { connectContracts } from "../application/contracts/connect-contracts";
 export { OperationExecutor } from "../application/operations/operation-executor";
 export type { CommandReceipt, IdempotencyStore } from "../application/operations/idempotency";

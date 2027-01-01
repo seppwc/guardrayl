@@ -1,0 +1,64 @@
+{
+  "name": "@guardrayl/cloudflare",
+  "description": "Run live rooms of Guardrayl apps on Cloudflare Durable Objects",
+  "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
+  "version": "0.1.0",
+  "private": false,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/seppwc/guardrayl#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/seppwc/guardrayl.git"
+  },
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      },
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint --max-warnings 0 \"src/**/*.ts*\"",
+    "typecheck": "tsc --noEmit",
+    "build": "unbuild",
+    "dev": "unbuild --stub"
+  },
+  "peerDependencies": {
+    "guardrayl": "workspace:^"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "@guardrayl/eslint-config": "workspace:*",
+    "@guardrayl/typescript-config": "workspace:*",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^8.57.1",
+    "guardrayl": "workspace:*",
+    "miniflare": "^4.20260730.0",
+    "typescript": "^5.9.3",
+    "unbuild": "^2.0.0"
+  }
+}

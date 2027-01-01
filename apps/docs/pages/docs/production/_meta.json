@@ -3,5 +3,6 @@
   "health": "Health Checks & Shutdown",
   "opentelemetry": "OpenTelemetry",
   "lambda": "AWS Lambda",
-  "cloud-function": "Google Cloud Functions"
+  "cloud-function": "Google Cloud Functions",
+  "cloudflare-rooms": "Live Rooms (Cloudflare)"
 }

@@ -1,0 +1,388 @@
+# Live Rooms on Cloudflare _(Unreleased)_
+
+> Available on `main`; not yet included in the latest published release.
+
+A game, a shared document, or an auction has to show everyone what the others do, right away. `room(app)` from `@guardrayl/cloudflare` runs an app for that, as a [Durable Object](https://developers.cloudflare.com/durable-objects/): one small server with its own database for each room.
+
+- **Clients call operations** over a WebSocket, with the same access rules, input checks, and errors as over HTTP.
+- **Clients watch queries.** After every change, the room runs them again for each person, and sends the result. So a query decides what somebody may see, and there are no extra messages to keep in step with it.
+- **One thing at a time.** If two people press a button at the same moment, the room handles one press after the other.
+
+This page builds a buzzer for a quiz. The first one to buzz is shown to everybody, and after five seconds the buzzer is free again.
+
+```bash
+npm install guardrayl @guardrayl/cloudflare
+npm install -D @guardrayl/cli typescript wrangler @cloudflare/workers-types @types/node
+```
+
+```json filename="tsconfig.json"
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "types": ["@cloudflare/workers-types", "node"],
+    "paths": {
+      "@/*": ["./src/contexts/*"],
+      "~/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "rules"]
+}
+```
+
+## 1. Write the app
+
+Nothing in `domain/`, `ports/`, or `operations/` knows about rooms.
+
+```ts filename="src/access/roles.ts"
+import { defineRoles } from "guardrayl";
+
+export const roles = defineRoles("player", "timer");
+```
+
+```ts filename="src/contexts/quiz/domain/buzzer.ts"
+import { aggregate, t } from "guardrayl";
+
+export const Buzzer = aggregate("Buzzer", {
+  state: t.object({ id: t.id("buzzer"), takenBy: t.nullable(t.string()) }),
+  errors: { tooLate: t.void() },
+  actions: {
+    buzz({ state, fail }, playerId: string) {
+      return state.takenBy === null ? { ...state, takenBy: playerId } : fail.tooLate();
+    },
+    release: ({ state }) => ({ ...state, takenBy: null }),
+  },
+});
+```
+
+```ts filename="src/contexts/quiz/ports/buzzer-repository.ts"
+import { repository } from "guardrayl";
+import { Buzzer } from "../domain/buzzer.ts";
+
+export const BuzzerRepository = repository(Buzzer);
+```
+
+```ts filename="src/contexts/quiz/ports/buzzer-lookup.ts"
+import { readPort, type Id } from "guardrayl";
+
+export const BuzzerLookup = readPort<{
+  takenBy(id: Id<"buzzer">): Promise<string | null>;
+}>("BuzzerLookup");
+```
+
+```ts filename="src/contexts/quiz/ports/release-timer.ts"
+import { writePort, type Id } from "guardrayl";
+
+export const ReleaseTimer = writePort<{ start(id: Id<"buzzer">): void }>("ReleaseTimer");
+```
+
+```ts filename="src/contexts/quiz/operations/buzz.op.ts"
+import { command, t, type Id } from "guardrayl";
+import { roles } from "~/access/roles.ts";
+import { Buzzer } from "../domain/buzzer.ts";
+import { BuzzerRepository } from "../ports/buzzer-repository.ts";
+import { ReleaseTimer } from "../ports/release-timer.ts";
+
+const roomId = "quiz-1" as Id<"buzzer">;
+const ann = { id: "ann", role: "player" };
+
+export const buzz = command({
+  access: roles.any("player"),
+  schema: {
+    input: t.object({ roomId: t.id("buzzer") }),
+    output: t.object({}),
+    errors: Buzzer.errors.pick("tooLate"),
+  },
+  uses: { buzzers: BuzzerRepository, releaseTimer: ReleaseTimer },
+  async run({ input, actor, uses, ok }) {
+    const buzzer =
+      (await uses.buzzers.get(input.roomId)) ?? Buzzer.create({ id: input.roomId, takenBy: null });
+
+    const result = buzzer.buzz(actor.id);
+    if (!result.ok) return result;
+
+    await uses.buzzers.save(buzzer);
+    uses.releaseTimer.start(input.roomId);
+    return ok({});
+  },
+  examples: [
+    {
+      name: "the first one gets the buzzer",
+      actor: ann,
+      input: { roomId },
+      given: { buzzers: { get: null }, releaseTimer: { start: undefined } },
+      expect: { output: {}, saved: { id: roomId, takenBy: "ann" } },
+    },
+    {
+      name: "the second one is too late",
+      actor: ann,
+      input: { roomId },
+      given: { buzzers: { get: Buzzer.create({ id: roomId, takenBy: "bob" }) } },
+      expect: { error: "tooLate" },
+    },
+  ],
+});
+```
+
+```ts filename="src/contexts/quiz/operations/release.op.ts"
+import { command, t, type Id } from "guardrayl";
+import { roles } from "~/access/roles.ts";
+import { Buzzer } from "../domain/buzzer.ts";
+import { BuzzerRepository } from "../ports/buzzer-repository.ts";
+
+const roomId = "quiz-1" as Id<"buzzer">;
+const timer = { id: "timer", role: "timer" };
+
+export const release = command({
+  access: roles.any("timer"),
+  schema: {
+    input: t.object({ roomId: t.id("buzzer") }),
+    output: t.object({}),
+    errors: { buzzerNotFound: t.void() },
+  },
+  uses: { buzzers: BuzzerRepository },
+  async run({ input, uses, ok, fail }) {
+    const buzzer = await uses.buzzers.get(input.roomId);
+    if (!buzzer) return fail.buzzerNotFound();
+
+    buzzer.release();
+    await uses.buzzers.save(buzzer);
+    return ok({});
+  },
+  examples: [
+    {
+      name: "frees the buzzer",
+      actor: timer,
+      input: { roomId },
+      given: { buzzers: { get: Buzzer.create({ id: roomId, takenBy: "ann" }) } },
+      expect: { output: {}, saved: { id: roomId, takenBy: null } },
+    },
+    {
+      name: "reports an unknown buzzer",
+      actor: timer,
+      input: { roomId },
+      given: { buzzers: { get: null } },
+      expect: { error: "buzzerNotFound" },
+    },
+  ],
+});
+```
+
+```ts filename="src/contexts/quiz/operations/view-buzzer.op.ts"
+import { query, t, type Id } from "guardrayl";
+import { roles } from "~/access/roles.ts";
+import { BuzzerLookup } from "../ports/buzzer-lookup.ts";
+
+const roomId = "quiz-1" as Id<"buzzer">;
+
+export const viewBuzzer = query({
+  access: roles.any("player"),
+  schema: {
+    input: t.object({ roomId: t.id("buzzer") }),
+    output: t.object({ takenBy: t.nullable(t.string()), isMine: t.boolean() }),
+    errors: {},
+  },
+  uses: { buzzers: BuzzerLookup },
+  async run({ input, actor, uses, ok }) {
+    const takenBy = await uses.buzzers.takenBy(input.roomId);
+    return ok({ takenBy, isMine: takenBy === actor.id });
+  },
+  examples: [
+    {
+      name: "shows a player their own buzz",
+      actor: { id: "ann", role: "player" },
+      input: { roomId },
+      given: { buzzers: { takenBy: "ann" } },
+      expect: { output: { takenBy: "ann", isMine: true } },
+    },
+  ],
+});
+```
+
+## 2. Connect it to the room
+
+`currentRoom()` gives adapters the SQLite database and the timers of the room that they work for:
+
+```ts filename="src/contexts/quiz/adapters/room-buzzers.adapter.ts"
+import { adapter } from "guardrayl";
+import { currentRoom } from "@guardrayl/cloudflare";
+import { Buzzer } from "../domain/buzzer.ts";
+import { BuzzerLookup } from "../ports/buzzer-lookup.ts";
+import { BuzzerRepository } from "../ports/buzzer-repository.ts";
+
+type BuzzerRow = { id: string; takenBy: string | null; version: number };
+
+function findRow(id: string): BuzzerRow | undefined {
+  return currentRoom()
+    .sql.exec<BuzzerRow>("SELECT id, taken_by AS takenBy, version FROM buzzers WHERE id = ?", id)
+    .toArray()[0];
+}
+
+export const roomBuzzerRepository = adapter(BuzzerRepository, {
+  async get(id) {
+    const row = findRow(id);
+    return row ? Buzzer.rehydrate({ id: row.id, takenBy: row.takenBy }, row.version) : null;
+  },
+  async save({ state, version }) {
+    currentRoom().sql.exec(
+      "INSERT OR REPLACE INTO buzzers (id, taken_by, version) VALUES (?, ?, ?)",
+      state.id,
+      state.takenBy,
+      version + 1,
+    );
+  },
+});
+
+export const roomBuzzerLookup = adapter(BuzzerLookup, {
+  takenBy: async (id) => findRow(id)?.takenBy ?? null,
+});
+```
+
+A room handles one call at a time, so nobody else can change the row between `get` and `save`.
+
+```ts filename="src/contexts/quiz/adapters/room-release-timer.adapter.ts"
+import { adapter } from "guardrayl";
+import { currentRoom } from "@guardrayl/cloudflare";
+import { ReleaseTimer } from "../ports/release-timer.ts";
+
+const RELEASE_AFTER_MS = 5_000;
+
+export const roomReleaseTimer = adapter(ReleaseTimer, {
+  start(roomId) {
+    currentRoom().timers.set("release", {
+      operation: "quiz.release",
+      input: { roomId },
+      at: new Date(Date.now() + RELEASE_AFTER_MS),
+    });
+  },
+});
+```
+
+```ts filename="src/app.ts"
+import { app } from "guardrayl";
+
+export const quiz = app({
+  contexts: new URL("./contexts", import.meta.url),
+  // Demo only: replace with real credential checks.
+  authenticate({ headers }) {
+    const name = String(headers?.authorization).match(/^Bearer (\w+)$/)?.[1];
+    return name === undefined ? null : { id: name, role: "player" };
+  },
+});
+```
+
+`src/server.ts` is the entry of the Worker. It exports the class of the room, and connects `/rooms/<id>` to the room with that ID:
+
+```ts filename="src/server.ts"
+import { room, roomWorker } from "@guardrayl/cloudflare";
+import { quiz } from "./app.ts";
+
+interface Env {
+  readonly BUZZER_ROOM: DurableObjectNamespace;
+}
+
+export const BuzzerRoom = room(quiz, {
+  migrations: ["CREATE TABLE buzzers (id TEXT PRIMARY KEY, taken_by TEXT, version INTEGER NOT NULL)"],
+  timerActor: { id: "timer", role: "timer" },
+  deleteAfterIdleMs: 2 * 60 * 60 * 1000,
+});
+
+export default roomWorker((env: Env) => env.BUZZER_ROOM);
+```
+
+```json filename="wrangler.json"
+{
+  "name": "quiz",
+  "main": "dist/server.js",
+  "compatibility_date": "2026-08-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [{ "name": "BUZZER_ROOM", "class_name": "BuzzerRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BuzzerRoom"] }]
+}
+```
+
+Build before you start or deploy it, because a Worker cannot search folders for operations:
+
+```bash
+npx guardrayl check
+npx guardrayl build
+npx wrangler dev
+```
+
+`npx wrangler deploy` puts it online. `guardrayl dev` does not work here, because it starts Node.js.
+
+## 3. Talk to it
+
+Messages are JSON. `id` is any text of at most 64 characters, and comes back in the answers.
+
+```ts
+const socket = new WebSocket("ws://localhost:8787/rooms/quiz-1");
+const send = (message: unknown) => socket.send(JSON.stringify(message));
+
+socket.addEventListener("message", ({ data }) => console.log(data));
+socket.addEventListener("open", () => {
+  send({ type: "hello", authorization: "Bearer ann" });
+  send({ type: "watch", id: "view", name: "quiz.viewBuzzer", input: { roomId: "quiz-1" } });
+  send({ type: "call", id: "1", name: "quiz.buzz", input: { roomId: "quiz-1" } });
+});
+// {"type":"ready"}
+// {"type":"update","id":"view","outcome":{"ok":true,"data":{"takenBy":null,"isMine":false}}}
+// {"type":"result","id":"1","outcome":{"ok":true,"data":{}}}
+// {"type":"update","id":"view","outcome":{"ok":true,"data":{"takenBy":"ann","isMine":true}}}
+```
+
+| The client sends | The room answers |
+| --- | --- |
+| `hello`, always first, with an optional `authorization` | `ready` |
+| `call` with `id`, `name`, and `input` | `result` with the outcome of the command or query |
+| `watch` with `id`, `name`, and `input` | `update` with the outcome of the query, now and after every command that succeeds |
+| `unwatch` with `id` | Nothing |
+| The text `ping`, which is not JSON | The text `pong`, without waking the room |
+
+Clients have to connect again by themselves after a lost connection, and then send `hello` and every `watch` again.
+
+## Who is connected
+
+`authenticate` runs once, for `hello`. It gets the `authorization` of that message, because a browser cannot send headers with a WebSocket, and the cookie of the page. The connection keeps that actor until it closes, also after they sign out. With a [session](/docs/security/sessions), the actor comes from the cookie.
+
+Only pages of the app itself can connect. Allow other sites with [`cors`](/docs/security/cors-and-headers), which do not get to use the cookie.
+
+To show who is there, name commands that run as the person who came or went. Their input is `{ roomId }`:
+
+```ts
+room(quiz, { presence: { joined: "quiz.markHere", left: "quiz.markAway" } });
+```
+
+Somebody with two open tabs joins once, and leaves when both are closed. After a crash, the room finds out who is gone when the next person connects. Both commands can run twice, so adding somebody who is already there must change nothing.
+
+## Timers
+
+`currentRoom().timers.set(name, { operation, input, at })` runs a command later, as the `timerActor`. Give that actor a role that `authenticate` never returns, so that nobody else can call the command.
+
+- **A timer is saved together with the command that sets it.** If the command fails, there is no timer.
+- **Setting a name again replaces the timer.** `timers.cancel(name)` removes it.
+- **A timer that throws or has a `conflict` is tried again**, up to ten times, with longer and longer pauses. A declared error counts as an answer.
+- **It can run twice**, for example after a crash. Let the domain check whether there is still something to do.
+
+## What a room keeps
+
+- **`migrations` create its tables.** Each entry runs once in each room. Add new ones at the end, and do not change old ones, because existing rooms have already run them.
+- **A room sleeps when nothing happens**, and its connections stay open. What is in memory is then gone, so keep everything in `sql`.
+- **`deleteAfterIdleMs` deletes the room** and everything in it, once nobody has connected or sent a command for that long. Open connections close with the code `4001`. Without it, rooms stay forever, including those that somebody opened by guessing an ID.
+- **Anybody can open a room with a new ID.** Let your queries and commands answer with an error if the room was never set up.
+
+## What is different in a room
+
+- **Only operations and subscribers run.** There are no pages, `/rpc/` URLs, or OpenAPI document.
+- **Subscribers run right after the command**, before the next message.
+- **`transaction`, `outbox`, `sagas`, and `idempotency` are not supported.** A room has its own transaction around every command.
+- **`rateLimit` and `requestTimeoutMs` have no effect.** `maxBodyBytes` limits the size of a message.
+- **Keep calls to other services out of it.** Everybody in the room waits until they are done.
