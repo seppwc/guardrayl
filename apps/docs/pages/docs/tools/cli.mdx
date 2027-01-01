@@ -205,6 +205,7 @@ guardrayl rpc-types --url http://127.0.0.1:3000/openapi.json --out src/api.ts
 Requests the [OpenAPI document](/docs/http/openapi) of a running app, and writes a [typed client](/docs/http/typed-client) for its operations. Because it only needs the URL, you can run it in another project than the app. Run it again when operations change; the file is replaced.
 
 - `--url` is the full URL of the endpoint. The app has to turn it on with `app({ openapi: { access } })`.
+- `--file openapi.json` _(unreleased)_ reads what `guardrayl openapi` printed, instead of `--url`. Use it for an app without that endpoint, such as one in a [room](/docs/production/cloudflare-rooms).
 - `--header "<name>: <value>"` adds a header to the request, for a document that is not public. Repeat it for more headers.
 
 If the request fails or the response is not the document of a Guardrayl app, nothing is written. It does not read other OpenAPI documents.
@@ -222,7 +223,7 @@ The logic behind the commands is exported as classes, which return results inste
 | `Scaffolder(projectRoot)` | `new` | `create(kind, target)` returns `{ createdFiles }` |
 | `DevServer(projectRoot, { port?, onReload? })` | `dev` | `start()`, and `stop()`, which returns a promise |
 | `ProjectChecker(projectRoot)` | `check` | `check({ runExamples? })` returns a promise of `{ ok, diagnostics, examples, skippedPages, disabledRules }` |
-| `RpcClientGenerator({ url, headers? })` | `rpc-types` | `generate()` returns a promise of `{ source, operationCount }`, and writes no file |
+| `RpcClientGenerator({ url, headers? })`, or `({ file })` _(unreleased)_ | `rpc-types` | `generate()` returns a promise of `{ source, operationCount }`, and writes no file |
 
 ```ts
 import { ProjectChecker } from "@guardrayl/cli";

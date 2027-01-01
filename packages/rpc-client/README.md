@@ -15,3 +15,11 @@ const outcome = await client.billing.issueInvoice({ invoiceId: "inv_1" });
 - `createRpcClient({ api, ... })` — what the generated `createClient()` uses
 - An outcome is `{ ok: true, data }` or `{ ok: false, error, data }`, typed for each operation
 - `RpcResponseError` — thrown when the response is not an outcome
+
+## Live rooms
+
+> Available on `main`; not yet included in the latest published release.
+
+- `createRoomClient<Api>({ url, authorization?, onStatus?, WebSocket? })` — connects to a room of [`@guardrayl/cloudflare`](../cloudflare/README.md), and connects again whenever the connection is lost
+- `client.call.<context>.<operation>(input)` — runs an operation once. Rejects with a `RoomDisconnectedError` if the connection is lost before the answer
+- `client.watch.<context>.<query>(input, listener)` — calls `listener` with the outcome now and after every change, and returns a function that stops it

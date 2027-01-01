@@ -1,3 +1,5 @@
+import { lazyObject } from "./lazy-object";
+
 /** The types of one operation, as `guardrayl rpc-types` writes them. */
 export interface RpcOperationTypes {
   readonly input: unknown;
@@ -162,18 +164,6 @@ async function callOperation(
     throw new RpcResponseError(operationName, response.status);
   }
   return body;
-}
-
-/** An object that creates its properties when they are read. */
-function lazyObject(createProperty: (name: string) => unknown): object {
-  return new Proxy(
-    {},
-    {
-      // Without "then", awaiting the object does not mistake it for a promise.
-      get: (_target, name) =>
-        typeof name === "string" && name !== "then" ? createProperty(name) : undefined,
-    },
-  );
 }
 
 /**

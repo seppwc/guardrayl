@@ -10,3 +10,12 @@ export {
   type RpcOperationTypes,
   type RpcOutcome,
 } from "./rpc-client";
+export {
+  createRoomClient,
+  type RoomCalls,
+  type RoomClient,
+  type RoomClientOptions,
+  type RoomWatches,
+  type TooManyWatches,
+} from "./room/room-client";
+export { RoomDisconnectedError, type RoomStatus } from "./room/room-connection";
