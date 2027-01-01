@@ -14,6 +14,7 @@ const PACKAGE_JSON_PATHS = [
   "packages/mongo/package.json",
   "packages/lambda/package.json",
   "packages/cloud-function/package.json",
+  "packages/cloudflare/package.json",
   "packages/jwt/package.json",
   "packages/opentelemetry/package.json",
   "packages/swagger/package.json",

@@ -85,7 +85,7 @@ The aggregate, its repository, and its adapter are there for the next command on
 
 - **Your app mostly stores and shows data.** Without rules to protect, an aggregate for each table is only extra work.
 - **It is a prototype** that you will throw away, or a script.
-- **You need streaming or WebSockets.** Operations answer with JSON, and pages with HTML.
+- **You need streaming.** Operations answer with JSON, and pages with HTML. Live updates over WebSockets work only in [rooms on Cloudflare](/docs/production/cloudflare-rooms), which are not released yet.
 
 It pays off when rules matter, when several people or agents change the same code, and when the app has to last.
 

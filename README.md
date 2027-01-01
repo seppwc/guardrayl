@@ -129,6 +129,7 @@ export const issueInvoice = command({
 | [`@guardrayl/mongo`](./packages/mongo/README.md) | The same for MongoDB |
 | [`@guardrayl/lambda`](./packages/lambda/README.md) | Runs an app, or part of it, on AWS Lambda |
 | [`@guardrayl/cloud-function`](./packages/cloud-function/README.md) | Runs an app, or part of it, on Google Cloud Functions |
+| [`@guardrayl/cloudflare`](./packages/cloudflare/README.md) | Runs an app on Cloudflare Workers, and live rooms, such as games, on Durable Objects _(unreleased)_ |
 | [`@guardrayl/jwt`](./packages/jwt/README.md) | Finds the actor of a request in a JSON Web Token |
 | [`@guardrayl/opentelemetry`](./packages/opentelemetry/README.md) | Sends traces and metrics to OpenTelemetry |
 | [`@guardrayl/swagger`](./packages/swagger/README.md) | Shows your operations with Swagger UI, and lets you try them |
@@ -148,7 +149,7 @@ Read it at [guardrayl.dev](https://guardrayl.dev), or in this repository:
 - [Building Blocks](./apps/docs/pages/docs/building-blocks/index.mdx)
 - HTTP: [App & Server](./apps/docs/pages/docs/http/server.mdx), [Forms & Error Pages](./apps/docs/pages/docs/http/forms.mdx), [Transactions & Idempotency](./apps/docs/pages/docs/http/transactions.mdx), [OpenAPI](./apps/docs/pages/docs/http/openapi.mdx), [Typed Client](./apps/docs/pages/docs/http/typed-client.mdx)
 - Security: [Authentication](./apps/docs/pages/docs/security/authentication.mdx), [Sessions & Sign-in](./apps/docs/pages/docs/security/sessions.mdx), [CORS & Security Headers](./apps/docs/pages/docs/security/cors-and-headers.mdx), [Rate Limits](./apps/docs/pages/docs/security/rate-limits.mdx)
-- Production: [Logs & Request IDs](./apps/docs/pages/docs/production/logs.mdx), [Health Checks & Shutdown](./apps/docs/pages/docs/production/health.mdx), [OpenTelemetry](./apps/docs/pages/docs/production/opentelemetry.mdx), [AWS Lambda](./apps/docs/pages/docs/production/lambda.mdx), [Google Cloud Functions](./apps/docs/pages/docs/production/cloud-function.mdx)
+- Production: [Logs & Request IDs](./apps/docs/pages/docs/production/logs.mdx), [Health Checks & Shutdown](./apps/docs/pages/docs/production/health.mdx), [OpenTelemetry](./apps/docs/pages/docs/production/opentelemetry.mdx), [AWS Lambda](./apps/docs/pages/docs/production/lambda.mdx), [Google Cloud Functions](./apps/docs/pages/docs/production/cloud-function.mdx), [Cloudflare Workers](./apps/docs/pages/docs/production/cloudflare.mdx), [Live Rooms on Cloudflare](./apps/docs/pages/docs/production/cloudflare-rooms.mdx)
 - [Testing](./apps/docs/pages/docs/testing.mdx)
 - Tools: [CLI](./apps/docs/pages/docs/tools/cli.mdx), [Architecture Rules](./apps/docs/pages/docs/tools/architecture-rules.mdx), [Rules of Your Team](./apps/docs/pages/docs/tools/team-rules.mdx), [Coding Agents](./apps/docs/pages/docs/tools/coding-agents.mdx)
 - [Stability](./STABILITY.md)

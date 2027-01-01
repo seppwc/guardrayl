@@ -6,8 +6,10 @@ PageExecutor
 RepositoryConflictError
 SubscriberDispatcher
 UnitOfWork
+authenticateWithSession
 buildOpenApiDocument
 connectContracts
+connectOperations
 loadAdapters
 loadContexts
 loadPages
@@ -15,6 +17,7 @@ type Activity
 type ActivityResult
 type ClaimedDelivery
 type CommandReceipt
+type ConnectedOperations
 type EventDispatcherPort
 type IdempotencyStore
 type JsonSchema
