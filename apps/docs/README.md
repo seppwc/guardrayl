@@ -3,6 +3,8 @@
     <img src="../../assets/guardrayl-logo.svg" alt="Guardrayl" width="320" />
   </picture>
 
+The documentation site, at [guardrayl.dev](https://guardrayl.dev). `.github/workflows/docs.yml` deploys it to GitHub Pages after a change on `main`.
+
 ## Terminal examples
 
 Write commands for npm in a `bash` block. The build shows them for npm, Yarn, and pnpm, in tabs:

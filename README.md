@@ -138,6 +138,8 @@ export const issueInvoice = command({
 
 ## Documentation
 
+Read it at [guardrayl.dev](https://guardrayl.dev), or in this repository:
+
 - [Why Guardrayl](./apps/docs/pages/docs/why-guardrayl.mdx)
 - [Core Concepts](./apps/docs/pages/docs/core-concepts.mdx)
 - [Guardrayl & DDD](./apps/docs/pages/docs/guardrayl-and-ddd.mdx)
@@ -153,7 +155,7 @@ export const issueInvoice = command({
 
 The [Support Desk example](./examples/support-desk/README.md) is a complete app with pages, sign-in, and a database that you can run from a local checkout.
 
-To read the documentation as a site, run `pnpm --filter docs dev` in a local checkout after `pnpm install`.
+To run the documentation site locally, run `pnpm --filter docs dev` in a local checkout after `pnpm install`.
 
 ## Development
 
