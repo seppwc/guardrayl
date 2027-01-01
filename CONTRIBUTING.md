@@ -49,7 +49,7 @@ Thank you for your interest in contributing to Guardrayl! Please take a moment t
 - `packages/mongo`: MongoDB transactions and outbox (`@guardrayl/mongo`). Its tests download MongoDB once. To use one that you have, set `MONGOMS_SYSTEM_BINARY` to the path of `mongod`
 - `packages/lambda`: Handlers for AWS Lambda (`@guardrayl/lambda`)
 - `packages/cloud-function`: HTTP functions for Google Cloud (`@guardrayl/cloud-function`)
-- `packages/cloudflare`: Live rooms on Cloudflare Durable Objects (`@guardrayl/cloudflare`). Its tests run in `workerd`, the runtime of Cloudflare, which is installed with the other dependencies
+- `packages/cloudflare`: Cloudflare Workers, and live rooms on Durable Objects (`@guardrayl/cloudflare`). Its tests run in `workerd`, the runtime of Cloudflare, which is installed with the other dependencies
 - `packages/jwt`: Authentication with JSON Web Tokens (`@guardrayl/jwt`)
 - `packages/opentelemetry`: Traces and metrics with OpenTelemetry (`@guardrayl/opentelemetry`)
 - `packages/swagger`: Swagger UI for the OpenAPI document (`@guardrayl/swagger`)

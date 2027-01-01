@@ -1,3 +1,4 @@
+import type { AppWorker } from "./app-worker";
 import { roomIdOf } from "./room-url";
 
 const NOT_FOUND = 404;
@@ -8,17 +9,19 @@ export interface RoomWorker<Env> {
 }
 
 /**
- * Connects WebSockets for `/rooms/<id>` to the room with that ID, and answers everything else
- * with a `404`. `namespaceOf` returns the binding of the room: `(env) => env.GAME_ROOM`.
+ * Connects WebSockets for `/rooms/<id>` to the room with that ID. Everything else goes to
+ * `fallback`, such as `appWorker(app)`, or gets a `404` without one. `namespaceOf` returns the
+ * binding of the room: `(env) => env.GAME_ROOM`.
  */
 export function roomWorker<Env>(
   namespaceOf: (env: Env) => DurableObjectNamespace,
+  fallback?: AppWorker,
 ): RoomWorker<Env> {
   return {
     async fetch(request, env) {
       const roomId = roomIdOf(request.url);
       if (roomId === null) {
-        return new Response("Not found", { status: NOT_FOUND });
+        return fallback?.fetch(request) ?? new Response("Not found", { status: NOT_FOUND });
       }
       if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") {
         return new Response("Expected a WebSocket", {

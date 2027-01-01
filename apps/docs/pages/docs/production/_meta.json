@@ -4,5 +4,6 @@
   "opentelemetry": "OpenTelemetry",
   "lambda": "AWS Lambda",
   "cloud-function": "Google Cloud Functions",
+  "cloudflare": "Cloudflare Workers",
   "cloudflare-rooms": "Live Rooms (Cloudflare)"
 }

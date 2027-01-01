@@ -381,7 +381,7 @@ Somebody with two open tabs joins once, and leaves when both are closed. After a
 
 ## What is different in a room
 
-- **Only operations and subscribers run.** There are no pages, `/rpc/` URLs, or OpenAPI document.
+- **Only operations and subscribers run.** For pages, `/rpc/` URLs, or an OpenAPI document, [add an `appWorker`](/docs/production/cloudflare#together-with-rooms) to the Worker.
 - **Subscribers run right after the command**, before the next message.
 - **`transaction`, `outbox`, `sagas`, and `idempotency` are not supported.** A room has its own transaction around every command.
 - **`rateLimit` and `requestTimeoutMs` have no effect.** `maxBodyBytes` limits the size of a message.
