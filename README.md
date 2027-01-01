@@ -10,8 +10,6 @@
   <a href="https://github.com/seppwc/guardrayl/actions/workflows/ci.yml"><img src="https://github.com/seppwc/guardrayl/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
 </p>
 
-> **Guardrayl 0.2.0 is out!** Its packages are [on npm](https://www.npmjs.com/package/guardrayl).
-
 A Node.js backend framework with strict boundaries, explicit capabilities, and compile-time checks.
 
 ## Why Guardrayl
