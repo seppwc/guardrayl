@@ -52,6 +52,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260702.1",
     "@guardrayl/eslint-config": "workspace:*",
+    "@guardrayl/rpc-client": "workspace:*",
     "@guardrayl/typescript-config": "workspace:*",
     "@types/node": "^22.0.0",
     "esbuild": "^0.25.0",

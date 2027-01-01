@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { parseOpenApiDocument } from "./openapi-document-parser";
 import type { RpcOperation } from "./rpc-operation";
 
@@ -33,4 +34,18 @@ export async function requestOperations(
     throw new Error(`"${url}" did not answer with JSON.`, { cause: error });
   });
   return parseOpenApiDocument(body);
+}
+
+/** Reads the operations from a file with what `guardrayl openapi` prints. */
+export async function readOperations(file: string): Promise<RpcOperation[]> {
+  const text = await readFile(file, "utf8").catch((error: unknown) => {
+    throw new Error(`Could not read "${file}": ${describeError(error)}`, { cause: error });
+  });
+  try {
+    return parseOpenApiDocument(JSON.parse(text));
+  } catch (error) {
+    throw new Error(`"${file}" is not the document of an app: ${describeError(error)}`, {
+      cause: error,
+    });
+  }
 }

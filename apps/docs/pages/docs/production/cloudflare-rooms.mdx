@@ -321,6 +321,41 @@ npx wrangler dev
 
 ## 3. Talk to it
 
+A room does not serve `/openapi.json`, so generate the types of the client from a file:
+
+```bash
+npm install @guardrayl/rpc-client
+npx guardrayl openapi > openapi.json
+npx guardrayl rpc-types --file openapi.json --out web/api.ts
+```
+
+```ts
+import { createRoomClient } from "@guardrayl/rpc-client";
+import type { Api } from "./api.ts";
+
+const roomId = "quiz-1";
+const client = createRoomClient<Api>({
+  url: `ws://localhost:8787/rooms/${roomId}`,
+  authorization: "Bearer ann",
+  onStatus: (status) => console.log(status),
+});
+
+client.watch.quiz.viewBuzzer({ roomId }, (outcome) => {
+  if (outcome.ok) console.log(outcome.data.takenBy);
+});
+
+document.querySelector("button")?.addEventListener("click", async () => {
+  const outcome = await client.call.quiz.buzz({ roomId });
+  if (!outcome.ok) console.log(outcome.error);
+});
+```
+
+- **The client connects again by itself** after a lost signal or a locked phone, and then watches the same queries again. Use `onStatus` to show `connecting`.
+- **A call is never repeated.** It rejects with a `RoomDisconnectedError` while there is no connection, or if the connection is lost before the answer. In the second case, the command may have run. The watched query shows what is true.
+- **`closed` is final.** You called `client.close()`, or the room was deleted.
+
+### Without the client
+
 Messages are JSON. `id` is any text of at most 64 characters, and comes back in the answers.
 
 ```ts
@@ -347,7 +382,7 @@ socket.addEventListener("open", () => {
 | `unwatch` with `id` | Nothing |
 | The text `ping`, which is not JSON | The text `pong`, without waking the room |
 
-Clients have to connect again by themselves after a lost connection, and then send `hello` and every `watch` again.
+Such a client has to connect again by itself after a lost connection, and then send `hello` and every `watch` again.
 
 ## Who is connected
 

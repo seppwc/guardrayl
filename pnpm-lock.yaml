@@ -221,6 +221,9 @@ importers:
       '@guardrayl/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
+      '@guardrayl/rpc-client':
+        specifier: workspace:*
+        version: link:../rpc-client
       '@guardrayl/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config

@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   rmSync,
   symlinkSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -190,6 +191,32 @@ export function createClient(options: Omit<RpcClientOptions<Api>, "api">): RpcCl
 
     expect(stdout).toBe("Wrote a client for 1 operation(s) -> web/api.ts\n");
     expect(outcome).toEqual({ ok: true, data: { greeting: "Hello, Ada" } });
+  });
+
+  it("writes a client from a file with the document", async () => {
+    const projectDir = createTempDir();
+    const document = buildOpenApiDocument({}, { name: "app", version: "1.0.0" });
+    writeFileSync(join(projectDir, "openapi.json"), JSON.stringify(document));
+
+    const { stdout } = await runRpcTypes(["--file", "openapi.json", "--out", "api.ts"], projectDir);
+
+    expect(stdout).toBe("Wrote a client for 0 operation(s) -> api.ts\n");
+  });
+
+  it("names a file that is not a document", async () => {
+    const projectDir = createTempDir();
+    writeFileSync(join(projectDir, "notes.json"), "notes");
+
+    const command = runRpcTypes(["--file", "notes.json", "--out", "api.ts"], projectDir);
+
+    await expect(command).rejects.toThrow(/notes\.json" is not the document of an app/);
+  });
+
+  it.each([
+    { args: ["--out", "api.ts"] },
+    { args: ["--url", "http://127.0.0.1/", "--file", "a.json", "--out", "api.ts"] },
+  ])("needs either a URL or a file: $args", async ({ args }) => {
+    await expect(runRpcTypes(args, createTempDir())).rejects.toThrow("Usage: guardrayl rpc-types");
   });
 
   it("sends the headers, for a document that is not public", async () => {
