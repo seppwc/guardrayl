@@ -12,8 +12,6 @@ Before the first release, follow [Set up releases](#set-up-releases).
 4. Run it again with `dry_run` off.
 5. Follow the **CI** run of the new tag, and approve **Publish to npm** when it asks. If publishing fails, run the failed job again: it skips what is on npm already.
 
-The packages are already set to `0.1.0` for the first release, so enter `0.1.0` as the `version`. A bump would skip it.
-
 The workflow runs `scripts/release-tag.mjs`, which performs these actions in order:
 
 - Bumps `"version"` in `packages/core`, `packages/compiler`, `packages/cli`, `packages/rpc-client`, `packages/postgres`, `packages/mongo`, `packages/lambda`, `packages/cloud-function`, `packages/jwt`, `packages/opentelemetry`, `packages/swagger`, `packages/explorer`, and `packages/typescript-plugin`, and the matching version constant in the source of the first three.
@@ -81,13 +79,3 @@ Run these commands in Bash, from the root of the repository, after `npm login`. 
    ```
 
 **Release within 2 days of the last step.** npm removes a trusted publisher that has not published anything by then.
-
-### After the first release
-
-Once `0.1.0` is on npm, open a pull request that removes the notices that Guardrayl is unreleased:
-
-- The line at the top of `README.md`.
-- `banner` in `apps/docs/theme.config.tsx`.
-- The styles for `.nextra-banner-container` and `--nextra-banner-height` in `apps/docs/styles.css` and `apps/docs/components/landing.module.css`.
-- The sentence about npm under "Try a finished app" in `apps/docs/components/landing.tsx`.
-- The part about the time until the first release under "Documentation Upkeep" in `AGENTS.md`.
