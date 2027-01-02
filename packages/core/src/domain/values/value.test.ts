@@ -189,7 +189,7 @@ describe("value()", () => {
 
     const failure = Subject.tryCreate(" ");
 
-    expect(failure).toEqual({ ok: false, error: "emptySubject", data: undefined });
+    expect(failure).toEqual({ ok: false, error: { name: "emptySubject", data: undefined } });
     expectTypeOf<Extract<typeof failure, { ok: false }>>().toEqualTypeOf<
       Err<"emptySubject", void> | Err<"longSubject", void>
     >();
@@ -228,7 +228,7 @@ describe("value()", () => {
       actions: {
         rename({ state }, text: string) {
           const subject = Subject.tryCreate(text);
-          if (!subject.ok) return subject;
+          if (!subject.ok) return subject.error;
           return { ...state, subject: subject.value };
         },
       },
@@ -237,7 +237,7 @@ describe("value()", () => {
 
     const result = ticket.rename("");
 
-    expect(result).toEqual({ ok: false, error: "emptySubject", data: undefined });
+    expect(result).toEqual({ ok: false, error: { name: "emptySubject", data: undefined } });
     expect(ticket.state.subject).toBe("Help");
   });
 

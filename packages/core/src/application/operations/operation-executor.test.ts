@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { err } from "../../domain/results/result";
+import { failure } from "../../domain/results/result";
 import { t } from "../../schema/t";
 import { command, query } from "./operation";
 import type { OperationAccess } from "../access/access";
@@ -268,7 +268,7 @@ describe("OperationExecutor", () => {
         errors: {},
       },
       uses: {},
-      run: () => err("secretFailure", { detail: "internal" }) as never,
+      run: () => failure("secretFailure", { detail: "internal" }) as never,
       examples: [{ name: "valid", input: {}, actor: null, expect: { output: { ok: true } } }],
     });
 
@@ -288,7 +288,7 @@ describe("OperationExecutor", () => {
         errors: { invalidState: t.object({ code: t.int().min(100) }) },
       },
       uses: {},
-      run: () => err("invalidState", { code: 1 }) as never,
+      run: () => failure("invalidState", { code: 1 }) as never,
       examples: [
         { name: "err", input: {}, actor: null, expect: { error: "invalidState", data: { code: 100 } } },
       ],

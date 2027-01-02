@@ -1,4 +1,4 @@
-import type { Failure } from "../../application/outcome";
+import type { FailedOutcome } from "../../application/outcome";
 import type { PageDefinition } from "../../application/pages/page";
 import type { PageExecutor } from "../../application/pages/page-executor";
 import { readHeader, type HttpResponse } from "../http-message";
@@ -36,7 +36,7 @@ export class FailureResponder<TView> {
   async respond(
     { headers, context }: ReceivedRequest,
     status: number,
-    failure: Failure,
+    failure: FailedOutcome,
   ): Promise<HttpResponse> {
     if (this.errorPage !== undefined && readHeader(headers, "accept")?.includes("text/html")) {
       const outcome = await this.executor.execute({

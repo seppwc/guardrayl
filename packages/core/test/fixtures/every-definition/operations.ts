@@ -28,7 +28,7 @@ export const place = command({
     const order = await uses.orders.get(input.id);
     if (!order) return fail.missing();
     const placed = order.place(uses.clock.now());
-    if (!placed.ok) return placed;
+    if (!placed.ok) return placed.error;
     await uses.orders.save(order);
     return ok({ status: order.state.status });
   },

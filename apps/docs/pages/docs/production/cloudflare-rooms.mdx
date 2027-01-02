@@ -103,7 +103,7 @@ export const buzz = command({
       (await uses.buzzers.get(input.roomId)) ?? Buzzer.create({ id: input.roomId, takenBy: null });
 
     const result = buzzer.buzz(actor.id);
-    if (!result.ok) return result;
+    if (!result.ok) return result.error;
 
     await uses.buzzers.save(buzzer);
     uses.releaseTimer.start(input.roomId);

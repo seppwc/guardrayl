@@ -1,4 +1,4 @@
-import type { BuiltinError, Failure } from "../../application/outcome";
+import type { BuiltinError, FailedOutcome } from "../../application/outcome";
 import type { HttpResponse } from "../http-message";
 
 /** For responses that can differ for each visitor. */
@@ -20,7 +20,7 @@ const BUILTIN_STATUSES = new Map<string, number>(
 );
 
 /** Errors that an operation or page declares are all `422`. */
-export function httpStatusOf(outcome: { readonly ok: true } | Failure): number {
+export function httpStatusOf(outcome: { readonly ok: true } | FailedOutcome): number {
   return outcome.ok
     ? 200
     : (BUILTIN_STATUSES.get(outcome.error) ?? UNPROCESSABLE_CONTENT);
@@ -59,7 +59,7 @@ export function jsonResponse(
   return textResponse(status, "application/json", JSON.stringify(body), headers);
 }
 
-export function failureResponse(failure: Failure): HttpResponse {
+export function failureResponse(failure: FailedOutcome): HttpResponse {
   return jsonResponse(httpStatusOf(failure), failure);
 }
 

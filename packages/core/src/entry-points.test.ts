@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 const PACKAGE_DIR = resolve(__dirname, "..");
 const NAMES = "{ aggregate, command, t }";
 
-/** The action creates its result in one entry point, and the executor recognizes it in the other. */
+/** The action creates its failure in one entry point, and the executor recognizes it in the other. */
 const CLOSE_A_CLOSED_TICKET = `
   const Ticket = aggregate("Ticket", {
     state: t.object({ id: t.string() }),
@@ -16,7 +16,7 @@ const CLOSE_A_CLOSED_TICKET = `
     access: "public",
     schema: { input: t.object({}), output: t.object({}), errors: Ticket.errors.pick("alreadyClosed") },
     uses: {},
-    run: async () => Ticket.rehydrate({ id: "tkt_1" }, 1).close(),
+    run: async () => Ticket.rehydrate({ id: "tkt_1" }, 1).close().error,
     examples: [{ name: "fails", input: {}, expect: { error: "alreadyClosed" } }],
   });
   new OperationExecutor({ operations: { "tickets.close": close }, adapters: [] })
@@ -34,7 +34,7 @@ describe("the built entry points", () => {
       "commonjs",
       `const ${NAMES} = require("guardrayl"); const { OperationExecutor } = require("guardrayl/runtime");`,
     ],
-  ])("accept each other's results as %s", (format, imports) => {
+  ])("accept each other's failures as %s", (format, imports) => {
     const output = execFileSync(
       process.execPath,
       [`--input-type=${format}`, "--eval", imports + CLOSE_A_CLOSED_TICKET],

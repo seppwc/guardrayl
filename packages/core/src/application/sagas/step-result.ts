@@ -1,6 +1,6 @@
 import type { DomainEvent, EventDefinition } from "../../domain/events/event";
 import { describeIssues } from "../../domain/results/failures";
-import { isErr, isOk, type Err, type Ok } from "../../domain/results/result";
+import { isFailure, isOk, type Failure, type Ok } from "../../domain/results/result";
 import type { ValidationResult } from "../../schema/t";
 import type { SagaDefinition, SagaFailure } from "./saga";
 import type { SagaRecord } from "./saga-store";
@@ -32,14 +32,14 @@ export function mergeState(
   return { ...record, state };
 }
 
-export function assertStepResult(step: StepDefinition, result: unknown): Ok<unknown> | Err {
-  if (isOk(result) || (isErr(result) && Object.hasOwn(step.errors, result.error))) {
+export function assertStepResult(step: StepDefinition, result: unknown): Ok<unknown> | Failure {
+  if (isOk(result) || (isFailure(result) && Object.hasOwn(step.errors, result.name))) {
     return result;
   }
   throw new Error(`Step "${step.name}" must return ok() or one of its errors.`);
 }
 
-export function toFailure(step: StepDefinition, { error, data }: Err): SagaFailure {
+export function toFailure(step: StepDefinition, { name: error, data }: Failure): SagaFailure {
   return data === undefined ? { step: step.name, error } : { step: step.name, error, data };
 }
 

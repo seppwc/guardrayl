@@ -70,7 +70,7 @@ if (state.status === "closed") return fail.ticketClosed();
 
 **What you gain:** the caller sees every failure in the types, and `guardrayl check` reports a result that you ignore. A failed action leaves the aggregate as it was, so nothing is half changed. Exceptions are left for real mistakes, such as a broken invariant.
 
-**What it costs:** you write `if (!result.ok) return result;` after an action.
+**What it costs:** you write `if (!result.ok) return result.error;` after an action.
 
 ## The domain cannot look at the clock
 

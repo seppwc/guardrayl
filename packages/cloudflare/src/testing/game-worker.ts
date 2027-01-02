@@ -77,7 +77,7 @@ const press = command({
   async run({ input, actor, uses, ok }) {
     const game = await uses.games.get(input.roomId);
     const result = game!.press(actor.id);
-    if (!result.ok) return result;
+    if (!result.ok) return result.error;
     await uses.games.save(game!);
     uses.unlockTimer.start(input.roomId);
     return ok({});

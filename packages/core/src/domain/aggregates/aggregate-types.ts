@@ -2,7 +2,7 @@ import type { Infer, PlainData, Schema } from "../../schema/t";
 import type { DomainEvent } from "../events/event";
 import type { DeclaredErrors } from "../results/declared-errors";
 import type { ErrorSchemas, Fail } from "../results/failures";
-import type { Err, Ok } from "../results/result";
+import type { ErrOf, Failure, Ok } from "../results/result";
 import type { AggregateInvariant } from "./invariants";
 
 /** Every aggregate has an identity, which its repository loads it by. */
@@ -59,7 +59,7 @@ export interface ActionContext<
 
 type ActionOutcome<State, Errors extends ErrorSchemas> =
   | PlainData<State>
-  | Err<Extract<keyof Errors, string>, unknown>;
+  | Failure<Extract<keyof Errors, string>, unknown>;
 
 export type AggregateActionFn<
   State,
@@ -81,7 +81,7 @@ export type AggregateActions<State, Errors extends ErrorSchemas> = Record<
 >;
 
 export type BoundAction<Fn> = Fn extends (ctx: never, ...args: infer Args) => infer R
-  ? (...args: Args) => Ok<void> | Extract<R, Err<string, unknown>>
+  ? (...args: Args) => Ok<void> | ErrOf<Extract<R, Failure>>
   : never;
 
 export type BoundActions<Actions> = {

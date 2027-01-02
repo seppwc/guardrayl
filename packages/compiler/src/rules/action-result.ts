@@ -88,7 +88,7 @@ export const actionResultRule: CheckRule = (ctx) =>
           call,
           RULE_NAME,
           `The result of ${call.expression.getText(sourceFile)}() is ignored, but the action can fail.`,
-          "Keep the result and handle the failure before saving: if (!result.ok) return result. In a subscriber, or where a saga undoes something, return or throw.",
+          "Keep the result and handle the failure before saving: if (!result.ok) return result.error.error. In a subscriber, or where a saga undoes something, return or throw.",
         ),
       );
     }),

@@ -153,7 +153,7 @@ describe("contract", () => {
       ({ uses }) => ({
         async nameOf(id) {
           const found = await uses.accounts.find({ id });
-          return found.ok ? found.value : `${found.error} since ${found.data.since}`;
+          return found.ok ? found.value : `${found.error.name} since ${found.error.data.since}`;
         },
       }),
     );

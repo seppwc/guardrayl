@@ -10,7 +10,7 @@ import {
 import type { TypeIr } from "../../schema/type-ir";
 import { deepFreeze } from "../freeze";
 import { createPickableErrors, type DeclaredErrors } from "../results/declared-errors";
-import { err, ok, type Err, type Ok } from "../results/result";
+import { err, failure, ok, type Err, type Ok } from "../results/result";
 import type { MethodResult } from "./method-result";
 
 export class ValueValidationError extends Error {
@@ -253,7 +253,7 @@ export function buildValueDefinition<
     const error = "issues" in checked ? undefined : checked.broken[0]?.error;
     return error === undefined
       ? ok(create(input))
-      : (err(error, undefined) as FailureNamed<ErrorName>);
+      : (err(failure(error, undefined)) as FailureNamed<ErrorName>);
   }
 
   function refine(

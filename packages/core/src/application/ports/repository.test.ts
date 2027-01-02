@@ -391,7 +391,7 @@ describe("repository and UnitOfWork", () => {
         });
         const placed = draft.place();
         if (!placed.ok) {
-          return fail.alreadyPlaced(placed.data);
+          return fail.alreadyPlaced(placed.error.data);
         }
         await uses.orders.save(draft);
         return ok({ id: draft.state.id });

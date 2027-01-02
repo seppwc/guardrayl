@@ -14,7 +14,7 @@ import { outcomeOf, runActivity, type ActivityHooks } from "../activity";
 import {
   builtinFailure,
   toOutcome,
-  type Failure,
+  type FailedOutcome,
   type OperationOutcome,
   type Success,
 } from "../outcome";
@@ -39,9 +39,9 @@ export interface OperationExecutorOptions extends ActivityHooks {
 
 /** Thrown inside the transaction so that a returned failure rolls it back. */
 class CommandFailedError extends Error {
-  readonly failure: Failure;
+  readonly failure: FailedOutcome;
 
-  constructor(failure: Failure) {
+  constructor(failure: FailedOutcome) {
     super(`Command failed with "${failure.error}".`);
     this.name = "CommandFailedError";
     this.failure = failure;

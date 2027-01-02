@@ -398,6 +398,11 @@ export function resolveSymbol(
   return symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
 }
 
+/** Whether the type is what `fail.<error>()` gives, which is also the `error` of a failed result. */
+export function isFailureType(type: ts.Type, checker: ts.TypeChecker): boolean {
+  return checker.getPropertyOfType(type, "__failure") !== undefined;
+}
+
 export function getPropertyType(
   type: ts.Type,
   propertyName: string,
