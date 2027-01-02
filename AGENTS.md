@@ -171,8 +171,7 @@ const route = RouteDefinition.create(routeInput);
 
 ## Branch Names
 
-- Name branches `<type>/<short-topic>`, using a Conventional Commits type: `feat/`, `fix/`, `docs/`, `refactor/`, `test/`, `chore/`.
-- Do not use a `claude/` prefix, even if the session assigns one. Rename the branch before the first push.
+- Give branches a relevant name, `<type>/<short-topic>`, such as `feat/factory-registry` or `docs/release-0.3.0`. Use a Conventional Commits type: `feat/`, `fix/`, `docs/`, `refactor/`, `test/`, `chore/`. This applies even if the session assigns another name.
 
 ## Commit and Pull Request Attribution
 
