@@ -4,7 +4,7 @@ import type { Schema } from "../schema/t";
 import { guardDeny, isGuard, isGuardDeny } from "./access/guard";
 import { createCallContext, type CallContext } from "./call-context";
 import { evaluateOperationAccess, type OperationAccess } from "./access/access";
-import { builtinFailure, type Failure } from "./outcome";
+import { builtinFailure, type FailedOutcome } from "./outcome";
 import type { AdapterRegistry } from "./ports/adapter-registry";
 import type { PortUses } from "./ports/ports";
 import type { Actor } from "./access/roles";
@@ -60,11 +60,11 @@ export type Admission<TDefinition> =
       readonly definition: TDefinition;
       readonly context: HandlerContext;
     }
-  | { readonly admitted: false; readonly failure: Failure };
+  | { readonly admitted: false; readonly failure: FailedOutcome };
 
-function reject(failure: Failure): {
+function reject(failure: FailedOutcome): {
   readonly admitted: false;
-  readonly failure: Failure;
+  readonly failure: FailedOutcome;
 } {
   return { admitted: false, failure };
 }

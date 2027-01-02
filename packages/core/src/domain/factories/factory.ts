@@ -6,7 +6,7 @@ import { deepFreeze } from "../freeze";
 import type { CallWithParams, NoParams } from "../params";
 import { createPickableErrors, type DeclaredErrors } from "../results/declared-errors";
 import { createFail, describeIssues, type ErrorSchemas, type Fail } from "../results/failures";
-import { isErr, ok, type Err, type Ok } from "../results/result";
+import { err, isFailure, ok, type ErrOf, type Failure, type Ok } from "../results/result";
 
 type FactorySubject = "input" | "params";
 
@@ -36,7 +36,7 @@ export interface FactoryContext<Errors extends ErrorSchemas> {
 
 type FactoryOutcome<State, Errors extends ErrorSchemas> =
   | PlainData<State>
-  | Err<Extract<keyof Errors, string>, unknown>;
+  | Failure<Extract<keyof Errors, string>, unknown>;
 
 /** What `factory()` infers the failures from. `FactoryConfig` checks the arguments. */
 type CreateFn<State, Errors extends ErrorSchemas> = (
@@ -47,7 +47,7 @@ type CreateFn<State, Errors extends ErrorSchemas> = (
 
 type FactoryResult<Instance, Create extends CreateFn<unknown, ErrorSchemas>> =
   | Ok<Instance>
-  | Extract<ReturnType<Create>, Err>;
+  | ErrOf<Extract<ReturnType<Create>, Failure>>;
 
 export interface FactoryConfig<
   State,
@@ -137,8 +137,8 @@ export function factory<
       validate<Input>(config.input, "input", input),
       validate<Params>(paramsSchema, "params", params),
     );
-    if (isErr(outcome)) {
-      return outcome as Result;
+    if (isFailure(outcome)) {
+      return err(outcome) as Result;
     }
     const instance = config.creates.create(outcome as PlainData<State>);
     recordEvents(instance, emitted);

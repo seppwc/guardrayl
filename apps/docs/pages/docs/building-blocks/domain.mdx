@@ -90,7 +90,7 @@ export const Request = aggregate("Request", {
   actions: {
     rename({ state }, text: string) {
       const subject = Subject.tryCreate(text);
-      if (!subject.ok) return subject;
+      if (!subject.ok) return subject.error;
       return { ...state, subject: subject.value };
     },
   },
@@ -220,8 +220,8 @@ if (result.ok) {
   order.state.status; // "placed"
   order.version; // 0
 } else {
-  result.error; // "notDraft"
-  result.data; // { orderId }
+  result.error.name; // "notDraft"
+  result.error.data; // { orderId }
 }
 ```
 
@@ -410,7 +410,7 @@ const started = NewBankPayment.create({
 if (started.ok) {
   started.value.state.iban; // "NL91ABNA0417164300"
 } else {
-  started.error; // "emptyIban"
+  started.error.name; // "emptyIban"
 }
 ```
 
@@ -429,7 +429,7 @@ The context contains:
 
 Keep in mind:
 
-- `create()` returns `{ ok: true, value }` with the new aggregate, or the failure. In a command, write `if (!started.ok) return started;` and save `started.value`.
+- `create()` returns `{ ok: true, value }` with the new aggregate, or `{ ok: false, error }` with the failure. In a command, write `if (!started.ok) return started.error;` and save `started.value`.
 - Input that does not match its schema throws `FactoryValidationError`, and a broken invariant of the aggregate throws too. Use an error for anything a caller can cause.
 - Pass times and generated IDs in, as everywhere in `domain/`.
 - `NewBankPayment.errors.pick(...names)` reuses its errors in an operation.
@@ -601,7 +601,7 @@ const started = Memberships.get({ kind: "trial", days: 14 }).create({
 if (started.ok) {
   started.value.state.daysLeft; // 14
 } else {
-  started.error; // "trialTooLong"
+  started.error.name; // "trialTooLong"
 }
 ```
 
@@ -658,24 +658,24 @@ export function checkRefund(
 ) {
   if (order.status !== "placed") return fail.notPlaced();
   if (daysSincePlaced > REFUND_DAYS) return fail.tooLate({ days: daysSincePlaced });
-  return { ok: true as const };
+  return null;
 }
 ```
 
-Add `...refundErrors` to the `errors` of the operation, and return the failure like that of an action:
+Add `...refundErrors` to the `errors` of the operation, and return the failure if there is one:
 
 ```ts
-const refund = checkRefund(order.state, input.daysSincePlaced, fail);
-if (!refund.ok) return refund;
+const refusal = checkRefund(order.state, input.daysSincePlaced, fail);
+if (refusal) return refusal;
 ```
 
 Do not throw for a decision that a caller has to handle, because an operation that throws responds with a `500`.
 
 ## `Result`
 
-`Result<T, E, Data>` is the exported type behind actions, factories, and operations:
+`Result<T, Name, Data>` is the exported type of what actions and factories return:
 
 - Success: `{ ok: true, value }`
-- Failure: `{ ok: false, error, data }`
+- Failure: `{ ok: false, error: { name, data } }`. The `error` is a `Failure`, which is also what `fail.<name>(...)` gives
 
-Operations recognize only results made by the framework. Return `ok(...)`, `fail.<name>(...)`, or a failed result from an action or a factory; a hand-written `{ ok: true, value }` object is treated as an internal error.
+Operations recognize only what the framework made. Return `ok(...)`, `fail.<name>(...)`, or the `error` of a failed result; a hand-written `{ ok: true, value }` object is treated as an internal error.

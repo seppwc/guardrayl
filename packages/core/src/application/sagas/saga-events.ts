@@ -1,6 +1,6 @@
 import type { DomainEvent } from "../../domain/events/event";
 import { createFail } from "../../domain/results/failures";
-import { ok } from "../../domain/results/result";
+import { isFailure, ok } from "../../domain/results/result";
 import type { SagaDefinition } from "./saga";
 import { completeStep, failStep, type SagaProgress } from "./saga-progress";
 import type { SagaRecord } from "./saga-store";
@@ -46,9 +46,9 @@ export function continueWith(
     fail: createFail(step.errors),
   });
   const result = assertStepResult(step, returned);
-  return result.ok
-    ? completeStep(definition, mergeState(definition, record, result), step)
-    : failStep(definition, record, toFailure(step, result), { mayHaveHadEffect: false });
+  return isFailure(result)
+    ? failStep(definition, record, toFailure(step, result), { mayHaveHadEffect: false })
+    : completeStep(definition, mergeState(definition, record, result), step);
 }
 
 /** Keeps an event for later if its step does not wait yet. Ignores one that is too late. */

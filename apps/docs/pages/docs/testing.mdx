@@ -37,7 +37,7 @@ export const cancelOrder = command({
     if (!order) return fail.orderNotFound({ orderId: input.orderId });
 
     const result = order.cancel(input.reason);
-    if (!result.ok) return result;
+    if (!result.ok) return result.error;
 
     await uses.orderRepository.save(order);
     return ok({ status: order.state.status });

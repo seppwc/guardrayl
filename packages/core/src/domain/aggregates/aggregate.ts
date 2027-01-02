@@ -3,7 +3,7 @@ import type { DomainEvent } from "../events/event";
 import { deepFreeze } from "../freeze";
 import { createPickableErrors } from "../results/declared-errors";
 import { createFail, type ErrorSchemas, type Fail } from "../results/failures";
-import { isErr, ok, type Result } from "../results/result";
+import { err, isFailure, ok, type Result } from "../results/result";
 import type {
   AggregateActionFn,
   AggregateActions,
@@ -118,8 +118,8 @@ export function aggregate<
       },
       ...args,
     );
-    if (isErr(outcome)) {
-      return outcome;
+    if (isFailure(outcome)) {
+      return err(outcome);
     }
 
     stateByInstance.set(instance, validateState(outcome));

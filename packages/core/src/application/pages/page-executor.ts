@@ -7,7 +7,7 @@ import {
   type IdentifiedCall,
 } from "../entry-point";
 import { outcomeOf, runActivity, type ActivityHooks } from "../activity";
-import { builtinFailure, toOutcome, type Failure } from "../outcome";
+import { builtinFailure, toOutcome, type FailedOutcome } from "../outcome";
 import type {
   PageDefinition,
   PageRenderContext,
@@ -20,7 +20,7 @@ import type { PortAdapter, PortKind } from "../ports/ports";
 
 export type PageOutcome =
   | { readonly ok: true; readonly html: string; readonly data: unknown }
-  | Failure;
+  | FailedOutcome;
 
 const NO_SESSION: PageRenderContext = Object.freeze({ csrfToken: null });
 

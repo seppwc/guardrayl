@@ -177,7 +177,7 @@ export const reserveSeat = command({
     const venue = await uses.venueRepository.get(input.venueId);
     if (!venue) return fail.venueNotFound();
     const result = venue.reserve(input.seat, actor.id);
-    if (!result.ok) return result;
+    if (!result.ok) return result.error;
     await uses.venueRepository.save(venue);
     return ok({ remaining: venue.state.seatsLeft });
   },

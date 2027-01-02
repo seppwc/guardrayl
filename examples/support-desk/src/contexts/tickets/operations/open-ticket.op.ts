@@ -40,7 +40,7 @@ export const openTicket = command({
         sentAt: uses.clock.now(),
       },
     });
-    if (!opened.ok) return opened;
+    if (!opened.ok) return opened.error;
 
     await uses.ticketRepository.save(opened.value);
     return ok({ ticketId: opened.value.state.id });

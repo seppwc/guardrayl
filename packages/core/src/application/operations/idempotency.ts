@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { EntryPointCall } from "../entry-point";
 import type { OperationSchema } from "./operation-schema";
-import { builtinFailure, type Failure, type Success } from "../outcome";
+import { builtinFailure, type FailedOutcome, type Success } from "../outcome";
 import type { Actor } from "../access/roles";
 
 /** What a command returned when it succeeded. */
@@ -25,7 +25,7 @@ export interface IdempotencyStore {
 
 const MAX_KEY_LENGTH = 255;
 
-function keyFailure(code: string, message: string): Failure {
+function keyFailure(code: string, message: string): FailedOutcome {
   return builtinFailure("invalidInput", { issues: [{ path: [], code, message }] });
 }
 
@@ -33,7 +33,7 @@ function keyFailure(code: string, message: string): Failure {
 export function findKeyProblem(
   { idempotencyKey }: EntryPointCall,
   store: IdempotencyStore | undefined,
-): Failure | null {
+): FailedOutcome | null {
   if (idempotencyKey === undefined) {
     return null;
   }
@@ -63,7 +63,7 @@ export async function executeOnce(
   { name, idempotencyKey, actor, input, output }: IdempotentCommand,
   tx: unknown,
   execute: () => Promise<Success>,
-): Promise<Success | Failure> {
+): Promise<Success | FailedOutcome> {
   // Callers choose their keys, so one must not see the results of another.
   const key = JSON.stringify([name, actor?.id ?? null, idempotencyKey]);
   const inputHash = createHash("sha256").update(JSON.stringify(input) ?? "").digest("hex");

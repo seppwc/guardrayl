@@ -1,6 +1,6 @@
 import type { DomainEvent } from "../../domain/events/event";
 import { createFail } from "../../domain/results/failures";
-import { ok } from "../../domain/results/result";
+import { isFailure, ok } from "../../domain/results/result";
 import type { CallContext } from "../call-context";
 import { AdapterRegistry } from "../ports/adapter-registry";
 import type { PortAdapter, PortKind, PortUses } from "../ports/ports";
@@ -266,7 +266,7 @@ export class SagaRunner {
   ): Promise<SagaProgress> {
     const returned = await step.run({ ...context, ok, fail: createFail(step.errors) });
     const result = assertStepResult(step, returned);
-    if (!result.ok) {
+    if (isFailure(result)) {
       throw new StepFailedError(toFailure(step, result));
     }
     const updated = mergeState(definition, record, result);

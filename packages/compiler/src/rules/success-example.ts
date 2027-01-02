@@ -7,6 +7,7 @@ import {
   getFunctionProperty,
   getPropertyByName,
   getPropertyType,
+  isFailureType,
   HANDLER_BY_KIND,
   unwrapExpression,
   type HandlerNode,
@@ -65,8 +66,7 @@ function throws(handler: HandlerNode): boolean {
 function alwaysFails(handler: HandlerNode, checker: ts.TypeChecker): boolean {
   const returnType = checker.getSignatureFromDeclaration(handler)?.getReturnType();
   const resultType = returnType && checker.getAwaitedType(returnType);
-  const okType = resultType && getPropertyType(resultType, "ok", checker);
-  return okType !== undefined && checker.typeToString(okType) === "false" && !throws(handler);
+  return resultType !== undefined && isFailureType(resultType, checker) && !throws(handler);
 }
 
 /** Without a success, the examples may never reach the code that does the work. */

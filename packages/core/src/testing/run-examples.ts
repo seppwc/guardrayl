@@ -5,7 +5,7 @@ import {
   type OperationDefinition,
 } from "../application/operations/operation";
 import { OperationExecutor } from "../application/operations/operation-executor";
-import type { Failure, OperationOutcome } from "../application/outcome";
+import type { FailedOutcome, OperationOutcome } from "../application/outcome";
 import {
   isPage,
   type PageDefinition,
@@ -59,7 +59,7 @@ export interface RunExamplesResult {
 
 function checkExpectedError(
   expected: { readonly error: string; readonly data?: unknown },
-  outcome: { readonly ok: true; readonly data: unknown } | Failure,
+  outcome: { readonly ok: true; readonly data: unknown } | FailedOutcome,
 ): string | null {
   if (outcome.ok) {
     return `expected error "${expected.error}", but succeeded with ${formatValue(outcome.data)}`;

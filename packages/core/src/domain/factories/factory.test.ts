@@ -65,7 +65,7 @@ describe("factory()", () => {
   it("returns a declared failure", () => {
     const result = NewCardPayment.create({ id: "pay_1", last4: "" });
 
-    expect(result).toEqual({ ok: false, error: "noCard", data: { paymentId: "pay_1" } });
+    expect(result).toEqual({ ok: false, error: { name: "noCard", data: { paymentId: "pay_1" } } });
   });
 
   it("leaves the invariants to the aggregate", () => {
@@ -88,7 +88,7 @@ describe("factory()", () => {
     const repeated = RepeatedPayment.create({ id: "pay_1" }, { last4: "4242" });
 
     expectTypeOf(created.ok).toEqualTypeOf<boolean>();
-    expectTypeOf<Extract<typeof created, { ok: false }>["error"]>().toEqualTypeOf<"noCard">();
+    expectTypeOf<Extract<typeof created, { ok: false }>["error"]["name"]>().toEqualTypeOf<"noCard">();
     expectTypeOf(repeated.ok).toEqualTypeOf<true>();
     expectTypeOf(repeated.value.state.last4).toEqualTypeOf<string>();
     expectTypeOf(RepeatedPayment.create).parameters.toEqualTypeOf<[{ id: string }, { last4: string }]>();

@@ -558,7 +558,7 @@ describe("checkProject", () => {
           uses: {},
           run({ input, ok }) {
             const drafted = DraftOrder.create({ id: input.id });
-            if (!drafted.ok) return drafted;
+            if (!drafted.ok) return drafted.error;
             return ok({ id: drafted.value.state.id });
           },
           examples: [
@@ -573,7 +573,37 @@ describe("checkProject", () => {
     expect(diagnostics).toEqual([]);
   });
 
-  it("allows an if that returns the failed result of an aggregate action", () => {
+  it("allows an if that returns the error of an aggregate action", () => {
+    const projectDir = createTempProject(tempDirs, {
+      "src/contexts/ordering/domain/order.ts": ORDER_SOURCE,
+      "src/contexts/ordering/operations/place-order.op.ts": `
+        import { command, t } from "guardrayl";
+        import { Order } from "../domain/order";
+        export const placeOrder = command({
+          access: "public",
+          schema: {
+            input: t.object({ id: t.string() }),
+            output: t.object({ id: t.string() }),
+            errors: Order.errors.pick("alreadyPlaced"),
+          },
+          uses: {},
+          examples: [{ name: "ok", input: { id: "1" }, expect: { output: { id: "1" } } }],
+          run({ input, ok }) {
+            const order = Order.create({ id: input.id, placed: false });
+            const placed = order.place();
+            if (!placed.ok) return placed.error;
+            return ok({ id: order.state.id });
+          },
+        });
+      `,
+    });
+
+    const diagnostics = checkProject(projectDir);
+
+    expect(diagnostics).toEqual([]);
+  });
+
+  it("rejects an if that returns the whole failed result, and says to return its error", () => {
     const projectDir = createTempProject(tempDirs, {
       "src/contexts/ordering/domain/order.ts": ORDER_SOURCE,
       "src/contexts/ordering/operations/place-order.op.ts": `
@@ -598,9 +628,11 @@ describe("checkProject", () => {
       `,
     });
 
-    const diagnostics = checkProject(projectDir);
+    const thinRun = checkProject(projectDir).filter(({ rule }) => rule === "thin-run");
 
-    expect(diagnostics).toEqual([]);
+    expect(thinRun.map(({ fix }) => fix)).toEqual([
+      "Return the error: if (!placed.ok) return placed.error.",
+    ]);
   });
 
   it.each([

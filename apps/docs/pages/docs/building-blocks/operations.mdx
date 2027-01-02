@@ -33,7 +33,7 @@ export const placeOrder = command({
     });
 
     const result = order.place();
-    if (!result.ok) return result;
+    if (!result.ok) return result.error;
 
     await uses.orderRepository.save(order);
     return ok({ orderId: order.state.id });
@@ -200,9 +200,9 @@ export const getStatus = query({
 `run()` must return a [`Result`](/docs/building-blocks/domain#result). **Wrap data, pass results through:**
 
 - `ok()` and `fail` turn plain data into a result, as in `return ok({ orderId })`.
-- An aggregate action already returns a result, so return its failure as it is: `if (!result.ok) return result`. Declare its errors, as `place-order` does with `errors.pick()`.
+- The result of an aggregate action already has the failure, so return that: `if (!result.ok) return result.error`. Declare its errors, as `place-order` does with `errors.pick()`.
 
-`guardrayl check` also keeps `run()` [thin](/docs/tools/architecture-rules#thin-run). The only branches it accepts are `if (...) return fail.<name>(...)` and `if (!result.ok) return result`.
+`guardrayl check` also keeps `run()` [thin](/docs/tools/architecture-rules#thin-run). The only branches it accepts are `if (...) return fail.<name>(...)` and `if (!result.ok) return result.error`.
 
 ## Execution order
 

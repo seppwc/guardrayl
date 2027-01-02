@@ -66,8 +66,7 @@ describe("command and query operations", () => {
         },
         {
           alreadyPlaced: (data: { orderId: string }) => ({
-            ok: false as const,
-            error: "alreadyPlaced" as const,
+            name: "alreadyPlaced" as const,
             data,
           }),
         },

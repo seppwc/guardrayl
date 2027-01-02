@@ -1,5 +1,5 @@
 import { createFail, describeIssues } from "../../domain/results/failures";
-import { err, ok } from "../../domain/results/result";
+import { err, failure, ok } from "../../domain/results/result";
 import { outcomeOf, runActivity, type ActivityHooks } from "../activity";
 import { createCallContext, type CallContext } from "../call-context";
 import type { OperationDefinition } from "../operations/operation";
@@ -157,7 +157,7 @@ class ContractCaller {
     if (Object.keys(schema.errors).length === 0) {
       return outcome.ok ? outcome.data : undefined;
     }
-    return outcome.ok ? ok(outcome.data) : err(outcome.error, outcome.data);
+    return outcome.ok ? ok(outcome.data) : err(failure(outcome.error, outcome.data));
   }
 
   private async run(

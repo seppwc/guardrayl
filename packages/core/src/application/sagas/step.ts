@@ -1,6 +1,6 @@
 import type { DomainEvent, EventDefinition } from "../../domain/events/event";
 import type { ErrorSchemas, Fail } from "../../domain/results/failures";
-import type { Err, Ok } from "../../domain/results/result";
+import type { Failure, Ok } from "../../domain/results/result";
 import type { Infer, PlainData, Schema } from "../../schema/t";
 import { assertErrors, assertHandler, assertSchema, assertUses } from "../definition-checks";
 import type { Port, PortKind } from "../ports/ports";
@@ -17,7 +17,7 @@ type Ports = Record<string, Port<unknown, PortKind>>;
 /** Continues the saga. `changes` are merged into its state. */
 export type ContinueSaga<State> = (changes?: Partial<PlainData<State>>) => Ok<unknown>;
 
-type StepResult = Ok<unknown> | Err<string, unknown>;
+type StepResult = Ok<unknown> | Failure;
 
 export interface StepContext<State, Uses> {
   readonly state: Readonly<State>;

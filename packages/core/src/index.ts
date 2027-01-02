@@ -58,7 +58,7 @@ export {
 } from "./domain/strategies/strategy";
 export { AggregateValidationError } from "./domain/aggregates/invariants";
 export type { Fail } from "./domain/results/failures";
-export type { Err, Ok, Result } from "./domain/results/result";
+export type { Err, Failure, Ok, Result } from "./domain/results/result";
 
 export { defineRoles, type RoleSet, type RolesDefinition } from "./application/access/roles";
 export {

@@ -6,6 +6,7 @@ import {
   findDefinitions,
   getFunctionProperty,
   getPropertyType,
+  isFailureType,
   HANDLER_BY_KIND,
   unwrapExpression,
   type DefinitionKind,
@@ -89,7 +90,7 @@ function isFailCall(expression: ts.Expression, scope: HandlerScope): boolean {
   );
 }
 
-/** Whether the value is a failed result, such as one an aggregate action returned. */
+/** Whether the value is the whole failed result, such as one an aggregate action returned. */
 function isFailedResult(expression: ts.Expression, checker: ts.TypeChecker): boolean {
   const okType = getPropertyType(checker.getTypeAtLocation(expression), "ok", checker);
   return okType !== undefined && checker.typeToString(okType) === "false";
@@ -100,8 +101,22 @@ function isFailureGuard(node: ts.IfStatement, scope: HandlerScope): boolean {
   return (
     node.elseStatement === undefined &&
     returned !== undefined &&
-    (isFailCall(returned, scope) || isFailedResult(returned, scope.checker))
+    (isFailCall(returned, scope) ||
+      isFailureType(scope.checker.getTypeAtLocation(returned), scope.checker))
   );
+}
+
+/** Finds `return result` where only its error may be returned. */
+function findReturnedResult(node: ts.IfStatement, { checker }: HandlerScope): Violation | null {
+  const returned = getSingleReturn(node.thenStatement)?.expression;
+  if (node.elseStatement !== undefined || !returned || !isFailedResult(returned, checker)) {
+    return null;
+  }
+  const result = returned.getText();
+  return {
+    message: `"${result}" is the whole result, but a failure is passed on with its error.`,
+    fix: `Return the error: if (!${result}.ok) return ${result}.error.`,
+  };
 }
 
 function isAggregateState(expression: ts.Expression, checker: ts.TypeChecker): boolean {
@@ -221,7 +236,7 @@ function findViolation(
           message: `An if statement may only return or throw ${where} of a subscriber.`,
           fix: "Move the decision into the domain, or stop early: if (...) return.",
         }
-      : {
+      : findReturnedResult(node, scope) ?? {
           message: `Only single-return failure guard if statements are allowed ${where}.`,
           fix: BRANCHING_FIX,
         };

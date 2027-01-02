@@ -8,7 +8,7 @@ describe("createFail()", () => {
 
     const failure = fail.orderNotFound();
 
-    expect(JSON.stringify(failure)).toBe('{"ok":false,"error":"orderNotFound"}');
+    expect(JSON.stringify(failure)).toBe('{"name":"orderNotFound"}');
   });
 
   it("rejects data for a t.void() error", () => {

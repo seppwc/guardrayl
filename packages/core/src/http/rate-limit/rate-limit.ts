@@ -1,11 +1,11 @@
 import type { CallContext } from "../../application/call-context";
-import type { Failure } from "../../application/outcome";
+import type { FailedOutcome } from "../../application/outcome";
 import type { HttpResponse, RequestHeaders } from "../http-message";
 import type { ReceivedRequest } from "../requests/received-request";
 
 export const TOO_MANY_REQUESTS = 429;
 
-export const RATE_LIMITED = { ok: false, error: "rateLimited" } as const satisfies Failure;
+export const RATE_LIMITED = { ok: false, error: "rateLimited" } as const satisfies FailedOutcome;
 
 /** What is known about a request before its body is read and its actor is resolved. */
 export interface RateLimitedRequest extends CallContext {

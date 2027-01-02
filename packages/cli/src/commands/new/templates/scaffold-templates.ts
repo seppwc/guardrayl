@@ -456,7 +456,7 @@ Keep \`domain/\` flat until it clearly has several groups of concepts. Then give
 - Use \`repository()\` to load and save an aggregate, \`readPort()\` to get something without
   changing anything (lookups, clocks, ID generators), and \`writePort()\` to cause an effect.
 - \`run()\` and \`load()\` only coordinate: no loops, arithmetic, or branches except
-  \`if (...) return fail.<error>(...)\` and \`if (!result.ok) return result\`.
+  \`if (...) return fail.<error>(...)\` and \`if (!result.ok) return result.error\`.
 - Check the result of every action that can fail before you save. A failed action changes nothing.
 - Change an aggregate only with its actions. \`rehydrate()\` is for adapters and examples, never for \`run()\`.
 - Decide access with \`access\`, never by reading \`actor.role\` in \`run()\`.

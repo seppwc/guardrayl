@@ -41,7 +41,7 @@ export const replyToTicket = command({
       body: input.body,
       sentAt: uses.clock.now(),
     });
-    if (!result.ok) return result;
+    if (!result.ok) return result.error;
 
     await uses.ticketRepository.save(found);
     return ok({ status: found.state.status });

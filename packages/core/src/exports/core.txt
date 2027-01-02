@@ -63,6 +63,7 @@ type Err
 type EventDefinition
 type FactoryDefinition
 type Fail
+type Failure
 type GuardAccess
 type GuardDefinition
 type GuardraylServer

@@ -124,7 +124,7 @@ The subscriber knows only its own port. If `ordering` changes, or becomes a sepa
 ### What a call returns
 
 - **A schema without errors** returns the output, as above.
-- **A schema with errors** returns a result, so check it: `if (!result.ok) return null;`. After that, `result.value` is the output.
+- **A schema with errors** returns a result, so check it: `if (!result.ok) return null;`. After that, `result.value` is the output. In a failed one, `result.error.name` says which error it is, and `result.error.data` is its payload.
 - **Input that does not match the schema throws**, and so does a query that throws.
 
 ### What to know about calls

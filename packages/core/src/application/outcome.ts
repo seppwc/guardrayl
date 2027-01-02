@@ -1,5 +1,5 @@
 import { describeIssues, type ErrorSchemas } from "../domain/results/failures";
-import { isErr, isOk, type Err, type Ok } from "../domain/results/result";
+import { isErr, isFailure, isOk, type Failure, type Ok } from "../domain/results/result";
 import type { Infer, Schema } from "../schema/t";
 
 /** Error names the framework reports itself. Operations and pages cannot declare them. */
@@ -19,16 +19,16 @@ export interface Success {
   readonly data: unknown;
 }
 
-export interface Failure {
+export interface FailedOutcome {
   readonly ok: false;
   /** A `BuiltinError` or an error the operation or page declares. */
   readonly error: string;
   readonly data?: unknown;
 }
 
-export type OperationOutcome = Success | Failure;
+export type OperationOutcome = Success | FailedOutcome;
 
-export function builtinFailure(error: BuiltinError, data?: unknown): Failure {
+export function builtinFailure(error: BuiltinError, data?: unknown): FailedOutcome {
   return data === undefined ? { ok: false, error } : { ok: false, error, data };
 }
 
@@ -50,23 +50,26 @@ export function toOutcome(
     return { ok: true, data: parsedOutput.value };
   }
 
-  if (!isErr(result)) {
+  if (isErr(result)) {
+    throw new Error("Return the error of a failed result, as in: return result.error.");
+  }
+  if (!isFailure(result)) {
     throw new Error("Expected a result from ok() or fail.<error>().");
   }
 
-  const errorSchema = Object.hasOwn(schema.errors, result.error)
-    ? schema.errors[result.error]
+  const errorSchema = Object.hasOwn(schema.errors, result.name)
+    ? schema.errors[result.name]
     : undefined;
   if (!errorSchema) {
-    throw new Error(`Returned undeclared error "${result.error}".`);
+    throw new Error(`Returned undeclared error "${result.name}".`);
   }
   const parsedData = errorSchema.parse(result.data);
   if (!parsedData.ok) {
     throw new Error(
-      `Payload for error "${result.error}" does not match its schema: ${describeIssues(parsedData.issues)}`,
+      `Payload for error "${result.name}" does not match its schema: ${describeIssues(parsedData.issues)}`,
     );
   }
-  return { ok: false, error: result.error, data: parsedData.value };
+  return { ok: false, error: result.name, data: parsedData.value };
 }
 
 /** What the handler of an operation or a page returns: `ok()` or a declared `fail`. */
@@ -76,5 +79,5 @@ export type OperationResult<
 > =
   | Ok<TOutput>
   | {
-      [K in Extract<keyof TErrors, string>]: Err<K, Infer<TErrors[K]>>;
+      [K in Extract<keyof TErrors, string>]: Failure<K, Infer<TErrors[K]>>;
     }[Extract<keyof TErrors, string>];

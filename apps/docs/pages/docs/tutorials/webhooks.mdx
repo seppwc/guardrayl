@@ -52,7 +52,7 @@ export const openTicketFromEmail = command({
       requesterId: input.customerId,
       subject: input.subject,
     });
-    if (!opened.ok) return opened;
+    if (!opened.ok) return opened.error;
 
     await uses.ticketRepository.save(opened.value);
     return ok({ ticketId: opened.value.state.id });

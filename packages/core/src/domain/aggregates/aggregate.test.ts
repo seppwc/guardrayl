@@ -137,7 +137,7 @@ describe("aggregate()", () => {
     expect(counter.state.total).toBe(0);
   });
 
-  it("returns { ok: false, error, data } via fail.<errorName>() without changing the instance", () => {
+  it("returns { ok: false, error: { name, data } } via fail.<errorName>() without changing the instance", () => {
     const OrderPlaced = event("OrderPlaced", t.object({ orderId: t.string() }));
     const Order = aggregate("Order", {
       state: t.object({
@@ -163,8 +163,7 @@ describe("aggregate()", () => {
 
     expect(result).toEqual({
       ok: false,
-      error: "alreadyPlaced",
-      data: { id: "ord_1" },
+      error: { name: "alreadyPlaced", data: { id: "ord_1" } },
     });
     expect(placed.state).toEqual({ id: "ord_1", status: "placed" });
     expect(placed.version).toBe(2);
@@ -295,7 +294,7 @@ describe("aggregate()", () => {
 
     const result = basket.add(1);
 
-    expect(result).toEqual({ ok: false, error: "full", data: undefined });
+    expect(result).toEqual({ ok: false, error: { name: "full", data: undefined } });
     expect(basket.state.quantity).toBe(10);
   });
 

@@ -153,9 +153,9 @@ describe("registry()", () => {
       const paid = Memberships.get({ kind: "paid" }).create({ id: "mem_2" });
 
       expect(trial.ok && trial.value.state).toEqual({ id: "mem_1", daysLeft: 14, paid: false });
-      expect(tooLong).toMatchObject({ ok: false, error: "tooLong" });
+      expect(tooLong).toMatchObject({ ok: false, error: { name: "tooLong" } });
       expect(paid.ok && paid.value.state.daysLeft).toBe(365);
-      expectTypeOf<Extract<typeof paid, { ok: false }>["error"]>().toEqualTypeOf<"tooLong">();
+      expectTypeOf<Extract<typeof paid, { ok: false }>["error"]["name"]>().toEqualTypeOf<"tooLong">();
     });
 
     it("accepts only factories that create the same aggregate, and no strategies", () => {
