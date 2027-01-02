@@ -15,6 +15,8 @@ import { toDiagnosticRange } from "./ast-helpers";
 import { contextBoundaryRule } from "./context-boundary";
 import { contextLayoutRule } from "./context-layout";
 import { definitionLocationRule } from "./definition-location";
+import { adapterDecisionsRule } from "./domain-changes/adapter-decisions";
+import { domainStateRule } from "./domain-changes/domain-state";
 import { domainLoopsRule } from "./domain-loops";
 import { domainPurityRule } from "./domain-purity";
 import { useFactoryRule } from "./factories/use-factory";
@@ -39,6 +41,8 @@ export { actionResultRule } from "./action-result";
 export { contextBoundaryRule } from "./context-boundary";
 export { contextLayoutRule } from "./context-layout";
 export { definitionLocationRule } from "./definition-location";
+export { adapterDecisionsRule } from "./domain-changes/adapter-decisions";
+export { domainStateRule } from "./domain-changes/domain-state";
 export { domainLoopsRule } from "./domain-loops";
 export { domainPurityRule } from "./domain-purity";
 export { useFactoryRule } from "./factories/use-factory";
@@ -81,6 +85,8 @@ export const DEFAULT_CHECK_RULES: readonly CheckRule[] = Object.freeze([
   globalRolesRule,
   domainPurityRule,
   domainLoopsRule,
+  domainStateRule,
+  adapterDecisionsRule,
   portDeclarationRule,
   portUsageRule,
   actionResultRule,
