@@ -7,58 +7,87 @@ import { findDependencyLoops, type Dependency } from "./dependency-loops";
 
 const RULE_NAME = "domain-loops";
 const FAILS_FROM: Version = "1.0.0";
-const DOMAIN_FOLDER = /^src\/contexts\/[^/]+\/domain\/([^/]+)\//;
+const DOMAIN_FILE = /^src\/contexts\/[^/]+\/domain\/(.+)$/;
 
-interface DomainFolder {
+interface DomainFile {
   readonly context: string;
-  readonly name: string;
+  /** The folders in `domain/` on the way to the file, from the outside in. */
+  readonly folders: readonly string[];
 }
 
-/** The direct subfolder of `domain/` that a file is in, or `null` for any other file. */
-function findDomainFolder(filePath: string, { projectRoot }: RuleContext): DomainFolder | null {
+/** Two folders next to each other, in `parent`, which is `domain` or a folder in it. */
+interface FolderDependency extends Dependency {
+  readonly context: string;
+  readonly parent: string;
+}
+
+function parseDomainFile(filePath: string, { projectRoot }: RuleContext): DomainFile | null {
   const location = ContextLayout.parseLocation(filePath, projectRoot);
   const path = relative(projectRoot, filePath).split(sep).join("/");
-  const name = DOMAIN_FOLDER.exec(path)?.[1];
-  return location && name !== undefined ? { context: location.context, name } : null;
+  const pathInDomain = DOMAIN_FILE.exec(path)?.[1];
+  return location && pathInDomain !== undefined
+    ? { context: location.context, folders: pathInDomain.split("/").slice(0, -1) }
+    : null;
 }
 
-/** The first import of each other folder in the same `domain/`, by context. */
-function findFolderDependencies(ctx: RuleContext): ReadonlyMap<string, readonly Dependency[]> {
-  const byContext = new Map<string, Dependency[]>();
+/** Where the ways to two files part: the folders there, or `null` if a file is directly there. */
+function findNeighbours(
+  from: DomainFile,
+  to: DomainFile,
+): Pick<FolderDependency, "parent" | "from" | "to"> | null {
+  const index = from.folders.findIndex((folder, depth) => folder !== to.folders[depth]);
+  const fromFolder = from.folders[index];
+  const toFolder = to.folders[index];
+  return fromFolder !== undefined && toFolder !== undefined
+    ? {
+        parent: ["domain", ...from.folders.slice(0, index)].join("/"),
+        from: fromFolder,
+        to: toFolder,
+      }
+    : null;
+}
 
-  function addDependencies(sourceFile: ts.SourceFile, from: DomainFolder): void {
-    const dependencies = byContext.get(from.context) ?? [];
-    byContext.set(from.context, dependencies);
+/** The first import of each neighbouring folder, by context and the folder that both are in. */
+function findFolderDependencies(ctx: RuleContext): readonly (readonly FolderDependency[])[] {
+  const byParent = new Map<string, FolderDependency[]>();
+
+  function addDependencies(sourceFile: ts.SourceFile, from: DomainFile): void {
     for (const { node, specifier } of findModuleReferences(sourceFile)) {
       const target = specifier && resolveImportTarget(specifier, sourceFile.fileName, ctx);
-      const to = target ? findDomainFolder(target, ctx) : null;
-      if (!to || to.context !== from.context || to.name === from.name) {
+      const to = target ? parseDomainFile(target, ctx) : null;
+      const neighbours = to?.context === from.context ? findNeighbours(from, to) : null;
+      if (!neighbours) {
         continue;
       }
-      if (!dependencies.some((known) => known.from === from.name && known.to === to.name)) {
-        dependencies.push({ sourceFile, node, from: from.name, to: to.name });
+      const key = `${from.context}/${neighbours.parent}`;
+      const dependencies = byParent.get(key) ?? [];
+      byParent.set(key, dependencies);
+      if (
+        !dependencies.some((known) => known.from === neighbours.from && known.to === neighbours.to)
+      ) {
+        dependencies.push({ sourceFile, node, context: from.context, ...neighbours });
       }
     }
   }
 
   for (const sourceFile of ctx.sourceFiles) {
-    const from = findDomainFolder(sourceFile.fileName, ctx);
+    const from = parseDomainFile(sourceFile.fileName, ctx);
     if (from) {
       addDependencies(sourceFile, from);
     }
   }
-  return byContext;
+  return [...byParent.values()];
 }
 
 /** Folders that need each other are one group of concepts, or have something in the wrong place. */
 export const domainLoopsRule: CheckRule = (ctx) =>
-  [...findFolderDependencies(ctx)].flatMap(([context, dependencies]) =>
-    findDependencyLoops(dependencies).map(({ sourceFile, node, path }) => ({
+  findFolderDependencies(ctx).flatMap((dependencies) =>
+    findDependencyLoops(dependencies).map(({ sourceFile, node, path, context, parent }) => ({
       ...createDiagnostic(
         sourceFile,
         node,
         RULE_NAME,
-        `Folders in domain/ of "${context}" import each other in a loop: ${path.join(" → ")}.`,
+        `Folders in ${parent}/ of "${context}" import each other in a loop: ${path.join(" → ")}.`,
         "Let them depend on each other in one direction: move what both need to one of them or to another folder, or merge them.",
       ),
       failsFrom: FAILS_FROM,

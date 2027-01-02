@@ -8,10 +8,10 @@ export interface Dependency {
   readonly to: string;
 }
 
-export interface DependencyLoop extends Dependency {
+export type DependencyLoop<D extends Dependency = Dependency> = D & {
   /** The parts on the way from `from` back to itself, with both ends. */
   readonly path: readonly string[];
-}
+};
 
 /** The shortest way from one part to another, with both ends. */
 function findPath(
@@ -37,7 +37,9 @@ function findPath(
 }
 
 /** Finds the dependencies that lead back to where they start. */
-export function findDependencyLoops(dependencies: readonly Dependency[]): DependencyLoop[] {
+export function findDependencyLoops<D extends Dependency>(
+  dependencies: readonly D[],
+): DependencyLoop<D>[] {
   return dependencies.flatMap((dependency) => {
     const wayBack = findPath(dependency.to, dependency.from, dependencies);
     return wayBack ? [{ ...dependency, path: [dependency.from, ...wayBack] }] : [];

@@ -44,6 +44,8 @@ Each diagnostic has `file`, `rule`, `message`, and `fix`, plus an optional 1-bas
 | `global-roles` | [Roles](/docs/building-blocks/guards-and-ports#roles) are defined in `src/access/roles.ts`, and not in contexts. That file has no functions, classes, I/O, or settings | `globalRolesRule` |
 | `no-domain-io` | No I/O, clocks, timers, randomness, or packages in `domain/` and [`src/shared/`](/docs/building-blocks/layout#shared-code) | `domainPurityRule` |
 | `domain-loops` | The subfolders of a `domain/` do not import each other [in a loop](#domain-loops). Warns until version 1.0.0 | `domainLoopsRule` |
+| `domain-state` | `domain/` and `src/shared/` have [no variables that requests share](#domain-state). Warns until version 1.0.0. _(Unreleased)_ | `domainStateRule` |
+| `adapter-decisions` | Adapters do not [change the domain](#adapter-decisions). Warns until version 1.0.0. _(Unreleased)_ | `adapterDecisionsRule` |
 | `port-declaration` | `ports/` contains only [port declarations](#port-declaration) and types | `portDeclarationRule` |
 | `read-port-only` | Queries, guards, and pages use only `readPort()`s | `portUsageRule` |
 | `single-save` | At most one repository `.save()` call in the `run()` of a command or subscriber, and in each `run()`, `undo()`, and `onFailed()` of a [saga](/docs/building-blocks/sagas) | `portUsageRule` |
@@ -155,6 +157,34 @@ warning: src/contexts/ordering/domain/pricing/discount.ts:1:1 [domain-loops] Fol
 ```
 
 Folders that need each other are one group, so merge them, or move what both need to one of them or to another folder. Imports of types count too. Files directly in `domain/` and tests do not.
+
+The same goes for folders in a subfolder, such as `domain/game/button/` and `domain/game/round/`. _(Unreleased: version 0.2.0 only compares the folders directly in `domain/`.)_
+
+### `domain-state` _(Unreleased)_
+
+Rejected at the top level of files in `domain/` and `src/shared/`:
+
+- `let` and `var`, such as `let count = 0`.
+- Static fields of a class that are not `readonly`.
+
+They live as long as the process, so one request would change what the next one gets. Keep what changes in the state of an aggregate. Variables inside a function are fine.
+
+### `adapter-decisions` _(Unreleased)_
+
+An example replaces the adapters with the stubs in `given`. So nothing proves a rule that runs in an adapter:
+
+```text
+warning: src/contexts/quiz/adapters/room-buzzers.adapter.ts:12:3 [adapter-decisions] buzzer.buzz() changes the domain in an adapter, which no example runs.
+```
+
+Rejected in `adapters/`:
+
+- Calling an action of an aggregate.
+- Calling a method of a class in `domain/` that assigns to a field of `this`, or that calls a method that does.
+
+Load and save the aggregate through a [repository](/docs/building-blocks/guards-and-ports#repositories), and run the action in a command. Calling `rehydrate()`, derived functions, and methods that only read is allowed.
+
+The rule does not see every change of a class, such as `this.players.push(player)`. Aggregates have no such gaps.
 
 ### `port-declaration`
 

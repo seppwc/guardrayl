@@ -60,6 +60,20 @@ describe("domain-loops", () => {
     expect(loops).toHaveLength(2);
   });
 
+  it("finds a loop between folders at any depth, and names the folder that they are in", () => {
+    const projectDir = createProject({
+      "party/domain/game/button/button.ts": 'import "../round/round.ts";',
+      "party/domain/game/round/round.ts": 'import "../button/button.ts";',
+    });
+
+    const diagnostics = checkProject(projectDir);
+
+    expect(diagnostics.map(({ message }) => message).sort()).toEqual([
+      'Folders in domain/game/ of "party" import each other in a loop: button → round → button.',
+      'Folders in domain/game/ of "party" import each other in a loop: round → button → round.',
+    ]);
+  });
+
   it("reports each folder once, however many files import the other", () => {
     const loops = check({
       "ordering/domain/orders/order.ts": 'import "../pricing/discount.ts";',
@@ -84,6 +98,22 @@ describe("domain-loops", () => {
       {
         "ordering/domain/orders/order.ts": 'import "./line.ts";',
         "ordering/domain/orders/line.ts": 'import "./order.ts";',
+      },
+    ],
+    [
+      "folders with the same names in different folders",
+      {
+        "ordering/domain/cart/lines/line.ts": 'import "../pricing/price.ts";',
+        "ordering/domain/cart/pricing/price.ts": "export {};",
+        "ordering/domain/orders/lines/line.ts": "export {};",
+        "ordering/domain/orders/pricing/price.ts": 'import "../lines/line.ts";',
+      },
+    ],
+    [
+      "a folder and the files directly around it",
+      {
+        "ordering/domain/orders/order.ts": 'import "./lines/line.ts";',
+        "ordering/domain/orders/lines/line.ts": 'import "../order.ts";',
       },
     ],
     [
