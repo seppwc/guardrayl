@@ -1,7 +1,7 @@
 import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
 import { TicketOpened } from "../domain/ticket-events.ts";
-import { TicketFactory } from "../domain/ticket-factory.ts";
+import { NewTicket } from "../domain/ticket-factory.ts";
 import { Clock } from "../ports/clock.ts";
 import { NameLookup } from "../ports/name-lookup.ts";
 import { TicketIdGenerator } from "../ports/ticket-id-generator.ts";
@@ -21,7 +21,7 @@ export const openTicket = command({
   schema: {
     input: t.object({ subject: t.string().max(120), body: t.string().max(5000) }),
     output: t.object({ ticketId: t.id("ticket") }),
-    errors: TicketFactory.errors.pick("emptySubject", "emptyMessage"),
+    errors: NewTicket.errors.pick("emptySubject", "emptyMessage"),
   },
   uses: {
     clock: Clock,
@@ -30,11 +30,15 @@ export const openTicket = command({
     ticketRepository: TicketRepository.pick("save"),
   },
   async run({ input, actor, uses, ok }) {
-    const opened = TicketFactory.open(uses.ticketIdGenerator.next(), input.subject, {
-      authorId: actor.id,
-      authorName: await uses.nameLookup.nameOf(actor.id),
-      body: input.body,
-      sentAt: uses.clock.now(),
+    const opened = NewTicket.create({
+      id: uses.ticketIdGenerator.next(),
+      subject: input.subject,
+      message: {
+        authorId: actor.id,
+        authorName: await uses.nameLookup.nameOf(actor.id),
+        body: input.body,
+        sentAt: uses.clock.now(),
+      },
     });
     if (!opened.ok) return opened;
 

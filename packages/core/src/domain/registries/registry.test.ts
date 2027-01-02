@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { t, type Infer, type Schema } from "../../schema/t";
 import { aggregate } from "../aggregates/aggregate";
+import { factory } from "../factories/factory";
 import { strategy } from "../strategies/strategy";
 import { registry, RegistryValidationError } from "./registry";
 
@@ -72,10 +73,10 @@ describe("registry()", () => {
 
   it("rejects an empty list, and two strategies with the same name", () => {
     expect(() => registry("Empty", [] as never)).toThrow(
-      'Registry "Empty" needs at least one strategy.',
+      'Registry "Empty" needs at least one strategy or factory.',
     );
     expect(() => registry("Twice", [NoDiscount, NoDiscount])).toThrow(
-      'Registry "Twice" has more than one strategy named "none".',
+      'Registry "Twice" lists more than one "none".',
     );
   });
 
@@ -122,5 +123,58 @@ describe("registry()", () => {
     expectTypeOf(discount.decide).toEqualTypeOf<(input: { cents: number }) => number>();
     // @ts-expect-error a percentage needs its percent
     expect(() => Discounts.get({ kind: "percentage" })).toThrow(RegistryValidationError);
+  });
+
+  describe("with factories", () => {
+    const Membership = aggregate("Membership", {
+      state: t.object({ id: t.string(), daysLeft: t.int(), paid: t.boolean() }),
+      errors: {},
+      actions: {},
+    });
+    const TrialMembership = factory("trial", {
+      creates: Membership,
+      input: t.object({ id: t.string() }),
+      params: t.object({ days: t.int() }),
+      errors: { tooLong: t.void() },
+      create: ({ fail }, { id }, { days }) =>
+        days > 30 ? fail.tooLong() : { id, daysLeft: days, paid: false },
+    });
+    const PaidMembership = factory("paid", {
+      creates: Membership,
+      input: t.object({ id: t.string() }),
+      errors: {},
+      create: (_ctx, { id }) => ({ id, daysLeft: 365, paid: true }),
+    });
+    const Memberships = registry("Memberships", [TrialMembership, PaidMembership]);
+
+    it("gives the factory that is picked, with its parameters filled in", () => {
+      const trial = Memberships.get({ kind: "trial", days: 14 }).create({ id: "mem_1" });
+      const tooLong = Memberships.get({ kind: "trial", days: 31 }).create({ id: "mem_1" });
+      const paid = Memberships.get({ kind: "paid" }).create({ id: "mem_2" });
+
+      expect(trial.ok && trial.value.state).toEqual({ id: "mem_1", daysLeft: 14, paid: false });
+      expect(tooLong).toMatchObject({ ok: false, error: "tooLong" });
+      expect(paid.ok && paid.value.state.daysLeft).toBe(365);
+      expectTypeOf<Extract<typeof paid, { ok: false }>["error"]>().toEqualTypeOf<"tooLong">();
+    });
+
+    it("accepts only factories that create the same aggregate, and no strategies", () => {
+      const Invoice = aggregate("Invoice", {
+        state: t.object({ id: t.string() }),
+        errors: {},
+        actions: {},
+      });
+      const NewInvoice = factory("newInvoice", {
+        creates: Invoice,
+        input: t.object({ id: t.string() }),
+        errors: {},
+        create: (_ctx, { id }) => ({ id }),
+      });
+
+      // @ts-expect-error one repository cannot save both kinds
+      registry("Mixed", [PaidMembership, NewInvoice]);
+      // @ts-expect-error a strategy has no create()
+      registry("Mixed", [PaidMembership, NoDiscount]);
+    });
   });
 });

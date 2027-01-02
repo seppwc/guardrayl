@@ -344,7 +344,9 @@ Keep in mind:
 
 ## Factories
 
-`factory(name, config)` defines the ways to create aggregates. Use one when creation has its own rules, emits an event, or comes in several forms. The aggregate protects its state from then on, and does not know how it was made. `guardrayl new factory ordering/order` creates one for `Order`.
+> _(Unreleased)_ This describes `main`. In 0.2.0, one `factory()` lists every way to create in `methods`, which call `create.Order(state)`.
+
+`factory(name, config)` defines one way to create an aggregate. Use one when creation has its own rules, or emits an event. The aggregate protects its state from then on, and does not know how it was made. `guardrayl new factory ordering/order` creates one for `Order`.
 
 ```ts filename="src/contexts/payments/domain/payment.ts"
 import { aggregate, t } from "guardrayl";
@@ -368,8 +370,8 @@ export const BankPayment = aggregate("BankPayment", {
 });
 ```
 
-```ts filename="src/contexts/payments/domain/payment-factory.ts"
-import { event, factory, t, type Id } from "guardrayl";
+```ts filename="src/contexts/payments/domain/payment-factories.ts"
+import { event, factory, t } from "guardrayl";
 import { BankPayment, CardPayment } from "./payment.ts";
 
 export const PaymentStarted = event(
@@ -377,28 +379,36 @@ export const PaymentStarted = event(
   t.object({ paymentId: t.id("payment") }),
 );
 
-export const PaymentFactory = factory("PaymentFactory", {
-  creates: { CardPayment, BankPayment },
+export const NewCardPayment = factory("newCardPayment", {
+  creates: CardPayment,
+  input: t.object({ id: t.id("payment"), last4: t.string() }),
+  errors: {},
+  create({ emit }, { id, last4 }) {
+    emit(PaymentStarted.create({ paymentId: id }));
+    return { id, last4, status: "pending" };
+  },
+});
+
+export const NewBankPayment = factory("newBankPayment", {
+  creates: BankPayment,
+  input: t.object({ id: t.id("payment"), iban: t.string() }),
   errors: { emptyIban: t.void() },
-  methods: {
-    byCard({ create, emit }, id: Id<"payment">, last4: string) {
-      emit(PaymentStarted.create({ paymentId: id }));
-      return create.CardPayment({ id, last4, status: "pending" });
-    },
-    byBank({ create, fail, emit }, id: Id<"payment">, iban: string) {
-      if (iban === "") return fail.emptyIban();
-      emit(PaymentStarted.create({ paymentId: id }));
-      return create.BankPayment({ id, iban, status: "pending" });
-    },
+  create({ fail, emit }, { id, iban }) {
+    if (iban === "") return fail.emptyIban();
+    emit(PaymentStarted.create({ paymentId: id }));
+    return { id, iban, status: "pending" };
   },
 });
 ```
 
 ```ts
 import type { Id } from "guardrayl";
-import { PaymentFactory } from "../contexts/payments/domain/payment-factory.ts";
+import { NewBankPayment } from "../contexts/payments/domain/payment-factories.ts";
 
-const started = PaymentFactory.byBank("pay_1" as Id<"payment">, "NL91ABNA0417164300");
+const started = NewBankPayment.create({
+  id: "pay_1" as Id<"payment">,
+  iban: "NL91ABNA0417164300",
+});
 if (started.ok) {
   started.value.state.iban; // "NL91ABNA0417164300"
 } else {
@@ -408,24 +418,23 @@ if (started.ok) {
 
 | Field | Required | Description |
 | --- | --- | --- |
-| `creates` | Yes | The aggregates that the methods may create |
+| `creates` | Yes | The aggregate that it creates |
+| `input` | Yes | Schema for what it creates the aggregate from |
+| `params` | No | What only this factory needs, if a [registry](#registries-unreleased) picks it. `create()` takes it as its second argument |
 | `errors` | Yes | Map of error name to payload schema; use `{}` for none |
-| `methods` | Yes | Functions that take a context, then any arguments |
+| `create` | Yes | A function that takes a context, the input, and the parameters, and returns the first state of the aggregate or a failure |
 
-The method context contains:
+The context contains:
 
-- `create`: the `create()` of each aggregate, as `create.CardPayment(state)`. You must `return` what it gives you.
 - `fail`: builds a typed failure, as in an action.
 - `emit(event)`: adds an event to the new aggregate. It is dispatched once the aggregate is saved.
 
 Keep in mind:
 
-- A method returns `{ ok: true, value }` with the new aggregate, or the failure. In a command, write `if (!started.ok) return started;` and save `started.value`.
-- A broken invariant of the aggregate still throws. Use an error for anything a caller can cause.
-- Each method creates one kind of aggregate, which [`single-create`](/docs/tools/architecture-rules#rules) checks. A repository saves one kind, so a second would be lost.
-- Pass times and generated IDs in as arguments, as everywhere in `domain/`.
-- `PaymentFactory.errors.pick(...names)` reuses its errors in an operation.
-- Methods cannot be named `name` or `errors`.
+- `create()` returns `{ ok: true, value }` with the new aggregate, or the failure. In a command, write `if (!started.ok) return started;` and save `started.value`.
+- Input that does not match its schema throws `FactoryValidationError`, and a broken invariant of the aggregate throws too. Use an error for anything a caller can cause.
+- Pass times and generated IDs in, as everywhere in `domain/`.
+- `NewBankPayment.errors.pick(...names)` reuses its errors in an operation.
 - When an aggregate has a factory, [`use-factory`](/docs/tools/architecture-rules#rules) rejects its `create()` in the `run()` of a command or subscriber. You can still use it in `examples`.
 
 ## Strategies
@@ -474,11 +483,28 @@ FreeAbove.decide({ total }, { fromCents: 5000 }).amountCents; // 0
 
 In *Domain-Driven Design*, Eric Evans calls this pattern Policy.
 
+If a function should work with any of the strategies, let it take one as an argument. It then does not depend on the strategy that it gets, and a test can pass a stand-in:
+
+```ts filename="src/contexts/ordering/domain/total-with-shipping.ts"
+import type { Infer } from "guardrayl";
+import type { Money } from "./money.ts";
+
+type Price = Infer<typeof Money>;
+
+interface ShippingCost {
+  decide(order: { total: Price }): Price;
+}
+
+export function totalWithShipping(total: Price, shippingCost: ShippingCost): number {
+  return total.amountCents + shippingCost.decide({ total }).amountCents;
+}
+```
+
 ## Registries _(Unreleased)_
 
 > Available on `main`; not yet included in the latest published release.
 
-Often the choice between strategies is stored, or a user makes it. Stored data can hold a name, but not a strategy. `registry(name, strategies)` lists the strategies that can be picked, and `get()` gives you the one for a name:
+Often the choice between strategies is stored, or a user makes it. Stored data can hold a name, but not a strategy. `registry(name, strategies)` lists the ones that can be picked, and `get()` gives you the one for a name:
 
 ```ts filename="src/contexts/ordering/domain/shipping-plans.ts"
 import { registry } from "guardrayl";
@@ -524,6 +550,7 @@ shippingPlan.decide({ total: { amountCents: 6000, currency: "EUR" } }).amountCen
 | `choice` | Schema for `{ kind, ...params }` |
 | `name` | The name you passed |
 
+- Factories can be picked too, if they create the same aggregate from the same input: `Memberships.get({ kind: "trial", days: 14 }).create({ id })`. Each can fail in its own ways.
 - If the code already knows which strategy it needs, call that strategy. You do not need a registry.
 - TypeScript rejects a strategy with another input or output than the first one in the list.
 - `get()` throws `RegistryValidationError` if no strategy has that name, or if a parameter is invalid.

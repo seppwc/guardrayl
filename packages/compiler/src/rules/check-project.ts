@@ -17,7 +17,6 @@ import { contextLayoutRule } from "./context-layout";
 import { definitionLocationRule } from "./definition-location";
 import { domainLoopsRule } from "./domain-loops";
 import { domainPurityRule } from "./domain-purity";
-import { singleCreateRule } from "./factories/single-create";
 import { useFactoryRule } from "./factories/use-factory";
 import { globalRolesRule } from "./global-roles";
 import { importPathsRule } from "./import-paths";
@@ -42,7 +41,6 @@ export { contextLayoutRule } from "./context-layout";
 export { definitionLocationRule } from "./definition-location";
 export { domainLoopsRule } from "./domain-loops";
 export { domainPurityRule } from "./domain-purity";
-export { singleCreateRule } from "./factories/single-create";
 export { useFactoryRule } from "./factories/use-factory";
 export { globalRolesRule } from "./global-roles";
 export { importPathsRule } from "./import-paths";
@@ -88,7 +86,6 @@ export const DEFAULT_CHECK_RULES: readonly CheckRule[] = Object.freeze([
   actionResultRule,
   noRehydrateRule,
   useFactoryRule,
-  singleCreateRule,
   sagaStepsRule,
   thinRunRule,
   operationRulesRule,

@@ -71,14 +71,16 @@ Something with its own identity that exists only inside an aggregate, such as a 
 
 ### Factory
 
-The ways to create an aggregate, with the rules that apply only then. A new ticket needs a subject, and staff want to hear about it:
+One way to create an aggregate, with the rules that apply only then. A new ticket needs a subject, and staff want to hear about it:
+
+> _(Unreleased)_ `factory()` has this form on `main`. The latest published release, 0.2.0, still uses [`methods`](/docs/building-blocks/domain#factories).
 
 ```ts
 // tickets/domain/ticket-factory.ts, with fewer fields
-open({ create, fail, emit }, id: Id<"ticket">, subject: string) {
+create({ fail, emit }, { id, subject }) {
   if (subject.trim() === "") return fail.emptySubject();
   emit(TicketOpened.create({ ticketId: id, subject }));
-  return create.Ticket({ id, subject, status: "open" });
+  return { id, subject, status: "open" };
 }
 ```
 
@@ -244,7 +246,7 @@ POST /rpc/tickets.openTicket
   1. access          Who is calling, and do they have the role?      401, 403
   2. input           Does the input match the schema?                400
   3. guard           If there is one: is this caller allowed to?     401, 403, 404
-  4. run             TicketFactory.open() applies the rule           422
+  4. run             NewTicket.create() applies the rule            422
   5. save            The repository's adapter stores the ticket      409
   6. subscribers     alertStaff hears TicketOpened
   7. response        { "ok": true, "data": { "ticketId": "tkt_..." } }

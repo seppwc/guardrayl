@@ -14,7 +14,7 @@ import {
   subscriber,
   t,
 } from "guardrayl";
-import { Order, OrderFactory, Placed } from "./domain.ts";
+import { NewOrder, Order, Placed } from "./domain.ts";
 import { canSee, Clock, findSchema, Mail, Ordering, Orders, roles } from "./ports.ts";
 export const place = command({
   access: roles.any("staff"),
@@ -39,7 +39,7 @@ export const start = command({
   schema: {
     input: t.object({}),
     output: t.object({}),
-    errors: OrderFactory.errors.pick("noLines"),
+    errors: NewOrder.errors.pick("noLines"),
   },
   uses: {},
   run: async ({ ok }) => ok({}),

@@ -39,10 +39,16 @@ export type {
   AggregateInstance,
   DerivedContext,
 } from "./domain/aggregates/aggregate-types";
-export { factory } from "./domain/factories/factory";
+export {
+  factory,
+  FactoryValidationError,
+  type FactoryDefinition,
+} from "./domain/factories/factory";
 export {
   registry,
   RegistryValidationError,
+  type PickedFactory,
+  type PickedStrategy,
   type RegistryDefinition,
 } from "./domain/registries/registry";
 export {

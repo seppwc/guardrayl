@@ -17,9 +17,9 @@ Core runtime and framework primitives for Guardrayl.
 - `event(name, schema)` — typed domain events with `create` and `parse`
 - `aggregate(name, { state, errors, invariants?, derived?, actions })` — aggregates, whose state has an `id`, with `create` and `rehydrate`. Only actions, called as `order.place()`, change the state of an instance, and they return a `Result`. `derived` functions, called as `order.canBeCancelled()`, answer questions about it
 - `entity(name, schema, methods?)` — things with an `id` inside an aggregate, with `create`, `find`, `replace`, and `remove`, and a `list` schema that rejects duplicates
-- `factory(name, { creates, errors, methods })` — the ways to create aggregates, called as `OrderFactory.fromCart(...)`. Methods can fail and emit events
+- `factory(name, { creates, input, params?, errors, create })` — one way to create an aggregate, called as `OrderFromCart.create({ id, lines })`. It can fail and emit events. _(Unreleased in this form: 0.2.0 takes `methods`)_
 - `strategy(name, { input, output, params?, decide })` — one way to make a decision, called as `FreeAbove.decide(order, { fromCents: 5000 })`. _(Unreleased in this form: 0.2.0 takes `variants`)_
-- `registry(name, strategies)` _(Unreleased)_ — picks one of several strategies by stored name, as in `ShippingPlans.get(customer.state.shipping).decide(order)`. Its `choice` is the schema to store
+- `registry(name, strategies)` _(Unreleased)_ — picks one of several strategies or factories by stored name, as in `ShippingPlans.get(customer.state.shipping).decide(order)`. Its `choice` is the schema to store
 
 ### Application & Ports
 

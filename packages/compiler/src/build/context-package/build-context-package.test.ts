@@ -47,15 +47,14 @@ const INVOICE_SOURCE = `
       },
     },
   });
-  export const InvoiceFactory = factory("InvoiceFactory", {
-    creates: { Invoice },
+  export const DraftInvoice = factory("draftInvoice", {
+    creates: Invoice,
+    input: t.object({ id: t.string() }),
     errors: { emptyId: t.void() },
-    methods: {
-      draft({ create, fail }, id: string) {
-        if (id === "") return fail.emptyId();
-        const price = { cents: 1 };
-        return create.Invoice({ id, total: price, line: { id, price } });
-      },
+    create({ fail }, { id }) {
+      if (id === "") return fail.emptyId();
+      const price = { cents: 1 };
+      return { id, total: price, line: { id, price } };
     },
   });
 `;

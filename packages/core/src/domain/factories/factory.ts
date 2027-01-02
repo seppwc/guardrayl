@@ -1,135 +1,154 @@
+import { t, type Infer, type PlainData, type Schema, type ValidationIssue } from "../../schema/t";
 import type { AggregateInstance } from "../aggregates/aggregate-types";
 import { recordEvents } from "../aggregates/pending-events";
 import type { DomainEvent } from "../events/event";
 import { deepFreeze } from "../freeze";
+import type { CallWithParams, NoParams } from "../params";
 import { createPickableErrors, type DeclaredErrors } from "../results/declared-errors";
-import { createFail, type ErrorSchemas, type Fail } from "../results/failures";
-import { isErr, ok, type Err, type Ok, type Result } from "../results/result";
+import { createFail, describeIssues, type ErrorSchemas, type Fail } from "../results/failures";
+import { isErr, ok, type Err, type Ok } from "../results/result";
 
-/** The part of an aggregate definition that a factory uses. */
-interface CreatableAggregate {
-  create(input: never): AggregateInstance<unknown>;
+type FactorySubject = "input" | "params";
+
+export class FactoryValidationError extends Error {
+  readonly factoryName: string;
+  readonly issues: readonly ValidationIssue[];
+
+  constructor(factoryName: string, subject: FactorySubject, issues: readonly ValidationIssue[]) {
+    super(`Invalid ${subject} of ${factoryName}: ${describeIssues(issues)}`);
+    this.name = "FactoryValidationError";
+    this.factoryName = factoryName;
+    this.issues = issues;
+  }
 }
 
-type CreatableAggregates = Record<string, CreatableAggregate>;
+/** The part of an aggregate definition that a factory uses. */
+interface CreatableAggregate<State, Instance extends AggregateInstance<unknown>> {
+  readonly state: Schema<State>;
+  create(input: PlainData<State>): Instance;
+}
 
-type CreateFunctions<Aggregates extends CreatableAggregates> = {
-  readonly [K in keyof Aggregates]: Aggregates[K]["create"];
-};
-
-export interface FactoryMethodContext<
-  Aggregates extends CreatableAggregates,
-  Errors extends ErrorSchemas,
-> {
-  /** `create()` of each aggregate in `creates`, as `create.Order(state)`. */
-  readonly create: CreateFunctions<Aggregates>;
+export interface FactoryContext<Errors extends ErrorSchemas> {
   readonly fail: Fail<Errors>;
   /** Adds an event to the new aggregate, which is dispatched once it is saved. */
   emit(event: DomainEvent): void;
 }
 
-export type FactoryMethodFn<
-  Aggregates extends CreatableAggregates,
-  Errors extends ErrorSchemas,
-  Args extends unknown[] = unknown[],
-> = (
-  ctx: FactoryMethodContext<Aggregates, Errors>,
-  ...args: Args
-) => AggregateInstance<unknown> | Err<Extract<keyof Errors, string>, unknown>;
+type FactoryOutcome<State, Errors extends ErrorSchemas> =
+  | PlainData<State>
+  | Err<Extract<keyof Errors, string>, unknown>;
 
-type BoundFactoryMethod<Fn> = Fn extends (ctx: never, ...args: infer Args) => infer R
-  ? (...args: Args) => Ok<Exclude<R, Err>> | Extract<R, Err>
-  : never;
+/** What `factory()` infers the failures from. `FactoryConfig` checks the arguments. */
+type CreateFn<State, Errors extends ErrorSchemas> = (
+  ctx: never,
+  input: never,
+  params: never,
+) => FactoryOutcome<State, Errors>;
+
+type FactoryResult<Instance, Create extends CreateFn<unknown, ErrorSchemas>> =
+  | Ok<Instance>
+  | Extract<ReturnType<Create>, Err>;
 
 export interface FactoryConfig<
-  Aggregates extends CreatableAggregates,
+  State,
+  Instance extends AggregateInstance<unknown>,
+  InputSchema extends Schema<unknown>,
   Errors extends ErrorSchemas,
-  Methods extends Record<string, FactoryMethodFn<Aggregates, Errors, never[]>>,
+  Params extends object,
+  Create extends CreateFn<State, Errors>,
 > {
-  /** The aggregates that the methods may create. */
-  readonly creates: Aggregates;
+  /** The aggregate that it creates. */
+  readonly creates: CreatableAggregate<State, Instance>;
+  /** What it creates the aggregate from. Factories that can replace each other have the same one. */
+  readonly input: InputSchema;
+  /** What only this factory needs, as a `t.object()`. */
+  readonly params?: Schema<Params>;
   /** Error name to payload schema; `{}` for none. */
   readonly errors: Errors;
-  /** Each returns a new aggregate, or `fail.<errorName>(payload)`. */
-  readonly methods: Methods;
+  /** Returns the first state of the aggregate, or `fail.<errorName>(payload)`. */
+  readonly create: Create &
+    ((
+      ctx: FactoryContext<Errors>,
+      input: Readonly<Infer<InputSchema>>,
+      params: Readonly<Params>,
+    ) => FactoryOutcome<State, Errors>);
 }
 
-export type FactoryDefinition<Name extends string, Errors extends ErrorSchemas, Methods> = {
+export interface FactoryDefinition<
+  Name extends string,
+  Input,
+  Errors extends ErrorSchemas,
+  Params,
+  Result,
+> {
   readonly name: Name;
+  readonly params: Schema<Params>;
   readonly errors: DeclaredErrors<Errors>;
-} & { readonly [K in keyof Methods]: BoundFactoryMethod<Methods[K]> };
-
-const RESERVED_METHOD_NAMES = new Set(["name", "errors"]);
+  /** Gives a new aggregate that is not saved yet, or a failure. */
+  readonly create: CallWithParams<Input, Params, Result>;
+}
 
 /**
- * Defines the ways to create one or more aggregates, with the rules that apply
- * only then. Call its methods as `OrderFactory.fromCart(id, cart)`. The aggregate
- * still checks its own state, and does not know about the factory.
+ * Defines one way to create an aggregate, with the rules that apply only then.
+ * Call it as `OrderFromCart.create({ id, lines })`. The aggregate still checks its
+ * own state, and does not know about the factory. To pick one of several while the
+ * app runs, put them in a `registry()`.
  */
 export function factory<
   const Name extends string,
-  Aggregates extends CreatableAggregates,
+  State,
+  Instance extends AggregateInstance<unknown>,
+  InputSchema extends Schema<unknown>,
   Errors extends ErrorSchemas,
-  Methods extends Record<string, FactoryMethodFn<Aggregates, Errors, never[]>>,
+  Create extends CreateFn<State, Errors>,
+  Params extends object = NoParams,
 >(
   name: Name,
-  config: FactoryConfig<Aggregates, Errors, Methods>,
-): FactoryDefinition<Name, Errors, Methods> {
+  config: FactoryConfig<State, Instance, InputSchema, Errors, Params, Create>,
+): FactoryDefinition<
+  Name,
+  Infer<InputSchema>,
+  Errors,
+  Params,
+  FactoryResult<Instance, Create>
+> {
+  type Input = Infer<InputSchema>;
+  type Result = FactoryResult<Instance, Create>;
+
   const errors = createPickableErrors(`Factory "${name}"`, config.errors);
   const fail = createFail<Errors>(config.errors);
+  const paramsSchema = config.params ?? (t.object({}) as unknown as Schema<Params>);
 
-  function runMethod(
-    methodName: string,
-    method: FactoryMethodFn<Aggregates, Errors>,
-    args: unknown[],
-  ): Result<object> {
-    const created = new Set<unknown>();
-    const emitted: DomainEvent[] = [];
-    const create = Object.fromEntries(
-      Object.entries(config.creates).map(([aggregateName, aggregate]) => [
-        aggregateName,
-        (state: never) => {
-          const instance = aggregate.create(state);
-          created.add(instance);
-          return instance;
-        },
-      ]),
-    ) as CreateFunctions<Aggregates>;
-
-    const outcome = method(
-      {
-        create,
-        fail,
-        emit: (domainEvent) => {
-          emitted.push(deepFreeze(domainEvent));
-        },
-      },
-      ...args,
-    );
-    if (isErr(outcome)) {
-      return outcome;
+  function validate<T>(schema: Schema<unknown>, subject: FactorySubject, data: unknown): T {
+    const parsed = schema.parse(data);
+    if (!parsed.ok) {
+      throw new FactoryValidationError(name, subject, parsed.issues);
     }
-    if (!created.has(outcome)) {
-      throw new Error(
-        `Factory "${name}" method "${methodName}" must return a failure, or an aggregate that it made with "create".`,
-      );
-    }
-    recordEvents(outcome, emitted);
-    return ok(outcome);
+    return deepFreeze(parsed.value) as T;
   }
 
-  const boundMethods = Object.entries(config.methods).map(([methodName, method]) => {
-    if (RESERVED_METHOD_NAMES.has(methodName)) {
-      throw new Error(`Factory "${name}" cannot define reserved method "${methodName}"`);
+  function create(input: PlainData<Input>, params: unknown = {}): Result {
+    const emitted: DomainEvent[] = [];
+    const emit = (domainEvent: DomainEvent) => {
+      emitted.push(deepFreeze(domainEvent));
+    };
+    const outcome = config.create(
+      { fail, emit },
+      validate<Input>(config.input, "input", input),
+      validate<Params>(paramsSchema, "params", params),
+    );
+    if (isErr(outcome)) {
+      return outcome as Result;
     }
-    const bound = (...args: unknown[]) =>
-      runMethod(methodName, method as FactoryMethodFn<Aggregates, Errors>, args);
-    return [methodName, bound] as const;
-  });
+    const instance = config.creates.create(outcome as PlainData<State>);
+    recordEvents(instance, emitted);
+    return ok(instance) as Result;
+  }
 
   return Object.freeze({
-    ...Object.fromEntries(boundMethods),
     name,
+    params: paramsSchema,
     errors,
-  }) as unknown as FactoryDefinition<Name, Errors, Methods>;
+    create: create as CallWithParams<Input, Params, Result>,
+  });
 }

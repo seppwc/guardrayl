@@ -1,7 +1,7 @@
 import { aggregate, t, type Infer } from "guardrayl";
 import { TicketAnswered } from "./ticket-events.ts";
 
-const MessageSchema = t.object({
+export const MessageSchema = t.object({
   authorId: t.string(),
   authorName: t.string(),
   body: t.string(),

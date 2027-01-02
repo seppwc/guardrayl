@@ -27,7 +27,7 @@ export const TicketLookup = readPort<{
 
 **What it costs:** you often have two ports for one table.
 
-## A factory method creates one kind of thing
+## A factory creates one kind of thing
 
 A classic factory hides which type you get. You pass it a type, and it chooses:
 
@@ -38,16 +38,16 @@ const payment = PaymentFactory.create("bank", id, iban);
 
 This helps when the caller does not care about the type. Here it does: a repository saves one kind of aggregate, so the caller must know which one it got. The arguments are a problem too. A card needs its last four digits and a bank transfer needs an IBAN, so one `create()` has to describe both, and gets harder to read with every type you add.
 
-In Guardrayl, each way to create something has [its own method](/docs/building-blocks/domain#factories):
+In Guardrayl, each way to create something is [its own factory](/docs/building-blocks/domain#factories):
 
 ```ts
-const byCard = PaymentFactory.byCard(id, "4242");
-const byBank = PaymentFactory.byBank(id, "NL91ABNA0417164300");
+const byCard = NewCardPayment.create({ id, last4: "4242" });
+const byBank = NewBankPayment.create({ id, iban: "NL91ABNA0417164300" });
 ```
 
-**What you gain:** the names say how a payment can start, and TypeScript checks the arguments of each one. You also know which repository saves the result.
+**What you gain:** the names say how a payment can start, and TypeScript checks the input of each one. You also know which repository saves the result.
 
-**What it costs:** if the type comes from user input, your command has to choose the method.
+**What it costs:** if the type comes from user input, your command has to choose the factory. If every factory creates the same type, a [registry](/docs/building-blocks/domain#registries-unreleased) can choose it for you.
 
 If the type of object is the same and only a calculation differs, you do not need a factory. That is a [strategy](/docs/building-blocks/domain#strategies), and strategies that replace each other do take the same input.
 
