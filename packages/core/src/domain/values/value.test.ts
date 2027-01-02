@@ -6,6 +6,20 @@ import type { Err } from "../results/result";
 import { ValueValidationError, value } from "./value";
 
 describe("value()", () => {
+  it("lets a method return several values with their methods", () => {
+    const Cents = value("Cents", t.object({ amount: t.int() }), {
+      half: ({ value: cents, create }) => [
+        create({ amount: Math.ceil(cents.amount / 2) }),
+        create({ amount: Math.floor(cents.amount / 2) }),
+      ],
+    });
+
+    const [larger, smaller] = Cents.create({ amount: 5 }).half();
+
+    expect(larger?.amount).toBe(3);
+    expect(smaller?.half()[0]?.amount).toBe(1);
+  });
+
   it("creates immutable value objects validated against schema", () => {
     const Money = value(
       "Money",

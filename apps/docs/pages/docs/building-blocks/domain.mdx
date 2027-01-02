@@ -65,7 +65,7 @@ Keep in mind:
 
 - Compare two values with `price.equals(total)`, not `===`. Every value that is an object has it, and it is `true` if the data is the same. To compare in another way, write a method named `equals` that takes the same data and returns a boolean. A value that contains this one then uses it too. Values that are only a string or a number are compared with `===`.
 - A value never changes. A method that needs a different one returns `create({ ...value, ... })`.
-- Methods may return anything else too, such as a boolean.
+- Methods may return anything else too, such as a boolean, or several values in an array or object.
 - A method cannot call another one of the same value. Move what both need to a function in the same file.
 - A value definition is a schema, so `t.object({ total: Money })` works, and the parsed `total` has the methods.
 - Wherever data is validated, such as `create()`, `ok()`, and `examples`, you can pass plain data instead of a value. Port stubs in `given` are not validated, so use `Money.create()` there.
@@ -323,7 +323,7 @@ export const Cart = aggregate("Cart", {
 | `create(input)` | Returns the frozen entity, or throws `EntityValidationError` |
 | `list` | Schema for an array of these entities. Rejects two with the same `id` |
 | `find(entities, id)` | The entity with that `id`, or `undefined` |
-| `replace(entities, entity)` | A new array, with `entity` in the place of the one that has its `id` |
+| `replace(entities, ...replacements)` | A new array, with each replacement in the place of the entity that has its `id` |
 | `remove(entities, id)` | A new array without the entity that has that `id` |
 | `parse(input)`, `refine(...)`, `toIr()`, `name`, `schema` | As for [value objects](#value-objects) |
 
@@ -337,6 +337,8 @@ Keep in mind:
 - An entity never changes in place. `line.changeQuantity(3)` returns a new one, and nothing happens until an action puts it in the next state.
 - Only the aggregate has actions, so only it can `fail` or `emit`. Check what a caller can get wrong before you call a method that would throw.
 - `replace()` and `remove()` throw if no entity has that `id`. Call `find()` first, and return a failure.
+- If one action changes several entities, replace them together: `Account.replace(state.accounts, from, to)`. _(Unreleased: version 0.2.0 takes one at a time.)_
+- A method can return the changed entity together with something else, such as `return { account: update({ cents }), taken }`. _(Unreleased: in version 0.2.0, TypeScript does not know the fields and methods of an entity in there.)_
 - Add one with `[...state.lines, line]`. Pass its `id` in as an argument.
 - An entity is stored with its aggregate, and has no repository. If something has to be loaded or changed on its own, make it an aggregate. To also [change many of them at once](/docs/tutorials/bulk-changes), make another aggregate with a list.
 
@@ -481,8 +483,8 @@ ShippingCost.use(customer.state.shipping, { total }).amountCents; // 0
 | Member | Behavior |
 | --- | --- |
 | `<variant>(input)` | Runs that variant |
-| `use(variantName, input)` | Runs the variant with that name, and throws if there is none |
-| `variant` | Schema for the name of a variant |
+| `use(variant, input)` | Runs the variant that `variant` picks, and throws if there is none |
+| `variant` | Schema for what picks a variant: its name, or an object if the strategy has [parameters](#parameters-of-a-variant) |
 | `name` | The name you passed |
 
 - The input and output are validated. If one does not match its schema, the call throws `StrategyValidationError`.
@@ -492,6 +494,43 @@ ShippingCost.use(customer.state.shipping, { total }).amountCents; // 0
 - If the variants call outside services, such as two payment providers, write a [port](/docs/building-blocks/guards-and-ports) with an adapter for each instead.
 
 In *Domain-Driven Design*, Eric Evans calls this pattern Policy.
+
+### Parameters of a variant _(Unreleased)_
+
+> Available on `main`; not yet included in the latest published release.
+
+`input` is what every variant needs. If only some variants need something, such as the percentage of a discount, list it in `params` under the name of the variant. It gets them as its second argument:
+
+```ts filename="src/contexts/ordering/domain/discount.ts"
+import { strategy, t } from "guardrayl";
+
+export const Discount = strategy("Discount", {
+  input: t.object({ totalCents: t.int().min(0) }),
+  output: t.int().min(0),
+  params: {
+    percentage: t.object({ percent: t.int().min(1).max(100) }),
+  },
+  variants: {
+    percentage: ({ totalCents }, { percent }) =>
+      Math.round((totalCents * (100 - percent)) / 100),
+    none: ({ totalCents }) => totalCents,
+  },
+});
+```
+
+A name alone does not say which percentage, so `use()` and the `variant` schema then take an object, with the name as `kind`. That keeps a stored variant together with its parameters:
+
+```ts
+import { Discount } from "../contexts/ordering/domain/discount.ts";
+
+Discount.use({ kind: "percentage", percent: 10 }, { totalCents: 900 }); // 810
+Discount.use({ kind: "none" }, { totalCents: 900 }); // 900
+Discount.percentage({ totalCents: 900 }, { percent: 10 }); // 810
+```
+
+- The parameters are validated too, and TypeScript requires those of the variant that you pick.
+- Each needs a `t.object()` schema, without a field named `kind`.
+- Adding the first `params` to a strategy changes what its `variant` accepts from a name to an object. Update the names that are already stored.
 
 ## Which one do I need?
 

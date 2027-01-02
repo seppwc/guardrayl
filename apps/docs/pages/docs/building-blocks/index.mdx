@@ -32,7 +32,7 @@ Expected business failures are returned as values. These classes signal invalid 
 | `EntityValidationError` | `Entity.create()` or `update()` receives invalid data | `entityName`, `issues` |
 | `EventValidationError` | `Event.create()` receives an invalid payload | `eventName`, `issues` |
 | `AggregateValidationError` | State, an invariant, or a version is invalid | `aggregateName`, `issues` |
-| `StrategyValidationError` | The input or output of a strategy is invalid | `strategyName`, `issues` |
+| `StrategyValidationError` | The input, the output, or a parameter of a strategy is invalid | `strategyName`, `issues` |
 | `RepositoryConflictError` | A bound `save()` reports a conflict | `repositoryName` |
 | `TemplateError` | A template is malformed or unsafe | None |
 

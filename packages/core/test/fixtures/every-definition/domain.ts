@@ -24,6 +24,7 @@ export const Line = entity(
   {
     isFree: ({ entity: line }) => line.price.cents === 0,
     rename: ({ update }, note: string) => update({ note }),
+    clearNote: ({ entity: line, update }) => ({ line: update({ note: "" }), note: line.note }),
   },
 );
 export const Placed = event("Placed", t.object({ orderId: t.id("order"), at: t.date() }));
@@ -63,6 +64,12 @@ export const Shipping = strategy("Shipping", {
     flat: () => Money.create({ cents: 500, currency: "EUR" }),
     heavy: ({ weight }) => Money.create({ cents: Math.round(weight), currency: "EUR" }),
   },
+});
+export const Discount = strategy("Discount", {
+  input: t.object({ cents: t.int() }),
+  output: t.int(),
+  params: { fixed: t.object({ off: t.int() }) },
+  variants: { fixed: ({ cents }, { off }) => cents - off, none: ({ cents }) => cents },
 });
 export function findNone(count: number, fail: Fail<{ none: ReturnType<typeof t.void> }>) {
   return count === 0 ? fail.none() : null;

@@ -49,6 +49,45 @@ describe("entity()", () => {
     expect(() => line.changeQuantity(11)).toThrow("Invalid OrderLine: At most 10 pieces.");
   });
 
+  it("replaces several entities at once, and keeps the order", () => {
+    const first = OrderLine.create({ id: "lin_1", priceCents: 250, quantity: 1 });
+    const second = OrderLine.create({ id: "lin_2", priceCents: 100, quantity: 1 });
+
+    const lines = OrderLine.replace(
+      [first, second],
+      second.changeQuantity(2),
+      first.changeQuantity(5),
+    );
+
+    expect(lines.map(({ id, quantity }) => [id, quantity])).toEqual([
+      ["lin_1", 5],
+      ["lin_2", 2],
+    ]);
+  });
+
+  it("does not replace the same entity twice, because one change would be lost", () => {
+    const line = OrderLine.create({ id: "lin_1", priceCents: 250, quantity: 1 });
+
+    expect(() =>
+      OrderLine.replace([line], line.changeQuantity(2), line.changeQuantity(3)),
+    ).toThrow('Cannot replace the OrderLine with id "lin_1" twice.');
+  });
+
+  it("lets a method return the changed entity together with something else", () => {
+    const Account = entity("Account", t.object({ id: t.string(), cents: t.int().min(0) }), {
+      withdraw({ entity: account, update }, cents: number) {
+        const taken = Math.min(cents, account.cents);
+        return { account: update({ cents: account.cents - taken }), taken };
+      },
+    });
+
+    const { account, taken } = Account.create({ id: "acc_1", cents: 300 }).withdraw(500);
+
+    expectTypeOf(taken).toEqualTypeOf<number>();
+    expect(taken).toBe(300);
+    expect(account.withdraw(1).account.cents).toBe(0);
+  });
+
   it("finds, replaces, and removes by id without changing the list", () => {
     const first = OrderLine.create({ id: "lin_1", priceCents: 250, quantity: 1 });
     const second = OrderLine.create({ id: "lin_2", priceCents: 100, quantity: 1 });

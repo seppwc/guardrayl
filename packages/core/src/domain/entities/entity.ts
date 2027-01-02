@@ -7,6 +7,7 @@ import {
   type ValidationResult,
 } from "../../schema/t";
 import type { TypeIr } from "../../schema/type-ir";
+import type { MethodResult } from "../values/method-result";
 import {
   assertMethods,
   buildValueDefinition,
@@ -55,7 +56,7 @@ type BoundEntityMethod<T extends EntityState, Methods, Fn> = Fn extends (
   ctx: EntityMethodContext<T>,
   ...args: infer Args
 ) => infer R
-  ? (...args: Args) => R extends UpdatedEntity ? EntityInstance<T, Methods> : R
+  ? (...args: Args) => MethodResult<R, UpdatedEntity, EntityInstance<T, Methods>>
   : never;
 
 /** Immutable data with an `id`, and the methods of its definition. */
@@ -79,10 +80,10 @@ export interface EntityDefinition<Name extends string, T extends EntityState, Me
     entities: readonly EntityInstance<T, Methods>[],
     id: T["id"],
   ): EntityInstance<T, Methods> | undefined;
-  /** Returns a new array with `entity` in the place of the one that has its `id`. */
+  /** Returns a new array with each of `replacements` in the place of the one that has its `id`. */
   replace(
     entities: readonly EntityInstance<T, Methods>[],
-    entity: EntityInstance<T, Methods>,
+    ...replacements: [EntityInstance<T, Methods>, ...EntityInstance<T, Methods>[]]
   ): EntityInstance<T, Methods>[];
   /** Returns a new array without the entity that has this `id`. */
   remove(
@@ -200,9 +201,16 @@ function buildEntityDefinition<
     refine: (predicate, message, path) =>
       buildEntityDefinition(name, schema, methods, [...refinements, { predicate, message, path }]),
     find,
-    replace(entities, replacement) {
-      assertListed(entities, replacement.id);
-      return entities.map((entity) => (entity.id === replacement.id ? replacement : entity));
+    replace(entities, ...replacements) {
+      const replacementById = new Map<string, Instance>();
+      for (const replacement of replacements) {
+        assertListed(entities, replacement.id);
+        if (replacementById.has(replacement.id)) {
+          throw new Error(`Cannot replace the ${name} with id "${replacement.id}" twice.`);
+        }
+        replacementById.set(replacement.id, replacement);
+      }
+      return entities.map((entity) => replacementById.get(entity.id) ?? entity);
     },
     remove(entities, id) {
       assertListed(entities, id);
