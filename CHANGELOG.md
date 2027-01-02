@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.3.0 (2027-01-02)
+
+### Breaking Changes
+
+- - **Breaking:** `factory()` now defines one way to create one aggregate. It has an `input` schema, and its `create` returns the first state, like an action, instead of calling `create.Order(state)`. Make a factory of each method, and call it as `NewOrder.create({ id })`.
+  - `registry()` can pick a factory by name too, if the factories create the same aggregate.
+  - **Breaking:** the rule `single-create` is gone, because a factory can no longer create two kinds of aggregate. Remove it from `rules` in your config.
+
+- Make rules that change several things easier to write.
+
+  - **Breaking:** `strategy()` now defines one way to decide, with `decide` instead of `variants`. It can have `params` of its own. Make a strategy of each variant, and call it as `FlatRate.decide(order)`.
+  - New: `registry()` lists strategies, and gives you one by name, as in `ShippingPlans.get(customer.state.shipping).decide(order)`. It replaces `use()`, and its `choice` schema replaces `variant`. A stored choice is now an object, such as `{ kind: "flatRate" }`, instead of a name. Update names that you have stored.
+  - `replace()` of an entity takes several entities at once, as in `Account.replace(accounts, from, to)`.
+  - A method of an entity or a value can return the changed one together with something else, such as `{ account, taken }`, and TypeScript then knows its fields and methods.
+
+### Features
+
+- Find domain rules that `guardrayl check` could not prove. These only warn until version 1.0.0.
+
+  - `adapter-decisions` finds adapters that change the domain, which no example runs.
+  - `domain-state` finds variables in `domain/` and `src/shared/` that requests would share.
+  - `domain-loops` also compares folders deeper in `domain/`, such as `domain/game/button/` and `domain/game/round/`.
+
 ## v0.2.0 (2027-01-01)
 
 ### Features

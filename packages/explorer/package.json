@@ -2,7 +2,7 @@
   "name": "@guardrayl/explorer",
   "description": "A page to read and try the operations of a Guardrayl app",
   "author": "Sepp Wikramaratna-Clarke <phl3bas87@gmail.com>",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": false,
   "engines": {
     "node": ">=22.18"
