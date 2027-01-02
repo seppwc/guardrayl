@@ -17,6 +17,8 @@ export const CONFIGURABLE_RULES = Object.freeze([
   "global-roles",
   "no-domain-io",
   "domain-loops",
+  "domain-state",
+  "adapter-decisions",
   "port-declaration",
   "read-port-only",
   "single-save",
