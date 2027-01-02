@@ -86,12 +86,14 @@ See [`factory()`](/docs/building-blocks/domain#factories).
 
 ### Strategy
 
-One decision that can be made in several ways, such as what shipping costs for each plan. Each way has a name, takes the same input, and gives the same kind of answer:
+One way to make a decision, such as what shipping costs. Strategies for the same decision take the same input and give the same kind of answer, so one can replace another:
 
 ```ts
-ShippingCost.flatRate({ total });
-ShippingCost.freeAboveFifty({ total });
+FlatRate.decide({ total });
+FreeAbove.decide({ total }, { fromCents: 5000 });
 ```
+
+If the choice is stored, such as the shipping plan of a customer, a `registry()` gives you the strategy that belongs to it.
 
 See [`strategy()`](/docs/building-blocks/domain#strategies).
 

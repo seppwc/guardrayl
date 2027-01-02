@@ -13,7 +13,7 @@ These pages are a reference. For an introduction to the terms, read [Core Concep
 | --- | --- |
 | [Context Layout](/docs/building-blocks/layout) | Folders, file naming, and allowed imports |
 | [Schema (`t`)](/docs/building-blocks/schema) | Validation, inference, and serialization |
-| [Domain](/docs/building-blocks/domain) | `value()`, `event()`, `aggregate()`, `entity()`, `factory()`, `strategy()`, `Result` |
+| [Domain](/docs/building-blocks/domain) | `value()`, `event()`, `aggregate()`, `entity()`, `factory()`, `strategy()`, `registry()`, `Result` |
 | [Guards & Ports](/docs/building-blocks/guards-and-ports) | `defineRoles()`, `guard()`, `writePort()`, `readPort()`, `repository()`, `adapter()`, `UnitOfWork` |
 | [Operations](/docs/building-blocks/operations) | `command()`, `query()`, `OperationExecutor` |
 | [Contracts](/docs/building-blocks/contracts) | `contract()`, for contexts that ask each other for data |
@@ -32,7 +32,8 @@ Expected business failures are returned as values. These classes signal invalid 
 | `EntityValidationError` | `Entity.create()` or `update()` receives invalid data | `entityName`, `issues` |
 | `EventValidationError` | `Event.create()` receives an invalid payload | `eventName`, `issues` |
 | `AggregateValidationError` | State, an invariant, or a version is invalid | `aggregateName`, `issues` |
-| `StrategyValidationError` | The input or output of a strategy is invalid | `strategyName`, `issues` |
+| `StrategyValidationError` | The input, the output, or a parameter of a strategy is invalid | `strategyName`, `issues` |
+| `RegistryValidationError` _(Unreleased)_ | `get()` of a registry receives an unknown name or invalid parameters | `registryName`, `issues` |
 | `RepositoryConflictError` | A bound `save()` reports a conflict | `repositoryName` |
 | `TemplateError` | A template is malformed or unsafe | None |
 

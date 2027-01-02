@@ -57,7 +57,7 @@ interface PureCode {
 
 const DOMAIN: PureCode = {
   name: "Domain modules",
-  primitives: new Set(["t", "value", "event", "aggregate", "factory", "strategy", "entity"]),
+  primitives: new Set(["t", "value", "event", "aggregate", "factory", "strategy", "registry", "entity"]),
   ownFiles: "files in their own domain/ or in src/shared/",
 };
 /** Domain concepts, such as value objects and aggregates, belong to one context. */

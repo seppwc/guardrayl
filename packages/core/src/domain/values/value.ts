@@ -11,6 +11,7 @@ import type { TypeIr } from "../../schema/type-ir";
 import { deepFreeze } from "../freeze";
 import { createPickableErrors, type DeclaredErrors } from "../results/declared-errors";
 import { err, ok, type Err, type Ok } from "../results/result";
+import type { MethodResult } from "./method-result";
 
 export class ValueValidationError extends Error {
   readonly valueName: string;
@@ -69,7 +70,7 @@ type BoundValueMethod<T, Methods, Fn> = Fn extends (
   ctx: ValueMethodContext<T>,
   ...args: infer Args
 ) => infer R
-  ? (...args: Args) => R extends CreatedValue ? ValueInstance<T, Methods> : R
+  ? (...args: Args) => MethodResult<R, CreatedValue, ValueInstance<T, Methods>>
   : never;
 
 type NotAnObject = string | number | boolean | null | undefined | Date | readonly unknown[];

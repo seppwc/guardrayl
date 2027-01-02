@@ -1,6 +1,7 @@
 AggregateValidationError
 EntityValidationError
 EventValidationError
+RegistryValidationError
 StrategyValidationError
 VERSION
 ValueValidationError
@@ -26,6 +27,7 @@ page
 parseCookies
 query
 readPort
+registry
 repository
 runExamples
 saga
@@ -81,6 +83,7 @@ type PortKind
 type QueryDefinition
 type RateLimit
 type ReadPort
+type RegistryDefinition
 type Renderer
 type RepositoryMethods
 type RepositoryPort
@@ -93,6 +96,7 @@ type SagaDefinition
 type Schema
 type SessionStore
 type StepDefinition
+type StrategyDefinition
 type StringSchema
 type SubscriberDefinition
 type TemplateRenderer

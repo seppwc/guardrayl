@@ -22,18 +22,19 @@ const PACKAGE = 'export const billing = { context: new URL(".", import.meta.url)
 
 const CORE_PACKAGE = resolve(__dirname, "../../../../core");
 const INVOICE_SOURCE = `
-  import { aggregate, entity, event, factory, strategy, t, value } from "guardrayl";
+  import { aggregate, entity, event, factory, registry, strategy, t, value } from "guardrayl";
   export const Money = value("Money", t.object({ cents: t.int() }), {
     double: ({ value, create }) => create({ cents: value.cents * 2 }),
   });
   export const Line = entity("Line", t.object({ id: t.string(), price: Money }), {
     free: ({ update }) => update({ price: { cents: 0 } }),
   });
-  export const Discount = strategy("Discount", {
+  export const NoDiscount = strategy("none", {
     input: t.object({ cents: t.int() }),
     output: t.int(),
-    variants: { none: ({ cents }) => cents },
+    decide: ({ cents }) => cents,
   });
+  export const Discounts = registry("Discounts", [NoDiscount]);
   export const InvoiceIssued = event("InvoiceIssued", t.object({ id: t.string() }));
   export const Invoice = aggregate("Invoice", {
     state: t.object({ id: t.string(), total: Money, line: Line }),
