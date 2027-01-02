@@ -18,6 +18,8 @@ A package is an ordinary project with one more file in the context, `package.ts`
 
 The context has an aggregate, and a repository for it:
 
+> _(Unreleased)_ `factory()` has this form on `main`. The latest published release, 0.2.0, still uses [`methods`](/docs/building-blocks/domain#factories).
+
 ```ts filename="packages/billing/src/contexts/billing/domain/invoice.ts"
 import { aggregate, event, factory, t } from "guardrayl";
 
@@ -37,14 +39,11 @@ export const Invoice = aggregate("Invoice", {
   },
 });
 
-export const InvoiceFactory = factory("InvoiceFactory", {
-  creates: { Invoice },
+export const DraftInvoice = factory("draftInvoice", {
+  creates: Invoice,
+  input: t.object({ id: t.string(), dueInDays: t.int() }),
   errors: {},
-  methods: {
-    draft({ create }, id: string, dueInDays: number) {
-      return create.Invoice({ id, dueInDays, issued: false });
-    },
-  },
+  create: (_ctx, { id, dueInDays }) => ({ id, dueInDays, issued: false }),
 });
 ```
 
@@ -65,7 +64,7 @@ export const PaymentTerms = readPort<{ days(): number }>("PaymentTerms");
 
 ```ts filename="packages/billing/src/contexts/billing/operations/issue-invoice.op.ts"
 import { command, t } from "guardrayl";
-import { Invoice, InvoiceFactory, InvoiceIssued } from "../domain/invoice.ts";
+import { DraftInvoice, Invoice, InvoiceIssued } from "../domain/invoice.ts";
 import { InvoiceRepository } from "../ports/invoice-repository.ts";
 import { PaymentTerms } from "../ports/payment-terms.ts";
 
@@ -80,7 +79,10 @@ export const issueInvoice = command({
   async run({ input, uses, ok, fail }) {
     const existing = await uses.invoices.get(input.invoiceId);
     if (existing) return fail.alreadyIssued();
-    const { value: invoice } = InvoiceFactory.draft(input.invoiceId, await uses.terms.days());
+    const { value: invoice } = DraftInvoice.create({
+      id: input.invoiceId,
+      dueInDays: await uses.terms.days(),
+    });
     invoice.issue();
     await uses.invoices.save(invoice);
     return ok({ dueInDays: invoice.state.dueInDays });

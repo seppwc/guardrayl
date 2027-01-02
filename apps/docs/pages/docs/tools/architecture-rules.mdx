@@ -52,7 +52,6 @@ Each diagnostic has `file`, `rule`, `message`, and `fix`, plus an optional 1-bas
 | `no-rehydrate` | The same functions do not call [`rehydrate()`](/docs/building-blocks/domain#aggregates), which skips the actions of an aggregate | `noRehydrateRule` |
 | `checked-action-result` | The same functions use the result of [every action that can fail](#checked-action-result) | `actionResultRule` |
 | `use-factory` | The same functions do not call `create()` of an aggregate that has a [factory](/docs/building-blocks/domain#factories) | `useFactoryRule` |
-| `single-create` | A [factory](/docs/building-blocks/domain#factories) method creates one kind of aggregate | `singleCreateRule` |
 | `saga-steps` | A saga lists [exactly the steps in its folder](#saga-steps) | `sagaStepsRule` |
 | `thin-run` | `run()` and `load()` only coordinate | `thinRunRule` |
 | `operation-rules` | Operations and pages declare `access` and `examples`, do not call operations, and do not read `actor.role` | `operationRulesRule` |

@@ -32,6 +32,7 @@ Expected business failures are returned as values. These classes signal invalid 
 | `EntityValidationError` | `Entity.create()` or `update()` receives invalid data | `entityName`, `issues` |
 | `EventValidationError` | `Event.create()` receives an invalid payload | `eventName`, `issues` |
 | `AggregateValidationError` | State, an invariant, or a version is invalid | `aggregateName`, `issues` |
+| `FactoryValidationError` _(Unreleased)_ | The input or a parameter of a factory is invalid | `factoryName`, `issues` |
 | `StrategyValidationError` | The input, the output, or a parameter of a strategy is invalid | `strategyName`, `issues` |
 | `RegistryValidationError` _(Unreleased)_ | `get()` of a registry receives an unknown name or invalid parameters | `registryName`, `issues` |
 | `RepositoryConflictError` | A bound `save()` reports a conflict | `repositoryName` |

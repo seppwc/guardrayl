@@ -25,11 +25,13 @@ import { defineRoles } from "guardrayl";
 export const roles = defineRoles("customer", "staff", "mailService");
 ```
 
+> _(Unreleased)_ `factory()` has this form on `main`. The latest published release, 0.2.0, still uses [`methods`](/docs/building-blocks/domain#factories).
+
 ```ts filename="src/contexts/tickets/operations/open-ticket-from-email.op.ts"
 import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
 import { TicketOpened } from "../domain/ticket-events.ts";
-import { TicketFactory } from "../domain/ticket-factory.ts";
+import { NewTicket } from "../domain/ticket-factory.ts";
 import { TicketIdGenerator } from "../ports/ticket-id-generator.ts";
 import { TicketRepository } from "../ports/ticket-repository.ts";
 
@@ -40,14 +42,18 @@ export const openTicketFromEmail = command({
   schema: {
     input: t.object({ customerId: t.string(), subject: t.string() }),
     output: t.object({ ticketId: t.id("ticket") }),
-    errors: TicketFactory.errors.pick("emptySubject"),
+    errors: NewTicket.errors.pick("emptySubject"),
   },
   uses: {
     ticketIdGenerator: TicketIdGenerator,
     ticketRepository: TicketRepository.pick("save"),
   },
   async run({ input, uses, ok }) {
-    const opened = TicketFactory.open(uses.ticketIdGenerator.next(), input.customerId, input.subject);
+    const opened = NewTicket.create({
+      id: uses.ticketIdGenerator.next(),
+      requesterId: input.customerId,
+      subject: input.subject,
+    });
     if (!opened.ok) return opened;
 
     await uses.ticketRepository.save(opened.value);

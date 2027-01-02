@@ -1,5 +1,6 @@
 import { t, type Infer, type PlainData, type Schema, type ValidationIssue } from "../../schema/t";
 import { deepFreeze } from "../freeze";
+import type { CallWithParams, NoParams } from "../params";
 
 type StrategySubject = "input" | "output" | "params";
 
@@ -15,8 +16,6 @@ export class StrategyValidationError extends Error {
     this.issues = issues;
   }
 }
-
-export type NoParams = Record<never, never>;
 
 export interface StrategyConfig<
   InputSchema extends Schema<unknown>,
@@ -35,15 +34,11 @@ export interface StrategyConfig<
   ) => PlainData<Infer<OutputSchema>>;
 }
 
-type Decide<Input, Output, Params> = [keyof Params] extends [never]
-  ? (input: PlainData<Input>) => Output
-  : (input: PlainData<Input>, params: PlainData<Params>) => Output;
-
 export interface StrategyDefinition<Name extends string, Input, Output, Params = NoParams> {
   readonly name: Name;
   readonly params: Schema<Params>;
   /** Checks the input and the parameters, decides, and checks the output. */
-  readonly decide: Decide<Input, Output, Params>;
+  readonly decide: CallWithParams<Input, Params, Output>;
 }
 
 /**
@@ -84,6 +79,6 @@ export function strategy<
   return Object.freeze({
     name,
     params: paramsSchema,
-    decide: decide as Decide<Input, Output, Params>,
+    decide: decide as CallWithParams<Input, Params, Output>,
   });
 }

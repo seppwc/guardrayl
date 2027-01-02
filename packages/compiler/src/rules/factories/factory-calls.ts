@@ -1,33 +1,29 @@
 import ts from "typescript";
 import type { RuleContext } from "../../program";
-import {
-  forEachDescendant,
-  getFrameworkFunctionName,
-  getPropertyByName,
-  unwrapExpression,
-} from "../ast-helpers";
+import { forEachDescendant, getFrameworkFunctionName, unwrapExpression } from "../ast-helpers";
 
 export interface FactoryCall {
+  /** The constant that the factory is assigned to. */
   readonly name: string;
   readonly config: ts.ObjectLiteralExpression;
 }
 
 function toFactoryCall(node: ts.Node, ctx: RuleContext): FactoryCall | null {
   if (
-    !ts.isCallExpression(node) ||
-    getFrameworkFunctionName(node.expression, ctx) !== "factory"
+    !ts.isVariableDeclaration(node) ||
+    !ts.isIdentifier(node.name) ||
+    !node.initializer ||
+    !ts.isCallExpression(node.initializer) ||
+    getFrameworkFunctionName(node.initializer.expression, ctx) !== "factory"
   ) {
     return null;
   }
-  const [name, configArgument] = node.arguments;
+  const configArgument = node.initializer.arguments[1];
   const config = configArgument && unwrapExpression(configArgument);
-  if (!name || !ts.isStringLiteralLike(name) || !config || !ts.isObjectLiteralExpression(config)) {
-    return null;
-  }
-  return { name: name.text, config };
+  return config && ts.isObjectLiteralExpression(config) ? { name: node.name.text, config } : null;
 }
 
-/** Finds each `factory("<name>", { ... })` in a file. */
+/** Finds each `const <name> = factory("...", { ... })` in a file. */
 export function findFactoryCalls(sourceFile: ts.SourceFile, ctx: RuleContext): FactoryCall[] {
   const calls: FactoryCall[] = [];
   forEachDescendant(sourceFile, (node) => {
@@ -37,17 +33,4 @@ export function findFactoryCalls(sourceFile: ts.SourceFile, ctx: RuleContext): F
     }
   });
   return calls;
-}
-
-/** The object literal in a property of the factory, such as `creates` or `methods`. */
-export function getFactoryObject(
-  { config }: FactoryCall,
-  propertyName: "creates" | "methods",
-): ts.ObjectLiteralExpression | null {
-  const property = getPropertyByName(config, propertyName);
-  if (!property || !ts.isPropertyAssignment(property)) {
-    return null;
-  }
-  const initializer = unwrapExpression(property.initializer);
-  return ts.isObjectLiteralExpression(initializer) ? initializer : null;
 }

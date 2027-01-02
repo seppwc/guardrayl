@@ -63,7 +63,7 @@ src/contexts/ordering/
 Eric Evans calls such a group a Module in *Domain-Driven Design*. `guardrayl new aggregate ordering/pricing/discount` creates files in one.
 
 - **Name a folder after a concept that the business knows**, not after a type of code, such as `entities/` or `helpers/`.
-- **Keep an aggregate together** with its entities, factory, and events.
+- **Keep an aggregate together** with its entities, factories, and events.
 - **Let the folders depend on each other in one direction.** Here, `orders` may use `pricing`. If `pricing` needs `orders` too, they are one group.
 - **Use the same names** for subfolders of `ports/` and `access/`.
 

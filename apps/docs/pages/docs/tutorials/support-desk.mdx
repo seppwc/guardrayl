@@ -74,20 +74,21 @@ export const Ticket = aggregate("Ticket", {
 
 Opening a ticket has a rule and an event of its own. Those belong to a factory, so the ticket does not have to know how it was made:
 
+> _(Unreleased)_ `factory()` has this form on `main`. The latest published release, 0.2.0, still uses [`methods`](/docs/building-blocks/domain#factories).
+
 ```ts filename="src/contexts/tickets/domain/ticket-factory.ts"
-import { factory, t, type Id } from "guardrayl";
+import { factory, t } from "guardrayl";
 import { TicketOpened } from "./ticket-events.ts";
 import { Ticket } from "./ticket.ts";
 
-export const TicketFactory = factory("TicketFactory", {
-  creates: { Ticket },
+export const NewTicket = factory("newTicket", {
+  creates: Ticket,
+  input: t.object({ id: t.id("ticket"), requesterId: t.string(), subject: t.string() }),
   errors: { emptySubject: t.void() },
-  methods: {
-    open({ create, fail, emit }, id: Id<"ticket">, requesterId: string, subject: string) {
-      if (subject.trim() === "") return fail.emptySubject();
-      emit(TicketOpened.create({ ticketId: id, subject }));
-      return create.Ticket({ id, requesterId, subject, status: "open" });
-    },
+  create({ fail, emit }, { id, requesterId, subject }) {
+    if (subject.trim() === "") return fail.emptySubject();
+    emit(TicketOpened.create({ ticketId: id, subject }));
+    return { id, requesterId, subject, status: "open" };
   },
 });
 ```
@@ -182,7 +183,7 @@ Each operation follows the same steps: load, ask the domain, save, answer. The `
 import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
 import { TicketOpened } from "../domain/ticket-events.ts";
-import { TicketFactory } from "../domain/ticket-factory.ts";
+import { NewTicket } from "../domain/ticket-factory.ts";
 import { TicketIdGenerator } from "../ports/ticket-id-generator.ts";
 import { TicketRepository } from "../ports/ticket-repository.ts";
 
@@ -193,14 +194,18 @@ export const openTicket = command({
   schema: {
     input: t.object({ subject: t.string() }),
     output: t.object({ ticketId: t.id("ticket") }),
-    errors: TicketFactory.errors.pick("emptySubject"),
+    errors: NewTicket.errors.pick("emptySubject"),
   },
   uses: {
     ticketIdGenerator: TicketIdGenerator,
     ticketRepository: TicketRepository.pick("save"),
   },
   async run({ input, actor, uses, ok }) {
-    const opened = TicketFactory.open(uses.ticketIdGenerator.next(), actor.id, input.subject);
+    const opened = NewTicket.create({
+      id: uses.ticketIdGenerator.next(),
+      requesterId: actor.id,
+      subject: input.subject,
+    });
     if (!opened.ok) return opened;
 
     await uses.ticketRepository.save(opened.value);

@@ -23,15 +23,11 @@ const ORDER_SOURCE = `
 const ORDER_FACTORY_SOURCE = `
   import { factory, t } from "guardrayl";
   import { Order } from "./order";
-  export const OrderFactory = factory("OrderFactory", {
-    creates: { Order },
+  export const DraftOrder = factory("draftOrder", {
+    creates: Order,
+    input: t.object({ id: t.string() }),
     errors: { emptyId: t.object({}) },
-    methods: {
-      draft({ create, fail }, id: string) {
-        if (id === "") return fail.emptyId({});
-        return create.Order({ id, placed: false });
-      },
-    },
+    create: ({ fail }, { id }) => (id === "" ? fail.emptyId({}) : { id, placed: false }),
   });
 `;
 
@@ -538,7 +534,7 @@ describe("checkProject", () => {
       expect.objectContaining({
         rule: "use-factory",
         line: 13,
-        message: "Order.create() skips the rules of OrderFactory.",
+        message: "Order.create() skips the rules of DraftOrder.",
       }),
     ]);
   });
@@ -550,18 +546,18 @@ describe("checkProject", () => {
       "src/contexts/ordering/operations/draft-order.op.ts": `
         import { command, t } from "guardrayl";
         import { Order } from "../domain/order";
-        import { OrderFactory } from "../domain/order-factory";
+        import { DraftOrder } from "../domain/order-factory";
         const expected = Order.create({ id: "1", placed: false });
         export const draftOrder = command({
           access: "public",
           schema: {
             input: t.object({ id: t.string() }),
             output: t.object({ id: t.string() }),
-            errors: OrderFactory.errors.pick("emptyId"),
+            errors: DraftOrder.errors.pick("emptyId"),
           },
           uses: {},
           run({ input, ok }) {
-            const drafted = OrderFactory.draft(input.id);
+            const drafted = DraftOrder.create({ id: input.id });
             if (!drafted.ok) return drafted;
             return ok({ id: drafted.value.state.id });
           },
@@ -570,50 +566,6 @@ describe("checkProject", () => {
           ],
         });
       `,
-    });
-
-    const diagnostics = checkProject(projectDir);
-
-    expect(diagnostics).toEqual([]);
-  });
-
-  it.each([
-    {
-      name: "returns one of two kinds",
-      body: `return last4 === "" ? create.BankPayment({ id }) : create.CardPayment({ id });`,
-    },
-    {
-      name: "drops a second kind",
-      body: `create.BankPayment({ id }); return create.CardPayment({ id });`,
-    },
-    {
-      name: "chooses which kind to create first",
-      body: `const build = last4 === "" ? create.BankPayment : create.CardPayment; return build({ id });`,
-    },
-  ])("rejects a factory method that $name", ({ body }) => {
-    const projectDir = createTempProject(tempDirs, {
-      "src/contexts/payments/domain/payment-factory.ts": paymentFactorySource(body),
-    });
-
-    const diagnostics = checkProject(projectDir);
-
-    expect(diagnostics).toEqual([
-      expect.objectContaining({
-        rule: "single-create",
-        message: expect.stringMatching(
-          /^PaymentFactory\.start\(\) creates more than one kind of aggregate: (BankPayment, CardPayment|CardPayment, BankPayment)\.$/,
-        ),
-      }),
-    ]);
-  });
-
-  it("allows a factory method that creates one kind in several places", () => {
-    const projectDir = createTempProject(tempDirs, {
-      "src/contexts/payments/domain/payment-factory.ts": paymentFactorySource(`
-        if (last4 === "") return fail.noCard({});
-        if (last4 === "0000") return create.CardPayment({ id: "test" });
-        return create.CardPayment({ id });
-      `),
     });
 
     const diagnostics = checkProject(projectDir);
@@ -834,25 +786,6 @@ describe("checkProject", () => {
     expect(diagnostics.map((d) => d.message)).toEqual([expect.stringContaining(expectedMessage)]);
   });
 });
-
-function paymentFactorySource(body: string): string {
-  return `
-    import { aggregate, factory, t } from "guardrayl";
-    const state = t.object({ id: t.string() });
-    const CardPayment = aggregate("CardPayment", { state, errors: {}, actions: {} });
-    const BankPayment = aggregate("BankPayment", { state, errors: {}, actions: {} });
-    export const PaymentFactory = factory("PaymentFactory", {
-      creates: { CardPayment, BankPayment },
-      errors: { noCard: t.object({}) },
-      methods: {
-        start({ create, fail }, id: string, last4: string) {
-          ${body}
-        },
-        byBank: ({ create }, id: string) => create.BankPayment({ id }),
-      },
-    });
-  `;
-}
 
 function placeOrderSource(body: string): string {
   return `

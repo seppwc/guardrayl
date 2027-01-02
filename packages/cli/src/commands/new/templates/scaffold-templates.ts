@@ -140,18 +140,15 @@ function renderFactory(name: string): ScaffoldFile[] {
   return [
     {
       path: `domain/${name}-factory.ts`,
-      content: `import { factory, type Id } from "guardrayl";
+      content: `import { factory, t } from "guardrayl";
 import { ${typeName} } from "./${name}.ts";
 
-export const ${typeName}Factory = factory("${typeName}Factory", {
-  creates: { ${typeName} },
+// Rename it to say how the aggregate comes to exist, such as ${typeName}FromCart.
+export const New${typeName} = factory("new${typeName}", {
+  creates: ${typeName},
+  input: t.object({ id: t.id("${name}") }),
   errors: {},
-  methods: {
-    // Rename it to say how the aggregate comes to exist, such as open or fromCart.
-    create({ create }, id: Id<"${name}">) {
-      return create.${typeName}({ id });
-    },
-  },
+  create: (_ctx, { id }) => ({ id }),
 });
 `,
     },
@@ -410,7 +407,7 @@ except for the name of a context.
    Something with an \`id\` that is part of an aggregate, such as an order line, is an \`entity()\`.
    Creating an aggregate with rules or an event of its own goes in a \`factory()\`.
    If a decision can be made in several ways, each way is a \`strategy()\`. Any other is a function.
-   List strategies in a \`registry()\` if stored data or a user picks one.
+   List strategies or factories in a \`registry()\` if stored data or a user picks one.
 2. Declare what it needs in \`ports/\`. Look things up through a \`readPort()\`; load and save an
    aggregate through its \`repository()\`.
 3. Write the operation. Load, call one action, return its failure, save last, return \`ok()\`.
@@ -427,7 +424,7 @@ Keep \`domain/\` flat until it clearly has several groups of concepts. Then give
 
 - Name a folder after a concept that the business knows, never after a type of code, such as \`entities/\`
   or \`helpers/\`.
-- Keep an aggregate together with its entities, factory, and events.
+- Keep an aggregate together with its entities, factories, and events.
 - Let the folders depend on each other in one direction. If two need each other, merge them. \`guardrayl check\`
   warns about loops.
 - Use the same names for subfolders of \`ports/\` and \`access/\`. \`operations/\` and \`subscribers/\` cannot have any.

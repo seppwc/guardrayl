@@ -48,7 +48,6 @@ export {
   portDeclarationRule,
   portUsageRule,
   sagaStepsRule,
-  singleCreateRule,
   successExampleRule,
   templateAndPublicRule,
   thinRunRule,

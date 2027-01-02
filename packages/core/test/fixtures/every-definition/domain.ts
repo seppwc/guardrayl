@@ -48,16 +48,17 @@ export const Order = aggregate("Order", {
     rename: ({ state }, by: string) => ({ ...state, by }),
   },
 });
-export const OrderFactory = factory("OrderFactory", {
-  creates: { Order },
+export const NewOrder = factory("newOrder", {
+  creates: Order,
+  input: t.object({ id: t.id("order") }),
+  params: t.object({ count: t.int() }),
   errors: { noLines: t.void() },
-  methods: {
-    start({ create, fail }, id: Id<"order">, count: number) {
-      if (count === 0) return fail.noLines();
-      return create.Order({ id, lines: [], status: "open", by: null });
-    },
+  create({ fail }, { id }, { count }) {
+    if (count === 0) return fail.noLines();
+    return { id, lines: [], status: "open", by: null };
   },
 });
+export const Orderings = registry("Orderings", [NewOrder]);
 export const FixedDiscount = strategy("fixed", {
   input: Money,
   output: Money,

@@ -25,7 +25,6 @@ export const CONFIGURABLE_RULES = Object.freeze([
   "no-rehydrate",
   "checked-action-result",
   "use-factory",
-  "single-create",
   "saga-steps",
   "thin-run",
   "operation-rules",

@@ -1,6 +1,7 @@
 AggregateValidationError
 EntityValidationError
 EventValidationError
+FactoryValidationError
 RegistryValidationError
 StrategyValidationError
 VERSION
@@ -60,6 +61,7 @@ type EntityMethodContext
 type EntryPointCall
 type Err
 type EventDefinition
+type FactoryDefinition
 type Fail
 type GuardAccess
 type GuardDefinition
@@ -77,6 +79,8 @@ type OperationOutcome
 type OptionalSchema
 type PageDef
 type PageDefinition
+type PickedFactory
+type PickedStrategy
 type Port
 type PortAdapter
 type PortKind

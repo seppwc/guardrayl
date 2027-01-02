@@ -1,26 +1,25 @@
-import { factory, t, type Id } from "guardrayl";
+import { factory, t } from "guardrayl";
 import { TicketOpened } from "./ticket-events.ts";
-import { Ticket, type Message } from "./ticket.ts";
+import { MessageSchema, Ticket } from "./ticket.ts";
 
-export const TicketFactory = factory("TicketFactory", {
-  creates: { Ticket },
+export const NewTicket = factory("newTicket", {
+  creates: Ticket,
+  /** The author of the first message is the customer who asks. */
+  input: t.object({ id: t.id("ticket"), subject: t.string(), message: MessageSchema }),
   errors: {
     emptySubject: t.void(),
     emptyMessage: t.void(),
   },
-  methods: {
-    /** The author of the first message is the customer who asks. */
-    open({ create, fail, emit }, id: Id<"ticket">, subject: string, message: Message) {
-      if (subject.trim() === "") return fail.emptySubject();
-      if (message.body.trim() === "") return fail.emptyMessage();
-      emit(TicketOpened.create({ ticketId: id, subject }));
-      return create.Ticket({
-        id,
-        requesterId: message.authorId,
-        subject,
-        status: "open",
-        messages: [message],
-      });
-    },
+  create({ fail, emit }, { id, subject, message }) {
+    if (subject.trim() === "") return fail.emptySubject();
+    if (message.body.trim() === "") return fail.emptyMessage();
+    emit(TicketOpened.create({ ticketId: id, subject }));
+    return {
+      id,
+      requesterId: message.authorId,
+      subject,
+      status: "open",
+      messages: [message],
+    };
   },
 });

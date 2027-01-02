@@ -1,46 +1,41 @@
 import ts from "typescript";
 import type { CheckRule, RuleContext } from "../../program";
-import { createDiagnostic, findTransactions, resolveSymbol } from "../ast-helpers";
-import { findFactoryCalls, getFactoryObject } from "./factory-calls";
+import { createDiagnostic, findTransactions, getPropertyByName, resolveSymbol } from "../ast-helpers";
+import { findFactoryCalls, type FactoryCall } from "./factory-calls";
 
 const RULE_NAME = "use-factory";
 
-function getAggregateSymbol(
-  property: ts.ObjectLiteralElementLike,
-  checker: ts.TypeChecker,
-): ts.Symbol | undefined {
-  if (ts.isShorthandPropertyAssignment(property)) {
-    return resolveSymbol(checker.getShorthandAssignmentValueSymbol(property), checker);
-  }
-  return ts.isPropertyAssignment(property)
+/** The aggregate in `creates` of a factory. */
+function getCreatedAggregate({ config }: FactoryCall, checker: ts.TypeChecker) {
+  const property = getPropertyByName(config, "creates");
+  return property && ts.isPropertyAssignment(property)
     ? resolveSymbol(checker.getSymbolAtLocation(property.initializer), checker)
     : undefined;
 }
 
-function findFactoryByAggregate(ctx: RuleContext): ReadonlyMap<ts.Symbol, string> {
-  const factoryByAggregate = new Map<ts.Symbol, string>();
+function findFactoriesByAggregate(ctx: RuleContext): ReadonlyMap<ts.Symbol, readonly string[]> {
+  const factoriesByAggregate = new Map<ts.Symbol, string[]>();
   for (const factoryCall of ctx.sourceFiles.flatMap((file) => findFactoryCalls(file, ctx))) {
-    for (const property of getFactoryObject(factoryCall, "creates")?.properties ?? []) {
-      const aggregate = getAggregateSymbol(property, ctx.checker);
-      if (aggregate) {
-        factoryByAggregate.set(aggregate, factoryCall.name);
-      }
+    const aggregate = getCreatedAggregate(factoryCall, ctx.checker);
+    if (aggregate) {
+      const factoryNames = factoriesByAggregate.get(aggregate) ?? [];
+      factoriesByAggregate.set(aggregate, [...factoryNames, factoryCall.name]);
     }
   }
-  return factoryByAggregate;
+  return factoriesByAggregate;
 }
 
-/** `Order.create()` in a transaction would skip the rules and events of the factory for `Order`. */
+/** `Order.create()` in a transaction would skip the rules and events of its factories. */
 export const useFactoryRule: CheckRule = (ctx) => {
   const { sourceFiles, checker } = ctx;
-  const factoryByAggregate = findFactoryByAggregate(ctx);
+  const factoriesByAggregate = findFactoriesByAggregate(ctx);
 
   return sourceFiles.flatMap((sourceFile) =>
     findTransactions(sourceFile, ctx).flatMap(({ body }) => {
       return findCreateCalls(body).flatMap(({ call, aggregate }) => {
         const symbol = resolveSymbol(checker.getSymbolAtLocation(aggregate), checker);
-        const factoryName = symbol && factoryByAggregate.get(symbol);
-        if (!factoryName) {
+        const factoryNames = symbol && factoriesByAggregate.get(symbol);
+        if (!factoryNames) {
           return [];
         }
         return [
@@ -48,8 +43,8 @@ export const useFactoryRule: CheckRule = (ctx) => {
             sourceFile,
             call,
             RULE_NAME,
-            `${aggregate.text}.create() skips the rules of ${factoryName}.`,
-            `Create it with a method of ${factoryName}, and add one if none fits.`,
+            `${aggregate.text}.create() skips the rules of ${factoryNames.join(" and ")}.`,
+            `Create it with ${factoryNames.map((name) => `${name}.create()`).join(" or ")}, and add a factory if none fits.`,
           ),
         ];
       });
