@@ -430,37 +430,73 @@ Keep in mind:
 
 ## Strategies
 
-`strategy(name, config)` defines one decision that can be made in several ways, such as what shipping costs. Every variant receives the same input and returns the same kind of output, so you can swap one for another. `guardrayl new strategy ordering/shipping-cost` creates one.
+> _(Unreleased)_ This describes `main`. In 0.2.0, one `strategy()` lists every way to decide in `variants`, and there is no `registry()`.
+
+`strategy(name, config)` defines one way to make a decision, such as what shipping costs. Strategies with the same input and output can replace each other. `guardrayl new strategy ordering/flat-rate` creates one.
 
 ```ts filename="src/contexts/ordering/domain/shipping-cost.ts"
 import { strategy, t } from "guardrayl";
 import { Money } from "./money.ts";
 
-const FREE_FROM_CENTS = 5000;
+const ShippedOrder = t.object({ total: Money });
 
-export const ShippingCost = strategy("ShippingCost", {
-  input: t.object({ total: Money }),
+export const FlatRate = strategy("flatRate", {
+  input: ShippedOrder,
   output: Money,
-  variants: {
-    flatRate: ({ total }) => ({ amountCents: 500, currency: total.currency }),
-    freeAboveFifty: ({ total }) => ({
-      amountCents: total.amountCents >= FREE_FROM_CENTS ? 0 : 500,
-      currency: total.currency,
-    }),
-  },
+  decide: ({ total }) => ({ amountCents: 500, currency: total.currency }),
+});
+
+export const FreeAbove = strategy("freeAbove", {
+  input: ShippedOrder,
+  output: Money,
+  params: t.object({ fromCents: t.int().min(0) }),
+  decide: ({ total }, { fromCents }) => ({
+    amountCents: total.amountCents >= fromCents ? 0 : 500,
+    currency: total.currency,
+  }),
 });
 ```
 
-Often the choice is stored. `ShippingCost.variant` is a schema that accepts only the names of the variants, so use it as a field, and pass the stored name to `use()`:
+`params` is what only this strategy needs. `decide()` takes it as its second argument:
+
+```ts
+import { FlatRate, FreeAbove } from "../contexts/ordering/domain/shipping-cost.ts";
+
+const total = { amountCents: 6000, currency: "EUR" } as const;
+
+FlatRate.decide({ total }).amountCents; // 500
+FreeAbove.decide({ total }, { fromCents: 5000 }).amountCents; // 0
+```
+
+- The input, the parameters, and the output are validated. If one does not match its schema, the call throws `StrategyValidationError`.
+- A strategy only works something out. It creates and changes nothing, and has no `fail` or `emit`.
+- If the strategies would call outside services, such as two payment providers, write a [port](/docs/building-blocks/guards-and-ports) with an adapter for each instead.
+
+In *Domain-Driven Design*, Eric Evans calls this pattern Policy.
+
+## Registries _(Unreleased)_
+
+> Available on `main`; not yet included in the latest published release.
+
+Often the choice between strategies is stored, or a user makes it. Stored data can hold a name, but not a strategy. `registry(name, strategies)` lists the strategies that can be picked, and `get()` gives you the one for a name:
+
+```ts filename="src/contexts/ordering/domain/shipping-plans.ts"
+import { registry } from "guardrayl";
+import { FlatRate, FreeAbove } from "./shipping-cost.ts";
+
+export const ShippingPlans = registry("ShippingPlans", [FlatRate, FreeAbove]);
+```
+
+`ShippingPlans.choice` is a schema for what picks a strategy: its name as `kind`, together with its parameters. Use it as a field:
 
 ```ts filename="src/contexts/ordering/domain/customer.ts"
 import { aggregate, t, type Infer } from "guardrayl";
-import { ShippingCost } from "./shipping-cost.ts";
+import { ShippingPlans } from "./shipping-plans.ts";
 
-type ShippingPlan = Infer<typeof ShippingCost.variant>;
+type ShippingPlan = Infer<typeof ShippingPlans.choice>;
 
 export const Customer = aggregate("Customer", {
-  state: t.object({ id: t.id("customer"), shipping: ShippingCost.variant }),
+  state: t.object({ id: t.id("customer"), shipping: ShippingPlans.choice }),
   errors: {},
   actions: {
     changeShipping: ({ state }, shipping: ShippingPlan) => ({ ...state, shipping }),
@@ -471,66 +507,28 @@ export const Customer = aggregate("Customer", {
 ```ts
 import type { Id } from "guardrayl";
 import { Customer } from "../contexts/ordering/domain/customer.ts";
-import { ShippingCost } from "../contexts/ordering/domain/shipping-cost.ts";
+import { ShippingPlans } from "../contexts/ordering/domain/shipping-plans.ts";
 
-const total = { amountCents: 6000, currency: "EUR" } as const;
-const customer = Customer.create({ id: "cus_1" as Id<"customer">, shipping: "freeAboveFifty" });
+const customer = Customer.create({
+  id: "cus_1" as Id<"customer">,
+  shipping: { kind: "freeAbove", fromCents: 5000 },
+});
 
-ShippingCost.flatRate({ total }).amountCents; // 500
-ShippingCost.use(customer.state.shipping, { total }).amountCents; // 0
+const shippingPlan = ShippingPlans.get(customer.state.shipping);
+shippingPlan.decide({ total: { amountCents: 6000, currency: "EUR" } }).amountCents; // 0
 ```
 
 | Member | Behavior |
 | --- | --- |
-| `<variant>(input)` | Runs that variant |
-| `use(variant, input)` | Runs the variant that `variant` picks, and throws if there is none |
-| `variant` | Schema for what picks a variant: its name, or an object if the strategy has [parameters](#parameters-of-a-variant) |
+| `get(choice)` | Gives the strategy that `choice` picks, with its `name`, and a `decide(input)` that already has the parameters |
+| `choice` | Schema for `{ kind, ...params }` |
 | `name` | The name you passed |
 
-- The input and output are validated. If one does not match its schema, the call throws `StrategyValidationError`.
-- A strategy only works something out. It creates and changes nothing, and has no `fail` or `emit`.
-- Renaming a variant breaks names that are already stored. Update those too.
-- Variants cannot be named `name`, `variant`, or `use`.
-- If the variants call outside services, such as two payment providers, write a [port](/docs/building-blocks/guards-and-ports) with an adapter for each instead.
-
-In *Domain-Driven Design*, Eric Evans calls this pattern Policy.
-
-### Parameters of a variant _(Unreleased)_
-
-> Available on `main`; not yet included in the latest published release.
-
-`input` is what every variant needs. If only some variants need something, such as the percentage of a discount, list it in `params` under the name of the variant. It gets them as its second argument:
-
-```ts filename="src/contexts/ordering/domain/discount.ts"
-import { strategy, t } from "guardrayl";
-
-export const Discount = strategy("Discount", {
-  input: t.object({ totalCents: t.int().min(0) }),
-  output: t.int().min(0),
-  params: {
-    percentage: t.object({ percent: t.int().min(1).max(100) }),
-  },
-  variants: {
-    percentage: ({ totalCents }, { percent }) =>
-      Math.round((totalCents * (100 - percent)) / 100),
-    none: ({ totalCents }) => totalCents,
-  },
-});
-```
-
-A name alone does not say which percentage, so `use()` and the `variant` schema then take an object, with the name as `kind`. That keeps a stored variant together with its parameters:
-
-```ts
-import { Discount } from "../contexts/ordering/domain/discount.ts";
-
-Discount.use({ kind: "percentage", percent: 10 }, { totalCents: 900 }); // 810
-Discount.use({ kind: "none" }, { totalCents: 900 }); // 900
-Discount.percentage({ totalCents: 900 }, { percent: 10 }); // 810
-```
-
-- The parameters are validated too, and TypeScript requires those of the variant that you pick.
-- Each needs a `t.object()` schema, without a field named `kind`.
-- Adding the first `params` to a strategy changes what its `variant` accepts from a name to an object. Update the names that are already stored.
+- If the code already knows which strategy it needs, call that strategy. You do not need a registry.
+- TypeScript rejects a strategy with another input or output than the first one in the list.
+- `get()` throws `RegistryValidationError` if no strategy has that name, or if a parameter is invalid.
+- `params` of a strategy in a registry has to be a `t.object()` schema, without a field named `kind`.
+- Renaming a strategy breaks choices that are already stored. Update those too.
 
 ## Which one do I need?
 
@@ -542,7 +540,8 @@ Discount.percentage({ totalCents: 900 }, { percent: 10 }); // 810
 | A rule that changes one aggregate | An [action](#aggregates) |
 | A question that one aggregate can answer | A [derived function](#derived-functions) |
 | Rules for creating an aggregate | A [factory](#factories) |
-| One decision that can be made in several ways | A [strategy](#strategies) |
+| One decision that can be made in several ways | A [strategy](#strategies) for each way |
+| A stored name that says which strategy applies | A [registry](#registries-unreleased) |
 | One decision that is always made the same way | A function in `domain/` |
 
 A function needs nothing from Guardrayl, also when it looks at several aggregates:

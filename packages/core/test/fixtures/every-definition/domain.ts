@@ -3,6 +3,7 @@ import {
   entity,
   event,
   factory,
+  registry,
   strategy,
   t,
   value,
@@ -57,20 +58,18 @@ export const OrderFactory = factory("OrderFactory", {
     },
   },
 });
-export const Shipping = strategy("Shipping", {
-  input: t.object({ weight: t.number() }),
+export const FixedDiscount = strategy("fixed", {
+  input: Money,
   output: Money,
-  variants: {
-    flat: () => Money.create({ cents: 500, currency: "EUR" }),
-    heavy: ({ weight }) => Money.create({ cents: Math.round(weight), currency: "EUR" }),
-  },
+  params: t.object({ off: t.int() }),
+  decide: ({ cents, currency }, { off }) => ({ cents: cents - off, currency }),
 });
-export const Discount = strategy("Discount", {
-  input: t.object({ cents: t.int() }),
-  output: t.int(),
-  params: { fixed: t.object({ off: t.int() }) },
-  variants: { fixed: ({ cents }, { off }) => cents - off, none: ({ cents }) => cents },
+export const NoDiscount = strategy("none", {
+  input: Money,
+  output: Money,
+  decide: (price) => price,
 });
+export const Discounts = registry("Discounts", [FixedDiscount, NoDiscount]);
 export function findNone(count: number, fail: Fail<{ none: ReturnType<typeof t.void> }>) {
   return count === 0 ? fail.none() : null;
 }

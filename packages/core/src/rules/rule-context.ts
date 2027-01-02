@@ -25,6 +25,7 @@ export const DEFINITION_FUNCTIONS = Object.freeze([
   "page",
   "query",
   "readPort",
+  "registry",
   "repository",
   "saga",
   "step",

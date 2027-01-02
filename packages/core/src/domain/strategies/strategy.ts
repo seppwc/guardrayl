@@ -1,12 +1,5 @@
-import type { Infer, PlainData, Schema, ValidationIssue } from "../../schema/t";
+import { t, type Infer, type PlainData, type Schema, type ValidationIssue } from "../../schema/t";
 import { deepFreeze } from "../freeze";
-import {
-  createVariantSchema,
-  type NoParams,
-  type ParamsOf,
-  type ParamsSchemas,
-  type StrategyVariant,
-} from "./variant-schema";
 
 type StrategySubject = "input" | "output" | "params";
 
@@ -23,90 +16,54 @@ export class StrategyValidationError extends Error {
   }
 }
 
-type StrategyVariantFn<Input, Output, Params> = (
-  input: Readonly<Input>,
-  params: Readonly<Params>,
-) => PlainData<Output>;
+export type NoParams = Record<never, never>;
 
 export interface StrategyConfig<
-  VariantName extends string,
   InputSchema extends Schema<unknown>,
   OutputSchema extends Schema<unknown>,
-  Params extends ParamsSchemas,
+  Params extends object,
 > {
-  /** What every variant receives. */
+  /** What it decides about. Strategies that can replace each other have the same one. */
   readonly input: InputSchema;
-  /** What every variant returns. */
+  /** What it decides. Strategies that can replace each other have the same one. */
   readonly output: OutputSchema;
-  /** What only some of the variants need, by the name of the variant. */
-  readonly params?: Params;
-  /** Interchangeable answers to the same question, by name. */
-  readonly variants: {
-    readonly [K in VariantName]: StrategyVariantFn<
-      Infer<InputSchema>,
-      Infer<OutputSchema>,
-      ParamsOf<Params, K>
-    >;
-  };
+  /** What only this strategy needs, as a `t.object()`. */
+  readonly params?: Schema<Params>;
+  readonly decide: (
+    input: Readonly<Infer<InputSchema>>,
+    params: Readonly<Params>,
+  ) => PlainData<Infer<OutputSchema>>;
 }
 
-export type StrategyDefinition<
-  Name extends string,
-  VariantName extends string,
-  Input,
-  Output,
-  Params = NoParams,
-> = {
+type Decide<Input, Output, Params> = [keyof Params] extends [never]
+  ? (input: PlainData<Input>) => Output
+  : (input: PlainData<Input>, params: PlainData<Params>) => Output;
+
+export interface StrategyDefinition<Name extends string, Input, Output, Params = NoParams> {
   readonly name: Name;
-  /**
-   * Accepts what picks a variant: its name, or `{ kind, ...params }` if the strategy has `params`.
-   * Use it as a field to store which one applies.
-   */
-  readonly variant: Schema<StrategyVariant<VariantName, Params>>;
-  /** Runs the variant that `variant` picks. */
-  use(variant: StrategyVariant<VariantName, Params>, input: PlainData<Input>): Output;
-} & {
-  readonly [K in VariantName]: K extends keyof Params
-    ? (input: PlainData<Input>, params: PlainData<ParamsOf<Params, K>>) => Output
-    : (input: PlainData<Input>) => Output;
-};
-
-const RESERVED_VARIANT_NAMES = new Set(["name", "variant", "use"]);
-
-function assertVariantNames(strategyName: string, variantNames: readonly string[]): void {
-  if (variantNames.length === 0) {
-    throw new Error(`Strategy "${strategyName}" needs at least one variant.`);
-  }
-  for (const variantName of variantNames) {
-    if (RESERVED_VARIANT_NAMES.has(variantName)) {
-      throw new Error(`Strategy "${strategyName}" cannot define reserved variant "${variantName}"`);
-    }
-  }
+  readonly params: Schema<Params>;
+  /** Checks the input and the parameters, decides, and checks the output. */
+  readonly decide: Decide<Input, Output, Params>;
 }
 
 /**
- * Defines one decision that can be made in several ways. Call a variant as
- * `ShippingCost.flatRate(order)`, or pick it by name with
- * `ShippingCost.use(customer.state.shipping, order)`. With `params`, pick it as
- * `Discount.use({ kind: "percentage", percent: 10 }, order)`.
+ * Defines one way to make a decision. Call it as `FlatRate.decide(order)`, or as
+ * `Percentage.decide(order, { percent: 10 })` if it has `params`. To pick one of
+ * several while the app runs, put them in a `registry()`.
  */
 export function strategy<
   const Name extends string,
-  VariantName extends string,
   InputSchema extends Schema<unknown>,
   OutputSchema extends Schema<unknown>,
-  Params extends ParamsSchemas = NoParams,
+  Params extends object = NoParams,
 >(
   name: Name,
-  config: StrategyConfig<VariantName, InputSchema, OutputSchema, Params>,
-): StrategyDefinition<Name, VariantName, Infer<InputSchema>, Infer<OutputSchema>, Params> {
+  config: StrategyConfig<InputSchema, OutputSchema, Params>,
+): StrategyDefinition<Name, Infer<InputSchema>, Infer<OutputSchema>, Params> {
   type Input = Infer<InputSchema>;
   type Output = Infer<OutputSchema>;
-  type Variant = string | { readonly kind: string };
 
-  const variantNames = Object.keys(config.variants);
-  assertVariantNames(name, variantNames);
-  const variantSchema = createVariantSchema(name, variantNames, config.params);
+  const paramsSchema = config.params ?? (t.object({}) as unknown as Schema<Params>);
 
   function validate<T>(schema: Schema<unknown>, subject: StrategySubject, data: unknown): T {
     const parsed = schema.parse(data);
@@ -116,34 +73,17 @@ export function strategy<
     return deepFreeze(parsed.value) as T;
   }
 
-  function use(variant: Variant, input: PlainData<Input>): Output {
-    const variantName = typeof variant === "string" ? variant : variant.kind;
-    if (!Object.hasOwn(config.variants, variantName)) {
-      throw new Error(`Strategy "${name}" has no variant "${variantName}"`);
-    }
-    const checked = validate<Variant>(variantSchema, "params", variant);
-    const { kind: _kind, ...params } = typeof checked === "string" ? { kind: checked } : checked;
-    const decide = config.variants[variantName as VariantName] as StrategyVariantFn<
-      Input,
-      Output,
-      unknown
-    >;
-    const output = decide(validate<Readonly<Input>>(config.input, "input", input), params);
+  function decide(input: PlainData<Input>, params: unknown = {}): Output {
+    const output = config.decide(
+      validate<Input>(config.input, "input", input),
+      validate<Params>(paramsSchema, "params", params),
+    );
     return validate<Output>(config.output, "output", output);
   }
 
-  const boundVariants = Object.fromEntries(
-    variantNames.map((variantName) => [
-      variantName,
-      (input: PlainData<Input>, params?: object) =>
-        use(config.params ? { ...params, kind: variantName } : variantName, input),
-    ]),
-  );
-
   return Object.freeze({
-    ...boundVariants,
     name,
-    variant: variantSchema,
-    use,
-  }) as unknown as StrategyDefinition<Name, VariantName, Input, Output, Params>;
+    params: paramsSchema,
+    decide: decide as Decide<Input, Output, Params>,
+  });
 }

@@ -165,13 +165,11 @@ function renderStrategy(name: string): ScaffoldFile[] {
       path: `domain/${name}.ts`,
       content: `import { strategy, t } from "guardrayl";
 
-export const ${typeName} = strategy("${typeName}", {
+export const ${typeName} = strategy("${toCamelCase(name)}", {
+  // Give strategies that can replace each other the same input and output.
   input: t.object({}),
   output: t.object({}),
-  variants: {
-    // Name each variant after how it decides, such as flatRate or freeAboveFifty.
-    standard: () => ({}),
-  },
+  decide: () => ({}),
 });
 `,
     },
@@ -372,7 +370,7 @@ Create files with \`guardrayl new <kind> <context>/<name>\`, and the steps of a 
 
 | Folder in \`src/contexts/<context>/\` | Contains | May import |
 | --- | --- | --- |
-| \`domain/\` | \`aggregate()\`, \`entity()\`, \`factory()\`, \`strategy()\`, \`value()\`, \`event()\` | \`domain\` |
+| \`domain/\` | \`aggregate()\`, \`entity()\`, \`factory()\`, \`strategy()\`, \`registry()\`, \`value()\`, \`event()\` | \`domain\` |
 | \`ports/\` | \`readPort()\`, \`writePort()\`, \`repository()\` | \`domain\`, \`ports\` |
 | \`access/\` | \`guard()\` | \`domain\`, \`ports\`, \`access\` |
 | \`operations/<name>.op.ts\` | \`command()\` or \`query()\` | \`domain\`, \`ports\`, \`access\`, \`events\`, \`schemas\` |
@@ -411,7 +409,8 @@ except for the name of a context.
 1. Model the rule in \`domain/\`. An action returns the next state or \`fail.<error>(payload)\`.
    Something with an \`id\` that is part of an aggregate, such as an order line, is an \`entity()\`.
    Creating an aggregate with rules or an event of its own goes in a \`factory()\`.
-   A decision that can be made in several ways goes in a \`strategy()\`, and any other in a function.
+   If a decision can be made in several ways, each way is a \`strategy()\`. Any other is a function.
+   List strategies in a \`registry()\` if stored data or a user picks one.
 2. Declare what it needs in \`ports/\`. Look things up through a \`readPort()\`; load and save an
    aggregate through its \`repository()\`.
 3. Write the operation. Load, call one action, return its failure, save last, return \`ok()\`.

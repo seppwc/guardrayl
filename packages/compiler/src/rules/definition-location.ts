@@ -13,6 +13,7 @@ const LAYERS_BY_DEFINITION: ReadonlyMap<string, readonly ContextLayer[]> = new M
   ["entity", ["domain"]],
   ["factory", ["domain"]],
   ["strategy", ["domain"]],
+  ["registry", ["domain"]],
   ["value", ["domain"]],
   ["event", ["domain", "events"]],
   ["readPort", ["ports"]],

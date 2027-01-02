@@ -49,7 +49,7 @@ const byBank = PaymentFactory.byBank(id, "NL91ABNA0417164300");
 
 **What it costs:** if the type comes from user input, your command has to choose the method.
 
-If the type of object is the same and only a calculation differs, you do not need a factory. That is a [strategy](/docs/building-blocks/domain#strategies), where every variant does take the same input.
+If the type of object is the same and only a calculation differs, you do not need a factory. That is a [strategy](/docs/building-blocks/domain#strategies), and strategies that replace each other do take the same input.
 
 ## Rules return failures instead of throwing
 

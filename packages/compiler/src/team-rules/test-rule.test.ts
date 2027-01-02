@@ -77,7 +77,7 @@ describe("the finders of a rule", () => {
   it("knows every function that defines something", () => {
     const kinds = [
       "adapter", "aggregate", "command", "contract", "entity", "event", "factory", "guard", "page",
-      "query", "readPort", "repository", "saga", "step", "strategy", "subscriber", "value", "writePort",
+      "query", "readPort", "registry", "repository", "saga", "step", "strategy", "subscriber", "value", "writePort",
     ];
 
     const found = inspect(({ findDefinitions }) => findDefinitions().map(({ kind }) => kind), {

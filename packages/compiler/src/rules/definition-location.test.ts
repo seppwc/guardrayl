@@ -18,6 +18,7 @@ describe("definition location", () => {
     ["entity", "domain/"],
     ["factory", "domain/"],
     ["strategy", "domain/"],
+    ["registry", "domain/"],
     ["value", "domain/"],
     ["readPort", "ports/"],
     ["writePort", "ports/"],

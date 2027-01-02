@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { t, type Infer } from "../../schema/t";
 import { entity } from "../entities/entity";
+import { registry } from "../registries/registry";
 import { strategy } from "./strategy";
 
 const Player = entity(
@@ -57,20 +58,26 @@ function steal(turn: Turn, { percent }: Infer<typeof StealParams>): Turn {
   });
 }
 
-const PowerUp = strategy("PowerUp", {
+const Steal = strategy("steal", {
   input: TurnSchema,
   output: TurnSchema,
-  params: { steal: StealParams },
-  variants: { steal, nothing: (turn) => turn },
+  params: StealParams,
+  decide: steal,
 });
+const Nothing = strategy("nothing", {
+  input: TurnSchema,
+  output: TurnSchema,
+  decide: (turn) => turn,
+});
+const PowerUps = registry("PowerUps", [Steal, Nothing]);
 
-/** A strategy whose variants work out the next version of several entities at once. */
+/** A strategy that works out the next version of several entities at once. */
 describe("a strategy that returns changed entities", () => {
   it("moves points from one entity to another, and leaves its input as it was", () => {
     const turn = TurnSchema.parse(createTurn(false));
     if (!turn.ok) throw new Error("The turn is invalid.");
 
-    const after = PowerUp.use({ kind: "steal", percent: 30 }, turn.value);
+    const after = PowerUps.get({ kind: "steal", percent: 30 }).decide(turn.value);
 
     expect(after.players.map(({ points }) => points)).toEqual([18, 28]);
     expect(after.result).toEqual({
@@ -84,7 +91,7 @@ describe("a strategy that returns changed entities", () => {
   it("gives the same answer each time for the same input", () => {
     const turn = createTurn(true);
 
-    expect(PowerUp.steal(turn, { percent: 30 })).toEqual(PowerUp.steal(turn, { percent: 30 }));
+    expect(Steal.decide(turn, { percent: 30 })).toEqual(Steal.decide(turn, { percent: 30 }));
   });
 
   function createTurn(hasGuard: boolean) {
