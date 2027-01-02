@@ -1,5 +1,7 @@
 import { isSchema, type Infer, type Schema } from "../../schema/t";
-import { assertUses } from "../definition-checks";
+import type { PlainData } from "../../schema/t";
+import { assertExamples, assertUses } from "../definition-checks";
+import type { PortStub } from "../examples";
 import {
   type InferPortMethods,
   type Port,
@@ -77,6 +79,24 @@ export interface GuardCheckContext<
   readonly deny: GuardDenyFn;
 }
 
+export interface GuardExample<TInput, TUses, TResource> {
+  readonly name: string;
+  readonly actor?: Actor | null;
+  readonly input: PlainData<TInput>;
+  /** Port stubs. */
+  readonly given?: { readonly [K in keyof TUses]?: PortStub<InferPortMethods<TUses[K]>> };
+  readonly expect: { readonly resource: TResource } | { readonly error: GuardDenyReason };
+}
+
+/** An example whose types were already checked by `guard()`. */
+export interface RunnableGuardExample {
+  readonly name: string;
+  readonly actor?: Actor | null;
+  readonly input: unknown;
+  readonly given?: Readonly<Record<string, Readonly<Record<string, unknown>> | undefined>>;
+  readonly expect: { readonly resource: unknown } | { readonly error: GuardDenyReason };
+}
+
 export interface GuardConfig<
   TAccess extends GuardAccess,
   TInputSchema extends Schema<unknown>,
@@ -89,6 +109,12 @@ export interface GuardConfig<
   check(
     ctx: GuardCheckContext<TAccess, Infer<TInputSchema>, GuardBoundUses<TUses>>,
   ): Promise<TCheckResult> | TCheckResult;
+  /** Who gets in and who does not. `guardrayl check` runs them. */
+  readonly examples?: readonly GuardExample<
+    Infer<TInputSchema>,
+    NoInfer<TUses>,
+    Exclude<Awaited<NoInfer<TCheckResult>>, GuardDeny>
+  >[];
 }
 
 export interface GuardDefinition<
@@ -101,6 +127,7 @@ export interface GuardDefinition<
   readonly access: TAccess;
   readonly input: Schema<TInput>;
   readonly uses: Readonly<TUses>;
+  readonly examples: readonly RunnableGuardExample[];
   readonly __resource?: TResource;
   check(
     ctx: GuardCheckContext<TAccess, TInput, GuardBoundUses<TUses>>,
@@ -143,12 +170,16 @@ export function guard<
   if (typeof config.check !== "function") {
     throw new Error("guard() requires a check function.");
   }
+  if (config.examples !== undefined) {
+    assertExamples("guard", config.examples);
+  }
 
   return Object.freeze({
     kind: "guard",
     access: config.access,
     input: config.input as Schema<Infer<TInputSchema>>,
     uses: Object.freeze({ ...config.uses }),
+    examples: (config.examples ?? []) as readonly RunnableGuardExample[],
     check: config.check as GuardDefinition<
       TAccess,
       Infer<TInputSchema>,

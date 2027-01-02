@@ -269,11 +269,49 @@ describe("guardrayl check", () => {
     expect(stderr).toContain("page loaded");
   });
 
+  it("runs the examples of the domain, and warns about an action without one", async () => {
+    const projectDir = createProjectWithDomainFile(
+      "greeting.ts",
+      `import { aggregate, t } from "guardrayl";
+export const Greeting = aggregate("Greeting", {
+  state: t.object({ id: t.string(), sent: t.boolean() }),
+  errors: {},
+  actions: {
+    send: ({ state }) => ({ ...state, sent: true }),
+    withdraw: ({ state }) => ({ ...state, sent: false }),
+  },
+  examples: {
+    send: [
+      {
+        name: "sends it",
+        given: { id: "g1", sent: false },
+        expect: { state: { id: "g1", sent: true } },
+      },
+    ],
+  },
+});`,
+    );
+
+    const { exitCode, stdout, stderr } = await runCommand(
+      new CheckCommand(CLI_PROCESS),
+      [],
+      projectDir,
+    );
+
+    expect(exitCode).toBe(0);
+    expect(stdout).toBe("Check passed: 3/3 examples passed\n");
+    expect(stderr).toBe('warning: "greeting.Greeting.withdraw" has no example\n');
+  });
+
   function createProjectWithBrokenRule(): string {
+    return createProjectWithDomainFile("today.ts", "export const today = () => Date.now();\n");
+  }
+
+  function createProjectWithDomainFile(fileName: string, source: string): string {
     const projectDir = createProjectWithPage('template: "./home.html"', "Hello");
     const domainDir = join(projectDir, "src/contexts/greeting/domain");
     mkdirSync(domainDir, { recursive: true });
-    writeFileSync(join(domainDir, "today.ts"), "export const today = () => Date.now();\n", "utf8");
+    writeFileSync(join(domainDir, fileName), source, "utf8");
     return projectDir;
   }
 

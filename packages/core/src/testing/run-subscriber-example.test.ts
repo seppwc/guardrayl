@@ -66,10 +66,9 @@ describe("subscriber examples", () => {
     expect(await findProblem(ignoreOrder)).toContain("but got []");
   });
 
-  it("passes when the saved state and its events are as expected", async () => {
+  it("passes when the saved state is as expected", async () => {
     const planShipment = createPlanShipment({
       saved: { id: "o1", planned: true },
-      events: [ShipmentPlanned.create({ id: "o1" })],
     });
 
     expect(await findProblem(planShipment)).toBeUndefined();
@@ -78,7 +77,7 @@ describe("subscriber examples", () => {
   it.each([
     [{}, "must declare expect.saved"],
     [{ saved: null }, "expected saved state null"],
-    [{ saved: { id: "o1", planned: true } }, "expected events []"],
+    [{ saved: { id: "o1", planned: false } }, 'but got {"id":"o1","planned":true}'],
   ])("fails when a save is described as %j", async (expected, problem) => {
     const planShipment = createPlanShipment(expected);
 

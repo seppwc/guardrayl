@@ -49,7 +49,7 @@ Core runtime and framework primitives for Guardrayl.
 
 ### Testing
 
-- `runExamples(entries, options?)` — runs the `examples` of a record of operations, pages, or sagas in memory, with `given` port stubs, and compares output, saved state, and events
+- `runExamples(entries, options?)` — runs the `examples` of a record of definitions in memory, such as operations, aggregates, factories, strategies, or guards, with `given` port stubs
 
 ### Runtime (`guardrayl/runtime`)
 

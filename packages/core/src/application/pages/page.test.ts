@@ -179,6 +179,7 @@ describe("page", () => {
       failed: 0,
       failures: [],
       uncoveredErrors: [],
+      withoutExamples: [],
     });
   });
 

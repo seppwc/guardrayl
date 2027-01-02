@@ -9,6 +9,7 @@ import {
 } from "@guardrayl/compiler";
 import { runExamples, type RunExamplesResult } from "guardrayl";
 import { loadContexts, loadPages, type LoadedContexts } from "guardrayl/runtime";
+import { loadDomain } from "guardrayl/internal";
 import { enableAliases } from "../../import-aliases/enable-aliases";
 
 export interface ProjectCheckResult {
@@ -34,6 +35,7 @@ const NO_EXAMPLES: RunExamplesResult = {
   failed: 0,
   failures: [],
   uncoveredErrors: [],
+  withoutExamples: [],
 };
 
 /** Runs the built-in rules and those of the team on a project and, if there are only warnings, its examples. */
@@ -95,6 +97,7 @@ export class ProjectChecker {
     );
     // Run separately, because an operation, a page, a saga, and a subscriber can have the same name.
     return this.combineResults(
+      await runExamples(await loadDomain(this.root)),
       await runExamples(operations),
       await runExamples(Object.fromEntries(templatePages)),
       await runExamples(sagas),
@@ -118,6 +121,7 @@ export class ProjectChecker {
       failed: first.failed + second.failed,
       failures: [...first.failures, ...second.failures],
       uncoveredErrors: [...first.uncoveredErrors, ...second.uncoveredErrors],
+      withoutExamples: [...first.withoutExamples, ...second.withoutExamples],
     }));
   }
 }

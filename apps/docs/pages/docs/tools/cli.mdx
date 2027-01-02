@@ -74,7 +74,7 @@ The rules run beside the app, so a problem never stops it or delays a restart. L
 ## `guardrayl check`
 
 1. Runs every [built-in rule](/docs/tools/architecture-rules#rules), including type checking, and the [rules of your team](/docs/tools/team-rules).
-2. If nothing fails, loads `src/contexts/` and `src/pages/`, and runs the [examples](/docs/testing) of every operation, saga, subscriber, and template page.
+2. If nothing fails, loads `src/contexts/` and `src/pages/`, and runs the [examples](/docs/testing) of every operation, saga, subscriber, and template page, and of everything in `domain/`, `access/`, and `src/shared/`.
 
 ```text
 Check passed: 8/8 examples passed
@@ -97,7 +97,7 @@ warning: /app/src/contexts/ordering/ports/orders.ts:3:1 [example-rule] What is w
 
 To turn off a rule for your project, or to let it only warn, name it in [`guardrayl.config.json`](/docs/tools/architecture-rules#configure-rules).
 
-Loading contexts executes your operation, page, subscriber, and saga modules, so avoid side effects at the top level. It also prints warnings, which do not fail the check, for declared errors that no example expects and for `view` pages, whose examples are not run; see [Running examples](/docs/testing#running-examples).
+Loading contexts executes your modules, except adapters, so avoid side effects at the top level. It also prints warnings, which do not fail the check, for declared errors that no example expects, for actions, factories, strategies, and guards without an example, and for `view` pages, whose examples are not run; see [Running examples](/docs/testing#running-examples).
 
 ### `--watch`
 
@@ -137,7 +137,8 @@ Loading contexts executes your operation, page, subscriber, and saga modules, so
     "passed": 0,
     "failed": 0,
     "failures": [],
-    "uncoveredErrors": []
+    "uncoveredErrors": [],
+    "withoutExamples": []
   },
   "skippedPages": [],
   "disabledRules": []

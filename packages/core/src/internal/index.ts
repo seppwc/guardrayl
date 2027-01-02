@@ -17,6 +17,7 @@ export {
 } from "../layout/layout";
 export { ImportAliases } from "../layout/import-aliases";
 export { SiteLayout } from "../layout/site-layout";
+export { loadDomain } from "../node/domain-loader";
 export { readAppInfo } from "../node/app-info";
 export type { OperationMethod } from "../application/operations/operation-method";
 export { parseTemplate } from "../template/html-parser";

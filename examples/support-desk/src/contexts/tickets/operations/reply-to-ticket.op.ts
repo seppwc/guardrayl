@@ -1,6 +1,5 @@
 import { command, t, type Id } from "guardrayl";
 import { canViewTicket } from "../access/can-view-ticket.ts";
-import { TicketAnswered } from "../domain/ticket-events.ts";
 import { Ticket } from "../domain/ticket.ts";
 import { Clock } from "../ports/clock.ts";
 import { NameLookup } from "../ports/name-lookup.ts";
@@ -67,9 +66,6 @@ export const replyToTicket = command({
             { authorId: "stf_sam", authorName: "Sam", body: "Try again now.", sentAt },
           ],
         },
-        events: [
-          TicketAnswered.create({ ticketId, requesterId: "cus_ada", subject: "Cannot log in" }),
-        ],
       },
     },
     {

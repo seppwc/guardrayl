@@ -1,4 +1,5 @@
 import { t, type Infer, type PlainData, type Schema, type ValidationIssue } from "../../schema/t";
+import { toRunnableExamples, type RunnableDomainExample, type StrategyExample } from "../examples";
 import { deepFreeze } from "../freeze";
 import type { CallWithParams, NoParams } from "../params";
 
@@ -32,11 +33,19 @@ export interface StrategyConfig<
     input: Readonly<Infer<InputSchema>>,
     params: Readonly<Params>,
   ) => PlainData<Infer<OutputSchema>>;
+  /** What it decides for an input. `guardrayl check` runs them. */
+  readonly examples?: readonly StrategyExample<
+    Infer<InputSchema>,
+    NoInfer<Params>,
+    Infer<OutputSchema>
+  >[];
 }
 
 export interface StrategyDefinition<Name extends string, Input, Output, Params = NoParams> {
+  readonly kind: "strategy";
   readonly name: Name;
   readonly params: Schema<Params>;
+  readonly examples: readonly RunnableDomainExample[];
   /** Checks the input and the parameters, decides, and checks the output. */
   readonly decide: CallWithParams<Input, Params, Output>;
 }
@@ -77,8 +86,10 @@ export function strategy<
   }
 
   return Object.freeze({
+    kind: "strategy",
     name,
     params: paramsSchema,
+    examples: toRunnableExamples(`Strategy "${name}"`, config.examples),
     decide: decide as CallWithParams<Input, Params, Output>,
   });
 }

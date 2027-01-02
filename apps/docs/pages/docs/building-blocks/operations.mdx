@@ -6,7 +6,6 @@ An operation is one entry point into a context. `command()` changes state; `quer
 import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
 import { Money } from "../domain/money.ts";
-import { OrderPlaced } from "../domain/order-events.ts";
 import { Order } from "../domain/order.ts";
 import { OrderIdGenerator } from "../ports/order-id-generator.ts";
 import { OrderRepository } from "../ports/order-repository.ts";
@@ -52,7 +51,6 @@ export const placeOrder = command({
           status: "placed",
           total: { amountCents: 500, currency: "USD" },
         },
-        events: [OrderPlaced.create({ orderId, customerId: "cus_1" })],
       },
     },
     {

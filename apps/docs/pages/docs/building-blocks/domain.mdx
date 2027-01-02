@@ -4,7 +4,7 @@ Files in `domain/` hold business rules only. `guardrayl check` rejects I/O, cloc
 
 ## Value objects
 
-`value(name, schema, methods?)` defines immutable data that checks itself, with methods.
+`value(name, schema, methods?, examples?)` defines immutable data that checks itself, with methods.
 
 ```ts filename="src/contexts/ordering/domain/money.ts"
 import { t, value, type Infer } from "guardrayl";
@@ -70,6 +70,7 @@ Keep in mind:
 - A value definition is a schema, so `t.object({ total: Money })` works, and the parsed `total` has the methods.
 - Wherever data is validated, such as `create()`, `ok()`, and `examples`, you can pass plain data instead of a value. Port stubs in `given` are not validated, so use `Money.create()` there.
 - Spreading a value, as in `{ ...price }`, copies only its data. Pass the copy through `Money.create()` before you call a method on it.
+- Methods can have [examples](/docs/testing#values-and-entities).
 - Only values with a `t.object()` schema can have methods. A method cannot share its name with a field, or be named `then` or `toJSON`.
 
 ### Rules that a caller can break
@@ -132,7 +133,7 @@ Subscribers are matched by event **name**, so no two events may have the same on
 `aggregate(name, config)` defines state plus the actions that may change it.
 
 ```ts filename="src/contexts/ordering/domain/order.ts"
-import { aggregate, t, type Infer } from "guardrayl";
+import { aggregate, t, type Id, type Infer } from "guardrayl";
 import { Money } from "./money.ts";
 import { OrderCancelled, OrderPlaced } from "./order-events.ts";
 
@@ -144,6 +145,14 @@ const OrderStateSchema = t.object({
 });
 
 export type OrderState = Infer<typeof OrderStateSchema>;
+
+const orderId = "ord_1" as Id<"order">;
+const draft = {
+  id: orderId,
+  customerId: "cus_1",
+  status: "draft",
+  total: { amountCents: 500, currency: "USD" },
+} as const;
 
 export const Order = aggregate("Order", {
   state: OrderStateSchema,
@@ -180,6 +189,40 @@ export const Order = aggregate("Order", {
       return { ...state, status: "cancelled" };
     },
   },
+  examples: {
+    place: [
+      {
+        name: "places a draft",
+        given: draft,
+        expect: {
+          state: { ...draft, status: "placed" },
+          events: [OrderPlaced.create({ orderId, customerId: "cus_1" })],
+        },
+      },
+      {
+        name: "places an order only once",
+        given: { ...draft, status: "placed" },
+        expect: { error: "notDraft", data: { orderId } },
+      },
+    ],
+    cancel: [
+      {
+        name: "says why it was cancelled",
+        given: { ...draft, status: "placed" },
+        input: ["out of stock"],
+        expect: {
+          state: { ...draft, status: "cancelled" },
+          events: [OrderCancelled.create({ orderId, reason: "out of stock" })],
+        },
+      },
+      {
+        name: "cancels an order only once",
+        given: { ...draft, status: "cancelled" },
+        input: ["out of stock"],
+        expect: { error: "alreadyCancelled" },
+      },
+    ],
+  },
 });
 ```
 
@@ -192,6 +235,7 @@ export const Order = aggregate("Order", {
 | `actions` | Yes | Functions that take a context, then any arguments |
 | `invariants` | No | Rules checked on every new instance and after every action |
 | `derived` | No | [Questions that the state answers](#derived-functions), such as `canBeCancelled` |
+| `examples` | No | What each action does, by its name. `guardrayl check` runs them, and warns about an action without one. See [Testing](/docs/testing#aggregates) |
 
 The action context contains:
 
@@ -271,10 +315,10 @@ Invariants run in `create()`, `rehydrate()`, and after every successful action. 
 
 ## Entities
 
-`entity(name, schema, methods?)` defines something with its own identity inside an aggregate, such as a line of an order. It works like a value object, but its schema needs an `id`, which never changes. `guardrayl new entity ordering/cart-line` creates one.
+`entity(name, schema, methods?, examples?)` defines something with its own identity inside an aggregate, such as a line of an order. It works like a value object, but its schema needs an `id`, which never changes. `guardrayl new entity ordering/cart-line` creates one.
 
 ```ts filename="src/contexts/ordering/domain/cart-line.ts"
-import { entity, t } from "guardrayl";
+import { entity, t, type Id } from "guardrayl";
 
 export const CartLine = entity(
   "CartLine",
@@ -287,6 +331,15 @@ export const CartLine = entity(
   {
     changeQuantity: ({ update }, quantity: number) => update({ quantity }),
     totalCents: ({ entity: line }) => line.priceCents * line.quantity,
+  },
+  {
+    totalCents: [
+      {
+        name: "multiplies the price",
+        given: { id: "line_1" as Id<"cart-line">, productId: "tea", priceCents: 300, quantity: 2 },
+        expect: { output: 600 },
+      },
+    ],
   },
 );
 ```
@@ -369,13 +422,15 @@ export const BankPayment = aggregate("BankPayment", {
 ```
 
 ```ts filename="src/contexts/payments/domain/payment-factories.ts"
-import { event, factory, t } from "guardrayl";
+import { event, factory, t, type Id } from "guardrayl";
 import { BankPayment, CardPayment } from "./payment.ts";
 
 export const PaymentStarted = event(
   "PaymentStarted",
   t.object({ paymentId: t.id("payment") }),
 );
+
+const paymentId = "pay_1" as Id<"payment">;
 
 export const NewCardPayment = factory("newCardPayment", {
   creates: CardPayment,
@@ -385,6 +440,16 @@ export const NewCardPayment = factory("newCardPayment", {
     emit(PaymentStarted.create({ paymentId: id }));
     return { id, last4, status: "pending" };
   },
+  examples: [
+    {
+      name: "waits for the money",
+      input: { id: paymentId, last4: "4242" },
+      expect: {
+        state: { id: paymentId, last4: "4242", status: "pending" },
+        events: [PaymentStarted.create({ paymentId })],
+      },
+    },
+  ],
 });
 
 export const NewBankPayment = factory("newBankPayment", {
@@ -396,6 +461,21 @@ export const NewBankPayment = factory("newBankPayment", {
     emit(PaymentStarted.create({ paymentId: id }));
     return { id, iban, status: "pending" };
   },
+  examples: [
+    {
+      name: "waits for the transfer",
+      input: { id: paymentId, iban: "NL91ABNA0417164300" },
+      expect: {
+        state: { id: paymentId, iban: "NL91ABNA0417164300", status: "pending" },
+        events: [PaymentStarted.create({ paymentId })],
+      },
+    },
+    {
+      name: "needs an account",
+      input: { id: paymentId, iban: "" },
+      expect: { error: "emptyIban" },
+    },
+  ],
 });
 ```
 
@@ -421,6 +501,7 @@ if (started.ok) {
 | `params` | No | What only this factory needs, such as when a [registry](#registries-of-factories) picks it. `create()` takes it as its second argument |
 | `errors` | Yes | Map of error name to payload schema; use `{}` for none |
 | `create` | Yes | A function that takes a context, the input, and the parameters, and returns the first state of the aggregate or a failure |
+| `examples` | No | The state and events for an input, or the error. `guardrayl check` warns if there are none. See [Testing](/docs/testing#factories) |
 
 The context contains:
 
@@ -449,6 +530,13 @@ export const FlatRate = strategy("flatRate", {
   input: ShippedOrder,
   output: Money,
   decide: ({ total }) => ({ amountCents: 500, currency: total.currency }),
+  examples: [
+    {
+      name: "costs the same for every order",
+      input: { total: { amountCents: 6000, currency: "EUR" } },
+      expect: { output: { amountCents: 500, currency: "EUR" } },
+    },
+  ],
 });
 
 export const FreeAbove = strategy("freeAbove", {
@@ -459,6 +547,20 @@ export const FreeAbove = strategy("freeAbove", {
     amountCents: total.amountCents >= fromCents ? 0 : 500,
     currency: total.currency,
   }),
+  examples: [
+    {
+      name: "is free from the limit",
+      input: { total: { amountCents: 5000, currency: "EUR" } },
+      params: { fromCents: 5000 },
+      expect: { output: { amountCents: 0, currency: "EUR" } },
+    },
+    {
+      name: "costs the normal price below the limit",
+      input: { total: { amountCents: 4999, currency: "EUR" } },
+      params: { fromCents: 5000 },
+      expect: { output: { amountCents: 500, currency: "EUR" } },
+    },
+  ],
 });
 ```
 
@@ -474,6 +576,7 @@ FreeAbove.decide({ total }, { fromCents: 5000 }).amountCents; // 0
 ```
 
 - The input, the parameters, and the output are validated. If one does not match its schema, the call throws `StrategyValidationError`.
+- Its `examples` show what it decides. `guardrayl check` warns about a strategy [without any](/docs/testing#strategies).
 - A strategy only works something out. It creates and changes nothing, and has no `fail` or `emit`.
 - If the strategies would call outside services, such as two payment providers, write a [port](/docs/building-blocks/guards-and-ports) with an adapter for each instead.
 

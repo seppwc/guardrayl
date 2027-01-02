@@ -7,6 +7,7 @@ import {
   type ValidationResult,
 } from "../../schema/t";
 import type { TypeIr } from "../../schema/type-ir";
+import { toRunnableMethodExamples, type MethodExamples, type RunnableMethodExamples } from "../examples";
 import type { MethodResult } from "../values/method-result";
 import {
   assertMethods,
@@ -59,6 +60,11 @@ type BoundEntityMethod<T extends EntityState, Methods, Fn> = Fn extends (
   ? (...args: Args) => MethodResult<R, UpdatedEntity, EntityInstance<T, Methods>>
   : never;
 
+/** What the examples call. An instance repeats it, because its type appears in declaration files. */
+type BoundEntityMethods<T extends EntityState, Methods> = {
+  readonly [K in keyof Methods]: BoundEntityMethod<T, Methods, Methods[K]>;
+};
+
 /** Immutable data with an `id`, and the methods of its definition. */
 export type EntityInstance<T extends EntityState, Methods = NoMethods> = Readonly<T> & {
   readonly [K in keyof Methods]: BoundEntityMethod<T, Methods, Methods[K]>;
@@ -66,8 +72,10 @@ export type EntityInstance<T extends EntityState, Methods = NoMethods> = Readonl
 
 export interface EntityDefinition<Name extends string, T extends EntityState, Methods = NoMethods>
   extends Schema<EntityInstance<T, Methods>> {
+  readonly kind: "entity";
   readonly name: Name;
   readonly schema: Schema<T>;
+  readonly examples: RunnableMethodExamples;
   /** Accepts an array of these entities in which every `id` is different. */
   readonly list: Schema<EntityInstance<T, Methods>[]>;
   create(input: PlainData<T>): EntityInstance<T, Methods>;
@@ -138,7 +146,8 @@ function buildEntityDefinition<
   name: Name,
   schema: Schema<T>,
   methods: Methods,
-  refinements: readonly EntityRefinement<T>[],
+  examples: RunnableMethodExamples,
+  refinements: readonly EntityRefinement<T>[] = [],
 ): EntityDefinition<Name, T, Methods> {
   type Instance = EntityInstance<T, Methods>;
 
@@ -192,14 +201,19 @@ function buildEntityDefinition<
   }
 
   return {
+    kind: "entity",
     name,
     schema,
+    examples,
     list: createListSchema<Instance>({ parse, toIr: () => schema.toIr() }),
     parse,
     toIr: () => schema.toIr(),
     create,
     refine: (predicate, message, path) =>
-      buildEntityDefinition(name, schema, methods, [...refinements, { predicate, message, path }]),
+      buildEntityDefinition(name, schema, methods, examples, [
+        ...refinements,
+        { predicate, message, path },
+      ]),
     find,
     replace(entities, ...replacements) {
       const replacementById = new Map<string, Instance>();
@@ -222,7 +236,8 @@ function buildEntityDefinition<
 /**
  * Defines something with its own identity inside an aggregate, such as a line of
  * an order. Use `OrderLine.list` as a field of the aggregate, whose actions are
- * the only way to change it from outside.
+ * the only way to change it from outside. `examples` show what the methods answer, by the name
+ * of the method.
  */
 export function entity<const Name extends string, S extends Schema<EntityState>>(
   name: Name,
@@ -232,18 +247,28 @@ export function entity<
   const Name extends string,
   S extends Schema<EntityState>,
   Methods extends EntityMethods<Infer<S>>,
->(name: Name, schema: S, methods: Methods): EntityDefinition<Name, Infer<S>, Methods>;
+>(
+  name: Name,
+  schema: S,
+  methods: Methods,
+  examples?: MethodExamples<Infer<S>, BoundEntityMethods<Infer<S>, NoInfer<Methods>>>,
+): EntityDefinition<Name, Infer<S>, Methods>;
 export function entity<
   const Name extends string,
   S extends Schema<EntityState>,
   Methods extends EntityMethods<Infer<S>>,
->(name: Name, schema: S, methods?: Methods): EntityDefinition<Name, Infer<S>, Methods> {
+>(
+  name: Name,
+  schema: S,
+  methods?: Methods,
+  examples?: unknown,
+): EntityDefinition<Name, Infer<S>, Methods> {
   const resolvedMethods = (methods ?? {}) as Methods;
   assertMethods(`Entity "${name}"`, schema, Object.keys(resolvedMethods));
   return buildEntityDefinition(
     name,
     schema as unknown as Schema<Infer<S>>,
     resolvedMethods,
-    [],
+    toRunnableMethodExamples(`Entity "${name}"`, examples),
   );
 }
