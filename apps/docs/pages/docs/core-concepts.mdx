@@ -73,8 +73,6 @@ Something with its own identity that exists only inside an aggregate, such as a 
 
 One way to create an aggregate, with the rules that apply only then. A new ticket needs a subject, and staff want to hear about it:
 
-> _(Unreleased)_ `factory()` has this form on `main`. The latest published release, 0.2.0, still uses [`methods`](/docs/building-blocks/domain#factories).
-
 ```ts
 // tickets/domain/ticket-factory.ts, with fewer fields
 create({ fail, emit }, { id, subject }) {
