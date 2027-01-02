@@ -31,9 +31,13 @@ export const ListedTicket = entity(
 ```
 
 ```ts filename="src/contexts/tickets/domain/customer-tickets.ts"
-import { aggregate, t } from "guardrayl";
+import { aggregate, t, type Id } from "guardrayl";
 import { ListedTicket } from "./listed-ticket.ts";
 import { TicketClosed } from "./ticket-events.ts";
+
+const customerId = "cus_1" as Id<"customer">;
+const firstId = "tkt_1" as Id<"ticket">;
+const secondId = "tkt_2" as Id<"ticket">;
 
 /** The open tickets of one customer. Its ID is that of the customer. */
 export const CustomerTickets = aggregate("CustomerTickets", {
@@ -45,6 +49,33 @@ export const CustomerTickets = aggregate("CustomerTickets", {
       openTickets.forEach(({ id }) => emit(TicketClosed.create({ ticketId: id })));
       return { ...state, tickets: state.tickets.map((ticket) => ticket.close()) };
     },
+  },
+  examples: {
+    closeAll: [
+      {
+        name: "closes every ticket, with an event for each",
+        given: {
+          id: customerId,
+          tickets: [
+            { id: firstId, status: "open" },
+            { id: secondId, status: "open" },
+          ],
+        },
+        expect: {
+          state: {
+            id: customerId,
+            tickets: [
+              { id: firstId, status: "closed" },
+              { id: secondId, status: "closed" },
+            ],
+          },
+          events: [
+            TicketClosed.create({ ticketId: firstId }),
+            TicketClosed.create({ ticketId: secondId }),
+          ],
+        },
+      },
+    ],
   },
 });
 ```
@@ -72,7 +103,6 @@ It loads, changes, and saves, like any other:
 import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
 import { CustomerTickets } from "../domain/customer-tickets.ts";
-import { TicketClosed } from "../domain/ticket-events.ts";
 import { CustomerTicketsRepository } from "../ports/customer-tickets-repository.ts";
 
 const customerId = "cus_1" as Id<"customer">;
@@ -123,10 +153,6 @@ export const closeCustomerTickets = command({
             { id: secondId, status: "closed" },
           ],
         },
-        events: [
-          TicketClosed.create({ ticketId: firstId }),
-          TicketClosed.create({ ticketId: secondId }),
-        ],
       },
     },
     {

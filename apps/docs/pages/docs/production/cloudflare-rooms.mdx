@@ -45,7 +45,9 @@ export const roles = defineRoles("player", "timer");
 ```
 
 ```ts filename="src/contexts/quiz/domain/buzzer.ts"
-import { aggregate, t } from "guardrayl";
+import { aggregate, t, type Id } from "guardrayl";
+
+const id = "quiz-1" as Id<"buzzer">;
 
 export const Buzzer = aggregate("Buzzer", {
   state: t.object({ id: t.id("buzzer"), takenBy: t.nullable(t.string()) }),
@@ -55,6 +57,29 @@ export const Buzzer = aggregate("Buzzer", {
       return state.takenBy === null ? { ...state, takenBy: playerId } : fail.tooLate();
     },
     release: ({ state }) => ({ ...state, takenBy: null }),
+  },
+  examples: {
+    buzz: [
+      {
+        name: "goes to the first player",
+        given: { id, takenBy: null },
+        input: ["ann"],
+        expect: { state: { id, takenBy: "ann" } },
+      },
+      {
+        name: "is too late for the next one",
+        given: { id, takenBy: "ann" },
+        input: ["bob"],
+        expect: { error: "tooLate" },
+      },
+    ],
+    release: [
+      {
+        name: "is free again",
+        given: { id, takenBy: "ann" },
+        expect: { state: { id, takenBy: null } },
+      },
+    ],
   },
 });
 ```

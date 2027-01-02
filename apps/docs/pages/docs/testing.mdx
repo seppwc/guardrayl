@@ -1,11 +1,21 @@
 # Testing
 
-Operations and pages carry their own `examples`: executable specifications that run in memory, with no server or database. Every operation and page needs at least one example. `command()`, `query()`, and `page()` throw without one. `guardrayl check` also [warns](/docs/tools/architecture-rules#success-example) if none of them succeeds.
+Definitions carry their own `examples`: executable specifications that run in memory, with no server or database. Each definition shows what it does itself:
+
+- An [aggregate](#aggregates) or a [factory](#factories) shows its state, its errors, and the events that it emits.
+- A [strategy](#strategies) shows what it decides, and a [guard](#guards) who gets in.
+- An operation shows what it answers and saves. It does not repeat the events, because it does not emit them.
+- A [subscriber](/docs/building-blocks/subscribers#examples) shows what it calls and saves, and a [saga](/docs/building-blocks/sagas#examples) where it ends and what it undoes.
+
+If an aggregate starts to emit another event, only its own examples change.
+
+## Operations and pages
+
+Every operation and page needs at least one example. `command()`, `query()`, and `page()` throw without one. `guardrayl check` also [warns](/docs/tools/architecture-rules#success-example) if none of them succeeds.
 
 ```ts filename="src/contexts/ordering/operations/cancel-order.op.ts"
 import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
-import { OrderCancelled } from "../domain/order-events.ts";
 import { Order } from "../domain/order.ts";
 import { OrderRepository } from "../ports/order-repository.ts";
 
@@ -51,7 +61,6 @@ export const cancelOrder = command({
       expect: {
         output: { status: "cancelled" },
         saved: { ...placedOrder.state, status: "cancelled" },
-        events: [OrderCancelled.create({ orderId, reason: "out of stock" })],
       },
     },
     {
@@ -91,7 +100,7 @@ export const cancelOrder = command({
 });
 ```
 
-## Example fields
+### Example fields
 
 | Field | Required | Description |
 | --- | --- | --- |
@@ -101,7 +110,7 @@ export const cancelOrder = command({
 | `given` | No | Port stubs |
 | `expect` | Yes | The expected outcome |
 
-### `given`
+#### `given`
 
 Keys match the names in `uses`, including the guard's `uses`. Each method is either a function or a fixed return value, so `get: null` and `get: async () => null` are equivalent.
 
@@ -111,29 +120,139 @@ A repository's `get` returns a new copy of the instance you give it, so examples
 
 If a guard and its operation use the same key for different ports, one stub feeds both. Give them different names.
 
-### `expect`
+#### `expect`
 
 | Shape | Passes when |
 | --- | --- |
-| `{ output, saved, events }` | An operation succeeds with exactly this output, saved state, and events |
+| `{ output, saved }` | An operation succeeds with exactly this output and saved state |
 | `{ error }` | It fails with this error |
 | `{ error, data }` | It fails with this error and exactly this payload |
 | `{ contains }` | Pages only: the HTML contains this text |
 | `{ data }` | Pages only: `load` returns exactly this data |
 
-A command whose `uses` has a repository that can `save` must set `saved`: the state it saved, or `null` if it saved nothing. `events` lists every event of the saved aggregate, in order, and defaults to none. An example that expects an error fails if the command saved first.
+A command whose `uses` has a repository that can `save` must set `saved`: the state it saved, or `null` if it saved nothing. An example that expects an error fails if the command saved first.
 
 Besides the declared errors, `error` can be `"unauthenticated"`, `"forbidden"`, `"notFound"`, `"invalidInput"`, or `"conflict"`.
 
-## What examples cover
+### What they cover
 
-Examples run the full pipeline: roles, input parsing, the guard, `run()` or `load()`, and output validation. They do not run HTTP, CSRF checks, your `transaction`, or the subscribers of an event. Subscribers have [examples of their own](/docs/building-blocks/subscribers#examples).
+These examples run the full pipeline: roles, input parsing, the guard, `run()` or `load()`, and output validation. They do not run HTTP, CSRF checks, your `transaction`, or the subscribers of an event.
+
+## The domain
+
+Domain examples need no stubs, because `domain/` uses no ports. Data in `given`, `input`, and `expect` can be plain, also for a field that is a `value()` or an `entity()`. Only the arguments of an action or a method are passed on as they are, so create a value there, as in `input: [Money.create({ ... })]`.
+
+### Aggregates
+
+`examples` has a list for each action, by its name. This is a part of the [`Order`](/docs/building-blocks/domain#aggregates) above:
+
+```ts
+examples: {
+  cancel: [
+    {
+      name: "says why it was cancelled",
+      given: placedOrder,
+      input: ["out of stock"],
+      expect: {
+        state: { ...placedOrder, status: "cancelled" },
+        events: [OrderCancelled.create({ orderId, reason: "out of stock" })],
+      },
+    },
+    {
+      name: "cancels an order only once",
+      given: { ...placedOrder, status: "cancelled" },
+      input: ["out of stock"],
+      expect: { error: "alreadyCancelled" },
+    },
+  ],
+},
+```
+
+| Field | Required | Description |
+| --- | --- | --- |
+| `name` | Yes | A non-empty description |
+| `given` | Yes | The state before the action |
+| `input` | If the action has arguments | The arguments, in order |
+| `expect` | Yes | `{ state, events }` after a success, or `{ error }` or `{ error, data }` |
+
+`events` lists every event that the action emits, in order, and defaults to none.
+
+A [derived function](/docs/building-blocks/domain#derived-functions) can have examples in the same place, with `expect: { output }`.
+
+### Factories
+
+`examples` is a list. Each has an `input`, `params` if the factory has any, and the same `expect` as an action:
+
+```ts
+examples: [
+  {
+    name: "needs an account",
+    input: { id: paymentId, iban: "" },
+    expect: { error: "emptyIban" },
+  },
+],
+```
+
+### Strategies
+
+Each example has an `input`, `params` if the strategy has any, and `expect: { output }`:
+
+```ts
+examples: [
+  {
+    name: "is free from the limit",
+    input: { total: { amountCents: 5000, currency: "EUR" } },
+    params: { fromCents: 5000 },
+    expect: { output: { amountCents: 0, currency: "EUR" } },
+  },
+],
+```
+
+### Values and entities
+
+Most need no examples, because the schema says enough. For a method with a real rule, pass them as the last argument, by the name of the method:
+
+```ts
+export const Percentage = value(
+  "Percentage",
+  t.object({ percent: t.int().min(0).max(100) }),
+  { of: ({ value: { percent } }, cents: number) => Math.round((cents * percent) / 100) },
+  {
+    of: [
+      { name: "rounds to a cent", given: { percent: 10 }, input: [999], expect: { output: 100 } },
+    ],
+  },
+);
+```
+
+## Guards
+
+An example of a [guard](/docs/building-blocks/guards-and-ports#guards) has an `actor`, an `input`, and [`given`](#given) stubs, like one of an operation. It expects the `resource`, or the reason for the denial:
+
+```ts
+examples: [
+  {
+    name: "refuses the order of somebody else",
+    actor: { id: "cus_2", role: "customer" },
+    input: { orderId: order.id },
+    given: { orderLookup: { findById: order } },
+    expect: { error: "forbidden" },
+  },
+],
+```
+
+The roles in `access` are checked first, so `error` can also be what they answer.
 
 ## Running examples
 
-`guardrayl check` runs the examples of every discovered operation, [saga](/docs/building-blocks/sagas#examples), and [subscriber](/docs/building-blocks/subscribers#examples), and of every page with a `template`. It prints a warning for each declared error that no example expects. That is not a failure, because an error borrowed from an aggregate may be unreachable. It also warns about pages with a `view`, which it skips because the `renderer` they need is only known to your `app()` call.
+`guardrayl check` runs the examples of every operation, saga, and subscriber, of every page with a `template`, and of everything that `domain/`, `access/`, and `src/shared/` export. It prints a warning, which is not a failure, for:
 
-To include those, or to run examples elsewhere, call `runExamples()` from a script or a test. It takes a record of names to definitions:
+- Each declared error that no example expects. An error borrowed from an aggregate may be unreachable.
+- Each action, factory, strategy, and guard without an example.
+
+It also warns about pages with a `view`, which it skips because the `renderer` they need is only known to your `app()` call.
+
+To include those, or to run examples elsewhere, call `runExamples()` from a script or a test. It takes a record of names to definitions, such as `{ Order, NewOrder }`:
 
 ```ts
 import { fileURLToPath } from "node:url";
@@ -166,12 +285,13 @@ For the pages in `src/pages/`, use [`loadPages()`](/docs/http/server#loadpages).
 | `total`, `passed`, `failed` | Counts |
 | `failures` | Array of `{ operationName, exampleName, message }` |
 | `uncoveredErrors` | Array of `{ operationName, error }` for declared errors that no example expects |
+| `withoutExamples` | The names of the actions, factories, strategies, and guards without an example, such as `"Order.cancel"` |
 
 An optional second argument accepts the `renderer` and `templateRenderer` used for pages. `renderer` is required for pages that use `view`.
 
-## Testing the domain
+## Other tests
 
-Aggregates and value objects need no server or database, so test them directly in any test runner:
+Not everything fits in an example, such as many random inputs, or several actions in a row. The domain needs no server or database, so test that directly in any test runner:
 
 ```ts
 import assert from "node:assert/strict";
@@ -181,13 +301,14 @@ import { Order } from "../contexts/ordering/domain/order.ts";
 const order = Order.create({
   id: "ord_1" as Id<"order">,
   customerId: "cus_1",
-  status: "cancelled",
+  status: "draft",
   total: { amountCents: 500, currency: "USD" },
 });
 
-const result = order.cancel("changed my mind");
+order.place();
+order.cancel("changed my mind");
 
-assert.equal(result.ok, false);
+assert.equal(order.state.status, "cancelled");
 ```
 
 If the files you test use the [import aliases](/docs/building-blocks/layout#outside-the-guardrayl-command) `@/` and `~/`, run them with `node --import @guardrayl/cli/aliases --test`. The same goes for a script that calls `loadContexts()`.

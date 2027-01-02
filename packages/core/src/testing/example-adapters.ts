@@ -14,7 +14,6 @@ type FakePort = Record<string, (...args: never[]) => unknown>;
 
 export interface RecordedSave {
   readonly state: unknown;
-  readonly events: readonly DomainEvent[];
 }
 
 function stubMethods(stubs: Readonly<Record<string, unknown>> = {}): FakePort {
@@ -107,7 +106,7 @@ export class ExampleAdapters {
       events: readonly DomainEvent[],
     ): Promise<unknown> => {
       const result = await stubbedSave?.(instance, events);
-      this.recordedSave = { state: instance.state, events };
+      this.recordedSave = { state: instance.state };
       return result;
     };
     return {

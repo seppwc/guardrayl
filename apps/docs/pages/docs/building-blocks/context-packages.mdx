@@ -35,6 +35,18 @@ export const Invoice = aggregate("Invoice", {
       return { ...state, issued: true };
     },
   },
+  examples: {
+    issue: [
+      {
+        name: "tells when the invoice is due",
+        given: { id: "inv_1", dueInDays: 14, issued: false },
+        expect: {
+          state: { id: "inv_1", dueInDays: 14, issued: true },
+          events: [InvoiceIssued.create({ invoiceId: "inv_1", dueInDays: 14 })],
+        },
+      },
+    ],
+  },
 });
 
 export const DraftInvoice = factory("draftInvoice", {
@@ -42,6 +54,13 @@ export const DraftInvoice = factory("draftInvoice", {
   input: t.object({ id: t.string(), dueInDays: t.int() }),
   errors: {},
   create: (_ctx, { id, dueInDays }) => ({ id, dueInDays, issued: false }),
+  examples: [
+    {
+      name: "is not issued yet",
+      input: { id: "inv_1", dueInDays: 14 },
+      expect: { state: { id: "inv_1", dueInDays: 14, issued: false } },
+    },
+  ],
 });
 ```
 
@@ -62,7 +81,7 @@ export const PaymentTerms = readPort<{ days(): number }>("PaymentTerms");
 
 ```ts filename="packages/billing/src/contexts/billing/operations/issue-invoice.op.ts"
 import { command, t } from "guardrayl";
-import { DraftInvoice, Invoice, InvoiceIssued } from "../domain/invoice.ts";
+import { DraftInvoice, Invoice } from "../domain/invoice.ts";
 import { InvoiceRepository } from "../ports/invoice-repository.ts";
 import { PaymentTerms } from "../ports/payment-terms.ts";
 
@@ -93,7 +112,6 @@ export const issueInvoice = command({
       expect: {
         output: { dueInDays: 14 },
         saved: { id: "inv_1", dueInDays: 14, issued: true },
-        events: [InvoiceIssued.create({ invoiceId: "inv_1", dueInDays: 14 })],
       },
     },
     {

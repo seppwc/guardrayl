@@ -23,9 +23,18 @@ An actor is `{ id: string, role: string }`. You supply it through [`authenticate
 Use `guard()` when access depends on data, such as ownership. Whatever `check` returns becomes the operation's typed `resource`.
 
 ```ts filename="src/contexts/ordering/access/can-view-order.ts"
-import { guard, t } from "guardrayl";
+import { guard, t, type Id } from "guardrayl";
+import { Money } from "../domain/money.ts";
+import type { OrderState } from "../domain/order.ts";
 import { OrderLookup } from "../ports/order-lookup.ts";
 import { roles } from "~/access/roles.ts";
+
+const order: OrderState = {
+  id: "ord_1" as Id<"order">,
+  customerId: "cus_1",
+  status: "placed",
+  total: Money.create({ amountCents: 500, currency: "USD" }),
+};
 
 export const canViewOrder = guard({
   access: roles.any("customer", "staff"),
@@ -39,6 +48,22 @@ export const canViewOrder = guard({
     }
     return order;
   },
+  examples: [
+    {
+      name: "shows customers their own order",
+      actor: { id: "cus_1", role: "customer" },
+      input: { orderId: order.id },
+      given: { orderLookup: { findById: order } },
+      expect: { resource: order },
+    },
+    {
+      name: "refuses the order of somebody else",
+      actor: { id: "cus_2", role: "customer" },
+      input: { orderId: order.id },
+      given: { orderLookup: { findById: order } },
+      expect: { error: "forbidden" },
+    },
+  ],
 });
 ```
 
@@ -48,6 +73,7 @@ export const canViewOrder = guard({
 | `input` | The part of the operation's input the guard needs. The operation's `input` must include it |
 | `uses` | `readPort()`s only; use `{}` for none |
 | `check` | Returns the resource, or one of the denials below |
+| `examples` | Who gets in, and who does not. See [Testing](/docs/testing#guards) |
 
 | Denial | Status |
 | --- | --- |

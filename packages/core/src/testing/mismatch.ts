@@ -14,3 +14,18 @@ export function describeMismatch(label: string, expected: unknown, actual: unkno
     : `expected ${label} ${formatValue(expected)}, but got ${formatValue(actual)}`;
 }
 
+/** Returns why `outcome` is not the error that an example expects, or `null`. */
+export function checkExpectedError(
+  expected: { readonly error: string; readonly data?: unknown },
+  outcome: { readonly ok: true; readonly data: unknown } | { readonly ok: false; readonly error: string; readonly data?: unknown },
+): string | null {
+  if (outcome.ok) {
+    return `expected error "${expected.error}", but succeeded with ${formatValue(outcome.data)}`;
+  }
+  if (outcome.error !== expected.error) {
+    return `expected error "${expected.error}", but got "${outcome.error}"`;
+  }
+  return expected.data === undefined
+    ? null
+    : describeMismatch(`error "${expected.error}" with data`, expected.data, outcome.data);
+}

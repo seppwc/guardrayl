@@ -2,6 +2,7 @@ import { t, type Infer, type PlainData, type Schema, type ValidationIssue } from
 import type { AggregateInstance } from "../aggregates/aggregate-types";
 import { recordEvents } from "../aggregates/pending-events";
 import type { DomainEvent } from "../events/event";
+import { toRunnableExamples, type FactoryExample, type RunnableDomainExample } from "../examples";
 import { deepFreeze } from "../freeze";
 import type { CallWithParams, NoParams } from "../params";
 import { createPickableErrors, type DeclaredErrors } from "../results/declared-errors";
@@ -72,6 +73,13 @@ export interface FactoryConfig<
       input: Readonly<Infer<InputSchema>>,
       params: Readonly<Params>,
     ) => FactoryOutcome<State, Errors>);
+  /** The first state and the events, or an error. `guardrayl check` runs them. */
+  readonly examples?: readonly FactoryExample<
+    Infer<InputSchema>,
+    NoInfer<Params>,
+    NoInfer<State>,
+    NoInfer<Errors>
+  >[];
 }
 
 export interface FactoryDefinition<
@@ -81,9 +89,11 @@ export interface FactoryDefinition<
   Params,
   Result,
 > {
+  readonly kind: "factory";
   readonly name: Name;
   readonly params: Schema<Params>;
   readonly errors: DeclaredErrors<Errors>;
+  readonly examples: readonly RunnableDomainExample[];
   /** Gives a new aggregate that is not saved yet, or a failure. */
   readonly create: CallWithParams<Input, Params, Result>;
 }
@@ -146,9 +156,11 @@ export function factory<
   }
 
   return Object.freeze({
+    kind: "factory",
     name,
     params: paramsSchema,
     errors,
+    examples: toRunnableExamples(`Factory "${name}"`, config.examples),
     create: create as CallWithParams<Input, Params, Result>,
   });
 }

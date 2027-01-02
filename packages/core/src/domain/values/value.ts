@@ -8,6 +8,7 @@ import {
   type ValidationResult,
 } from "../../schema/t";
 import type { TypeIr } from "../../schema/type-ir";
+import { toRunnableMethodExamples, type MethodExamples, type RunnableMethodExamples } from "../examples";
 import { deepFreeze } from "../freeze";
 import { createPickableErrors, type DeclaredErrors } from "../results/declared-errors";
 import { err, failure, ok, type Err, type Ok } from "../results/result";
@@ -85,6 +86,11 @@ type EqualsMethod<T, Methods> = T extends NotAnObject
         equals(other: PlainData<T>): boolean;
       };
 
+/** What the examples call. An instance repeats it, because its type appears in declaration files. */
+type BoundValueMethods<T, Methods> = {
+  readonly [K in keyof Methods]: BoundValueMethod<T, Methods, Methods[K]>;
+};
+
 /** Immutable data, with `equals()` and the methods of its definition. */
 export type ValueInstance<T, Methods = NoMethods> = Readonly<T> & {
   readonly [K in keyof Methods]: BoundValueMethod<T, Methods, Methods[K]>;
@@ -101,8 +107,10 @@ export interface ValueDefinition<
   Methods = NoMethods,
   ErrorName extends string = never,
 > extends Schema<ValueInstance<T, Methods>> {
+  readonly kind: "value";
   readonly name: Name;
   readonly schema: Schema<T>;
+  readonly examples: RunnableMethodExamples;
   /** The errors of the rules that have one, for an aggregate, a factory, or an operation. */
   readonly errors: DeclaredErrors<ErrorsNamed<ErrorName>>;
   create(input: PlainData<T>): ValueInstance<T, Methods>;
@@ -178,7 +186,13 @@ function isPlainObject(data: unknown): data is object {
   );
 }
 
-/** `builtInMethods` give way to a field or a method of the definition with the same name. */
+interface ValueDetails<T> {
+  readonly refinements?: readonly ValueRefinement<T>[];
+  /** They give way to a field or a method of the definition with the same name. */
+  readonly builtInMethods?: ValueMethods<T>;
+  readonly examples?: RunnableMethodExamples;
+}
+
 export function buildValueDefinition<
   Name extends string,
   T,
@@ -188,8 +202,7 @@ export function buildValueDefinition<
   name: Name,
   schema: Schema<T>,
   methods: Methods,
-  refinements: readonly ValueRefinement<T>[] = [],
-  builtInMethods: ValueMethods<T> = {},
+  { refinements = [], builtInMethods = {}, examples = {} }: ValueDetails<T> = {},
 ): ValueDefinition<Name, T, Methods, ErrorName> {
   type Instance = ValueInstance<T, Methods>;
   function bindMethods(unbound: ValueMethods<T>, data: Readonly<T>): PropertyDescriptorMap {
@@ -265,18 +278,18 @@ export function buildValueDefinition<
       typeof messageOrRule === "string"
         ? { message: messageOrRule, path }
         : { message: messageOrRule.error, error: messageOrRule.error };
-    return buildValueDefinition(
-      name,
-      schema,
-      methods,
-      [...refinements, { predicate, ...rule }],
+    return buildValueDefinition(name, schema, methods, {
+      refinements: [...refinements, { predicate, ...rule }],
       builtInMethods,
-    );
+      examples,
+    });
   }
 
   return {
+    kind: "value",
     name,
     schema,
+    examples,
     errors: createPickableErrors(
       `Value "${name}"`,
       collectErrors(refinements) as ErrorsNamed<ErrorName>,
@@ -296,7 +309,7 @@ export function buildValueDefinition<
  * `price.add(tax)`. An object also has `price.equals(other)`. A method never changes the value; to return another one, it
  * uses `create`. Use `.refine()` for every rule that the schema builders cannot
  * express. Give a rule that a caller can break an error, and create the value
- * with `tryCreate()`.
+ * with `tryCreate()`. `examples` show what the methods answer, by the name of the method.
  */
 export function value<const Name extends string, S extends Schema<unknown>>(
   name: Name,
@@ -310,18 +323,27 @@ export function value<
   name: Name,
   schema: S,
   methods: Methods & CustomEquals<Infer<S>>,
+  examples?: MethodExamples<Infer<S>, BoundValueMethods<Infer<S>, NoInfer<Methods>>>,
 ): ValueDefinition<Name, Infer<S>, Methods>;
 export function value<
   const Name extends string,
   S extends Schema<unknown>,
   Methods extends ValueMethods<Infer<S>>,
->(name: Name, schema: S, methods?: Methods): ValueDefinition<Name, Infer<S>, Methods> {
+>(
+  name: Name,
+  schema: S,
+  methods?: Methods,
+  examples?: unknown,
+): ValueDefinition<Name, Infer<S>, Methods> {
   const resolvedMethods = (methods ?? {}) as Methods;
   assertMethods(`Value "${name}"`, schema, Object.keys(resolvedMethods));
-  return buildValueDefinition(name, schema as Schema<Infer<S>>, resolvedMethods, [], {
-    equals({ value: data }, other: unknown) {
-      const parsed = schema.parse(other);
-      return parsed.ok && isDeepEqual(data, parsed.value, compareValues);
+  return buildValueDefinition(name, schema as Schema<Infer<S>>, resolvedMethods, {
+    builtInMethods: {
+      equals({ value: data }, other: unknown) {
+        const parsed = schema.parse(other);
+        return parsed.ok && isDeepEqual(data, parsed.value, compareValues);
+      },
     },
+    examples: toRunnableMethodExamples(`Value "${name}"`, examples),
   });
 }

@@ -1,6 +1,5 @@
 import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
-import { TicketOpened } from "../domain/ticket-events.ts";
 import { NewTicket } from "../domain/ticket-factory.ts";
 import { Clock } from "../ports/clock.ts";
 import { NameLookup } from "../ports/name-lookup.ts";
@@ -67,7 +66,6 @@ export const openTicket = command({
             },
           ],
         },
-        events: [TicketOpened.create({ ticketId, subject: "Cannot log in" })],
       },
     },
     {

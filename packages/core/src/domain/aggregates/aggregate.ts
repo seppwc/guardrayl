@@ -1,5 +1,6 @@
 import type { Infer, PlainData, Schema } from "../../schema/t";
 import type { DomainEvent } from "../events/event";
+import { toRunnableMethodExamples } from "../examples";
 import { deepFreeze } from "../freeze";
 import { createPickableErrors } from "../results/declared-errors";
 import { createFail, type ErrorSchemas, type Fail } from "../results/failures";
@@ -68,6 +69,12 @@ export function aggregate<
   assertNoReservedKeys(name, "derived function", derivedFns);
   assertDistinctNames(name, config.actions, derivedFns);
   const errors = createPickableErrors(`Aggregate "${name}"`, config.errors);
+
+  const examples = toRunnableMethodExamples(
+    `Aggregate "${name}"`,
+    config.examples,
+    Object.keys(config.actions),
+  );
 
   const stateByInstance = new WeakMap<object, Readonly<State>>();
   const fail: Fail<Errors> = createFail<Errors>(config.errors);
@@ -150,9 +157,11 @@ export function aggregate<
   }
 
   return {
+    kind: "aggregate",
     name,
     state: config.state as unknown as Schema<State>,
     errors,
+    examples,
     create: (input: PlainData<State>) => buildInstance(input, 0),
     rehydrate(input: unknown, version: number) {
       if (!Number.isInteger(version) || version < 0) {

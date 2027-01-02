@@ -3,6 +3,7 @@ ContextLayout
 ImportAliases
 SiteLayout
 TemplateError
+loadDomain
 parseTemplate
 readAppInfo
 type BinaryOperator

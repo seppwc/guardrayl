@@ -1,11 +1,11 @@
-import { isGuard } from "../application/access/guard";
+import { isGuard, type GuardDefinition } from "../application/access/guard";
 import {
   isOperation,
   type ExampleExpect,
   type OperationDefinition,
 } from "../application/operations/operation";
 import { OperationExecutor } from "../application/operations/operation-executor";
-import type { FailedOutcome, OperationOutcome } from "../application/outcome";
+import type { OperationOutcome } from "../application/outcome";
 import {
   isPage,
   type PageDefinition,
@@ -20,12 +20,20 @@ import type { Schema } from "../schema/t";
 import { fileTemplateLoader } from "../node/template-file";
 import { HtmlTemplateRenderer } from "../template/html-renderer";
 import { canSave, ExampleAdapters, type PortStubs, type RecordedSave } from "./example-adapters";
-import { describeMismatch, formatValue } from "./mismatch";
+import { checkExpectedError, describeMismatch, formatValue } from "./mismatch";
+import {
+  groupDomainExamples,
+  isDomainDefinition,
+  type DomainDefinition,
+} from "./domain-examples";
+import { runGuardExample } from "./run-guard-example";
 import { runSagaExample } from "./run-saga-example";
 import { runSubscriberExample } from "./run-subscriber-example";
 
 type AnyErrors = Record<string, Schema<unknown>>;
 export type ExampleRunnable =
+  | DomainDefinition
+  | GuardDefinition
   | OperationDefinition
   | PageDefinition
   | SagaDefinition
@@ -55,21 +63,11 @@ export interface RunExamplesResult {
   readonly failures: readonly ExampleFailure[];
   /** Declared errors that no example expects. They do not affect `ok`. */
   readonly uncoveredErrors: readonly UncoveredError[];
-}
-
-function checkExpectedError(
-  expected: { readonly error: string; readonly data?: unknown },
-  outcome: { readonly ok: true; readonly data: unknown } | FailedOutcome,
-): string | null {
-  if (outcome.ok) {
-    return `expected error "${expected.error}", but succeeded with ${formatValue(outcome.data)}`;
-  }
-  if (outcome.error !== expected.error) {
-    return `expected error "${expected.error}", but got "${outcome.error}"`;
-  }
-  return expected.data === undefined
-    ? null
-    : describeMismatch(`error "${expected.error}" with data`, expected.data, outcome.data);
+  /**
+   * The actions, factories, strategies and guards without an example, such as `ordering.Order.place`.
+   * They do not affect `ok`.
+   */
+  readonly withoutExamples: readonly string[];
 }
 
 function checkOperationOutcome(
@@ -94,8 +92,7 @@ function checkOperationOutcome(
   }
   return (
     describeMismatch("output", expected.output, outcome.data) ??
-    describeMismatch("saved state", expected.saved ?? null, recordedSave?.state ?? null) ??
-    describeMismatch("events", expected.events ?? [], recordedSave?.events ?? [])
+    describeMismatch("saved state", expected.saved ?? null, recordedSave?.state ?? null)
   );
 }
 
@@ -162,49 +159,98 @@ async function runExample<TView>(
     : `threw: ${thrown instanceof Error ? thrown.message : String(thrown)}`;
 }
 
-function findUncoveredErrors(operationName: string, entry: ExampleRunnable): UncoveredError[] {
+interface ExampleRun {
+  readonly exampleName: string;
+  /** The error that the example expects, if it expects one. */
+  readonly expectedError?: unknown;
+  readonly run: () => Promise<string | null> | string | null;
+}
+
+/** A definition, or one method of it, with what it takes to run its examples. */
+interface ExampleGroup {
+  readonly name: string;
+  readonly runs: readonly ExampleRun[];
+}
+
+interface RunnableExample {
+  readonly name: string;
+  readonly expect: object;
+}
+
+function toGroup<Example extends RunnableExample>(
+  name: string,
+  examples: readonly Example[],
+  run: (example: Example) => Promise<string | null> | string | null,
+): ExampleGroup {
+  return {
+    name,
+    runs: examples.map((example) => ({
+      exampleName: example.name,
+      expectedError: "error" in example.expect ? example.expect.error : undefined,
+      run: () => run(example),
+    })),
+  };
+}
+
+function groupExamples<TView>(
+  name: string,
+  entry: ExampleRunnable,
+  options: RunExamplesOptions<TView>,
+): readonly ExampleGroup[] {
+  if (isDomainDefinition(entry)) {
+    return groupDomainExamples(name, entry).map((group) =>
+      toGroup(group.name, group.examples, (example) => group.check(example)),
+    );
+  }
+  if (isGuard(entry)) {
+    return [toGroup(name, entry.examples, (example) => runGuardExample(entry, example))];
+  }
+  if (isSaga(entry)) {
+    return [toGroup(name, entry.examples, (example) => runSagaExample(name, entry, example))];
+  }
   if (isSubscriber(entry)) {
+    return [toGroup(name, entry.examples, (example) => runSubscriberExample(name, entry, example))];
+  }
+  const examples: readonly (typeof entry.examples)[number][] = entry.examples;
+  return [toGroup(name, examples, (example) => runExample(name, entry, example, options))];
+}
+
+function getDeclaredErrors(entry: ExampleRunnable): readonly string[] {
+  if (isOperation(entry)) {
+    return Object.keys(entry.schema.errors);
+  }
+  const reportsErrors =
+    isPage(entry) || isSaga(entry) || entry.kind === "aggregate" || entry.kind === "factory";
+  return reportsErrors ? Object.keys(entry.errors) : [];
+}
+
+function findUncoveredErrors(
+  operationName: string,
+  entry: ExampleRunnable,
+  groups: readonly ExampleGroup[],
+): UncoveredError[] {
+  const runs = groups.flatMap((group) => group.runs);
+  if (runs.length === 0) {
+    // `withoutExamples` already says so.
     return [];
   }
-  const covered = new Set(
-    entry.examples.map(({ expect }) => ("error" in expect ? expect.error : undefined)),
-  );
-  return Object.keys(isOperation(entry) ? entry.schema.errors : entry.errors)
+  const covered = new Set(runs.map(({ expectedError }) => expectedError));
+  return getDeclaredErrors(entry)
     .filter((error) => !covered.has(error))
     .map((error) => ({ operationName, error }));
 }
 
-interface ExampleRun {
-  readonly exampleName: string;
-  readonly run: () => Promise<string | null>;
-}
-
-function planRuns<TView>(
-  name: string,
-  entry: ExampleRunnable,
-  options: RunExamplesOptions<TView>,
-): ExampleRun[] {
-  if (isSaga(entry)) {
-    return entry.examples.map((example) => ({
-      exampleName: example.name,
-      run: () => runSagaExample(name, entry, example),
-    }));
+async function runSafely({ run }: ExampleRun): Promise<string | null> {
+  try {
+    return await run();
+  } catch (error) {
+    return `threw: ${error instanceof Error ? error.message : String(error)}`;
   }
-  if (isSubscriber(entry)) {
-    return entry.examples.map((example) => ({
-      exampleName: example.name,
-      run: () => runSubscriberExample(name, entry, example),
-    }));
-  }
-  return entry.examples.map((example) => ({
-    exampleName: example.name,
-    run: () => runExample(name, entry, example, options),
-  }));
 }
 
 /**
- * Runs the `examples` of operations, pages, sagas, and subscribers in memory, against the port
- * stubs in `given`. Repository saves succeed unless `given` stubs a conflict.
+ * Runs the `examples` of definitions in memory, such as an operation or an aggregate, against the
+ * port stubs in `given`. Repository saves succeed unless `given` stubs a conflict.
  */
 export async function runExamples<TView = unknown>(
   entries: Readonly<Record<string, ExampleRunnable>>,
@@ -213,18 +259,26 @@ export async function runExamples<TView = unknown>(
   let total = 0;
   const failures: ExampleFailure[] = [];
   const uncoveredErrors: UncoveredError[] = [];
+  const withoutExamples: string[] = [];
 
-  for (const [operationName, entry] of Object.entries(entries)) {
-    uncoveredErrors.push(...findUncoveredErrors(operationName, entry));
-    for (const { exampleName, run } of planRuns(operationName, entry, options)) {
-      total += 1;
-      const problem = await run();
-      if (problem !== null) {
-        failures.push({
-          operationName,
-          exampleName,
-          message: `Example "${exampleName}" on "${operationName}" ${problem}.`,
-        });
+  for (const [entryName, entry] of Object.entries(entries)) {
+    const groups = groupExamples(entryName, entry, options);
+    uncoveredErrors.push(...findUncoveredErrors(entryName, entry, groups));
+    for (const { name, runs } of groups) {
+      if (runs.length === 0 && !isSubscriber(entry)) {
+        withoutExamples.push(name);
+      }
+      for (const exampleRun of runs) {
+        total += 1;
+        const { exampleName } = exampleRun;
+        const problem = await runSafely(exampleRun);
+        if (problem !== null) {
+          failures.push({
+            operationName: name,
+            exampleName,
+            message: `Example "${exampleName}" on "${name}" ${problem}.`,
+          });
+        }
       }
     }
   }
@@ -236,5 +290,6 @@ export async function runExamples<TView = unknown>(
     failed: failures.length,
     failures,
     uncoveredErrors,
+    withoutExamples,
   };
 }

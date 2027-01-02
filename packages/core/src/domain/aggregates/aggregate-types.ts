@@ -1,5 +1,6 @@
 import type { Infer, PlainData, Schema } from "../../schema/t";
 import type { DomainEvent } from "../events/event";
+import type { ActionExamples, MethodExamples, RunnableMethodExamples } from "../examples";
 import type { DeclaredErrors } from "../results/declared-errors";
 import type { ErrorSchemas, Fail } from "../results/failures";
 import type { ErrOf, Failure, Ok } from "../results/result";
@@ -116,6 +117,14 @@ export interface AggregateConfig<
   /** Each returns the next state, or `fail.<errorName>(payload)`. */
   readonly actions: Actions &
     Record<string, AggregateActionFn<Infer<StateSchema>, Errors, never[], Derived>>;
+  /**
+   * What each action does, by its name: the next state and the events, or an error.
+   * `guardrayl check` runs them. Functions in `derived` can have examples too.
+   */
+  readonly examples?: NoInfer<
+    ActionExamples<Infer<StateSchema>, Errors, Actions> &
+      MethodExamples<Infer<StateSchema>, BoundDerived<Infer<StateSchema>, Derived>>
+  >;
 }
 
 export interface AggregateDefinition<
@@ -125,9 +134,12 @@ export interface AggregateDefinition<
   Actions extends AggregateActions<State, Errors>,
   Derived = NoDerived,
 > {
+  readonly kind: "aggregate";
   readonly name: Name;
   readonly state: Schema<State>;
   readonly errors: DeclaredErrors<Errors>;
+  /** Has every action as a key, also those without an example. */
+  readonly examples: RunnableMethodExamples;
   create(input: PlainData<State>): AggregateWithMethods<Name, State, Actions, Derived>;
   rehydrate(
     input: unknown,

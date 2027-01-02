@@ -28,7 +28,6 @@ export const roles = defineRoles("customer", "staff", "mailService");
 ```ts filename="src/contexts/tickets/operations/open-ticket-from-email.op.ts"
 import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
-import { TicketOpened } from "../domain/ticket-events.ts";
 import { NewTicket } from "../domain/ticket-factory.ts";
 import { TicketIdGenerator } from "../ports/ticket-id-generator.ts";
 import { TicketRepository } from "../ports/ticket-repository.ts";
@@ -66,7 +65,6 @@ export const openTicketFromEmail = command({
       expect: {
         output: { ticketId },
         saved: { id: ticketId, requesterId: "cus_1", subject: "Cannot log in", status: "open" },
-        events: [TicketOpened.create({ ticketId, subject: "Cannot log in" })],
       },
     },
     {

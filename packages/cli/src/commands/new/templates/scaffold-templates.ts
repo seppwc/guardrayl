@@ -101,6 +101,8 @@ export const ${typeName} = aggregate("${typeName}", {
   }),
   errors: {},
   actions: {},
+  // Give each action examples, by its name: [{ name, given: <state>, input: [<argument>], expect: { state, events } }].
+  examples: {},
 });
 `,
     },
@@ -140,7 +142,7 @@ function renderFactory(name: string): ScaffoldFile[] {
   return [
     {
       path: `domain/${name}-factory.ts`,
-      content: `import { factory, t } from "guardrayl";
+      content: `import { factory, t, type Id } from "guardrayl";
 import { ${typeName} } from "./${name}.ts";
 
 // Rename it to say how the aggregate comes to exist, such as ${typeName}FromCart.
@@ -149,6 +151,13 @@ export const New${typeName} = factory("new${typeName}", {
   input: t.object({ id: t.id("${name}") }),
   errors: {},
   create: (_ctx, { id }) => ({ id }),
+  examples: [
+    {
+      name: "creates it",
+      input: { id: "${name}_1" as Id<"${name}"> },
+      expect: { state: { id: "${name}_1" as Id<"${name}"> } },
+    },
+  ],
 });
 `,
     },
@@ -167,6 +176,13 @@ export const ${typeName} = strategy("${toCamelCase(name)}", {
   input: t.object({}),
   output: t.object({}),
   decide: () => ({}),
+  examples: [
+    {
+      name: "decides",
+      input: {},
+      expect: { output: {} },
+    },
+  ],
 });
 `,
     },
@@ -203,6 +219,7 @@ export const ${toCamelCase(name)} = guard({
   check({ deny }) {
     return deny.forbidden();
   },
+  // To prove who gets in, add examples: [{ name, actor, input, given, expect: { resource } }], or expect: { error: "forbidden" }.
 });
 `,
     },
@@ -259,7 +276,7 @@ export const ${toCamelCase(name)} = subscriber({
   // Required: add on: <Event>, from the events.ts of this context or the contract() of another one.
   uses: {},
   async run() {},
-  // To prove what it does, add examples: [{ name, event: <payload>, expect: { calls, saved, events } }].
+  // To prove what it does, add examples: [{ name, event: <payload>, expect: { calls, saved } }].
 });
 `,
     },
@@ -411,8 +428,14 @@ except for the name of a context.
 2. Declare what it needs in \`ports/\`. Look things up through a \`readPort()\`; load and save an
    aggregate through its \`repository()\`.
 3. Write the operation. Load, call one action, return its failure, save last, return \`ok()\`.
-4. Add an example for each outcome, and at least one that succeeds. For a command that can save, set \`expect.saved\` and
-   \`expect.events\`.
+4. Give each definition \`examples\` of what it does itself, one for each outcome. \`guardrayl check\` runs them.
+   - Aggregate: by action, as in \`examples: { place: [{ name, given: <state>, input: [<argument>], expect: { state, events } }] }\`,
+     or \`expect: { error }\`.
+   - Factory: \`input\`, and \`expect: { state, events }\` or \`{ error }\`. Strategy: \`input\`, and \`expect: { output }\`.
+     Both take \`params\` if they have any.
+   - Guard: \`actor\`, \`input\`, and \`given\`, and \`expect: { resource }\` or \`{ error }\`.
+   - Operation: at least one that succeeds. For a command that can save, set \`expect.saved\`. Its events belong to
+     the examples of the aggregate or factory that emits them.
 5. Implement the ports in \`adapters/<name>.adapter.ts\`. The app finds every \`adapter()\` that such a file
    exports, so do not list them in \`src/app.ts\`. Give an alternative for a port, such as one for tests or
    another database, a name without \`.adapter\`, and list it in the \`adapters\` of \`app()\` to use it instead.

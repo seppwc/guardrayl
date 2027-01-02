@@ -37,8 +37,6 @@ export interface SubscriberExampleExpect<TUses> {
    * Required when `uses` has a repository that can save.
    */
   readonly saved?: SavedState<TUses> | null;
-  /** Every event of the saved aggregate, in order. Defaults to none. */
-  readonly events?: readonly DomainEvent[];
   /** The arguments of each call of a write port, in order. Defaults to none. */
   readonly calls?: { readonly [K in keyof TUses]?: RecordableCalls<TUses[K]> };
 }
@@ -59,7 +57,6 @@ export interface RunnableSubscriberExample {
   readonly given?: Readonly<Record<string, Readonly<Record<string, unknown>> | undefined>>;
   readonly expect: {
     readonly saved?: unknown;
-    readonly events?: readonly DomainEvent[];
     readonly calls?: Readonly<
       Record<string, Readonly<Record<string, readonly unknown[] | undefined>> | undefined>
     >;

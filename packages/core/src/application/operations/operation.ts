@@ -1,5 +1,4 @@
 import type { AggregateInstance } from "../../domain/aggregates/aggregate-types";
-import type { DomainEvent } from "../../domain/events/event";
 import type { Fail } from "../../domain/results/failures";
 import type { Ok } from "../../domain/results/result";
 import type { Infer, PlainData, Schema } from "../../schema/t";
@@ -51,8 +50,6 @@ export type ExampleExpect<
        * Required when `uses` has a repository that can save.
        */
       readonly saved?: SavedState<TUses> | null;
-      /** Every event of the saved aggregate, in order. Defaults to none. */
-      readonly events?: readonly DomainEvent[];
     }
   | {
       readonly error: Extract<keyof TErrors, string> | BuiltinExampleError;

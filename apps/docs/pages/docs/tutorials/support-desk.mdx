@@ -43,7 +43,7 @@ export const TicketClosed = event(
 ```
 
 ```ts filename="src/contexts/tickets/domain/ticket.ts"
-import { aggregate, t, type Infer } from "guardrayl";
+import { aggregate, t, type Id, type Infer } from "guardrayl";
 import { TicketClosed } from "./ticket-events.ts";
 
 const TicketStateSchema = t.object({
@@ -54,6 +54,13 @@ const TicketStateSchema = t.object({
 });
 
 export type TicketState = Infer<typeof TicketStateSchema>;
+
+const openTicket: TicketState = {
+  id: "tkt_1" as Id<"ticket">,
+  requesterId: "cus_1",
+  subject: "Cannot log in",
+  status: "open",
+};
 
 export const Ticket = aggregate("Ticket", {
   state: TicketStateSchema,
@@ -67,17 +74,38 @@ export const Ticket = aggregate("Ticket", {
       return { ...state, status: "closed" };
     },
   },
+  examples: {
+    close: [
+      {
+        name: "closes an open ticket",
+        given: openTicket,
+        expect: {
+          state: { ...openTicket, status: "closed" },
+          events: [TicketClosed.create({ ticketId: openTicket.id })],
+        },
+      },
+      {
+        name: "closes a ticket only once",
+        given: { ...openTicket, status: "closed" },
+        expect: { error: "notOpen", data: { ticketId: openTicket.id } },
+      },
+    ],
+  },
 });
 ```
+
+The `examples` are the tests of the rule. They sit next to it, and `guardrayl check` runs them.
 
 **Why here and not in the endpoint?** The only way to change a ticket is through its actions, so no endpoint, script, or future feature can skip the check.
 
 Opening a ticket has a rule and an event of its own. Those belong to a factory, so the ticket does not have to know how it was made:
 
 ```ts filename="src/contexts/tickets/domain/ticket-factory.ts"
-import { factory, t } from "guardrayl";
+import { factory, t, type Id } from "guardrayl";
 import { TicketOpened } from "./ticket-events.ts";
 import { Ticket } from "./ticket.ts";
+
+const id = "tkt_1" as Id<"ticket">;
 
 export const NewTicket = factory("newTicket", {
   creates: Ticket,
@@ -88,6 +116,21 @@ export const NewTicket = factory("newTicket", {
     emit(TicketOpened.create({ ticketId: id, subject }));
     return { id, requesterId, subject, status: "open" };
   },
+  examples: [
+    {
+      name: "opens a ticket",
+      input: { id, requesterId: "cus_1", subject: "Cannot log in" },
+      expect: {
+        state: { id, requesterId: "cus_1", subject: "Cannot log in", status: "open" },
+        events: [TicketOpened.create({ ticketId: id, subject: "Cannot log in" })],
+      },
+    },
+    {
+      name: "needs a subject",
+      input: { id, requesterId: "cus_1", subject: " " },
+      expect: { error: "emptySubject" },
+    },
+  ],
 });
 ```
 
@@ -152,9 +195,17 @@ Every context shares these roles, because a person has the same role everywhere 
 A role is enough for most operations. Viewing a ticket also depends on whose ticket it is, and that takes a guard:
 
 ```ts filename="src/contexts/tickets/access/can-view-ticket.ts"
-import { guard, t } from "guardrayl";
+import { guard, t, type Id } from "guardrayl";
+import type { TicketState } from "../domain/ticket.ts";
 import { TicketLookup } from "../ports/ticket-lookup.ts";
 import { roles } from "~/access/roles.ts";
+
+const ticket: TicketState = {
+  id: "tkt_1" as Id<"ticket">,
+  requesterId: "cus_1",
+  subject: "Cannot log in",
+  status: "open",
+};
 
 export const canViewTicket = guard({
   access: roles.any("customer", "staff"),
@@ -168,6 +219,22 @@ export const canViewTicket = guard({
     }
     return ticket;
   },
+  examples: [
+    {
+      name: "shows customers their own ticket",
+      actor: { id: "cus_1", role: "customer" },
+      input: { ticketId: ticket.id },
+      given: { ticketLookup: { findById: ticket } },
+      expect: { resource: ticket },
+    },
+    {
+      name: "hides the tickets of other customers",
+      actor: { id: "cus_2", role: "customer" },
+      input: { ticketId: ticket.id },
+      given: { ticketLookup: { findById: ticket } },
+      expect: { error: "notFound" },
+    },
+  ],
 });
 ```
 
@@ -175,12 +242,11 @@ export const canViewTicket = guard({
 
 ## 5. Write the operations
 
-Each operation follows the same steps: load, ask the domain, save, answer. The `examples` are its tests.
+Each operation follows the same steps: load, ask the domain, save, answer. Its `examples` say what it answers and saves. Which events that causes is up to the ticket, and is in the examples there.
 
 ```ts filename="src/contexts/tickets/operations/open-ticket.op.ts"
 import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
-import { TicketOpened } from "../domain/ticket-events.ts";
 import { NewTicket } from "../domain/ticket-factory.ts";
 import { TicketIdGenerator } from "../ports/ticket-id-generator.ts";
 import { TicketRepository } from "../ports/ticket-repository.ts";
@@ -223,7 +289,6 @@ export const openTicket = command({
           subject: "Cannot log in",
           status: "open",
         },
-        events: [TicketOpened.create({ ticketId, subject: "Cannot log in" })],
       },
     },
     {
@@ -240,7 +305,6 @@ export const openTicket = command({
 ```ts filename="src/contexts/tickets/operations/close-ticket.op.ts"
 import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
-import { TicketClosed } from "../domain/ticket-events.ts";
 import { Ticket } from "../domain/ticket.ts";
 import { TicketRepository } from "../ports/ticket-repository.ts";
 
@@ -281,7 +345,6 @@ export const closeTicket = command({
       expect: {
         output: { status: "closed" },
         saved: { ...openTicket.state, status: "closed" },
-        events: [TicketClosed.create({ ticketId })],
       },
     },
     {

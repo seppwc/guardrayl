@@ -93,12 +93,14 @@ const EDITOR_FILES: EditorFile[] = [
   {
     path: "src/contexts/ticketing/domain/venue.ts",
     layer: "Pure Domain",
-    source: `import { aggregate, event, t } from "guardrayl";
+    source: `import { aggregate, event, t, type Id } from "guardrayl";
 
 export const SeatReserved = event(
   "SeatReserved",
   t.object({ venueId: t.id("venue"), seat: t.string(), memberId: t.string() }),
 );
+
+const venueId = "ven_1" as Id<"venue">;
 
 export const Venue = aggregate("Venue", {
   state: t.object({ id: t.id("venue"), seatsLeft: t.int().min(0) }),
@@ -109,6 +111,27 @@ export const Venue = aggregate("Venue", {
       emit(SeatReserved.create({ venueId: state.id, seat, memberId }));
       return { ...state, seatsLeft: state.seatsLeft - 1 };
     },
+  },
+  examples: {
+    reserve: [
+      {
+        name: "reserves an available seat",
+        given: { id: venueId, seatsLeft: 42 },
+        input: ["A12", "usr_7"],
+        expect: {
+          state: { id: venueId, seatsLeft: 41 },
+          events: [
+            SeatReserved.create({ venueId, seat: "A12", memberId: "usr_7" }),
+          ],
+        },
+      },
+      {
+        name: "has no seats left",
+        given: { id: venueId, seatsLeft: 0 },
+        input: ["A12", "usr_7"],
+        expect: { error: "soldOut", data: { venueId } },
+      },
+    ],
   },
 });`,
   },
@@ -157,7 +180,7 @@ export const canReserve = guard({
     layer: "Command",
     source: `import { command, t, type Id } from "guardrayl";
 import { canReserve } from "../access/can-reserve.ts";
-import { SeatReserved, Venue } from "../domain/venue.ts";
+import { Venue } from "../domain/venue.ts";
 import { VenueRepository } from "../ports/venue-repository.ts";
 
 const venueId = "ven_1" as Id<"venue">;
@@ -193,9 +216,6 @@ export const reserveSeat = command({
       expect: {
         output: { remaining: 41 },
         saved: { id: venueId, seatsLeft: 41 },
-        events: [
-          SeatReserved.create({ venueId, seat: "A12", memberId: "usr_7" }),
-        ],
       },
     },
   ],

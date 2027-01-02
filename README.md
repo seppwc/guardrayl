@@ -27,7 +27,9 @@ An aggregate holds the business rule:
 
 ```ts
 // src/contexts/billing/domain/invoice.ts
-import { aggregate, t } from "guardrayl";
+import { aggregate, t, type Id } from "guardrayl";
+
+const invoiceId = "inv_1" as Id<"invoice">;
 
 export const Invoice = aggregate("Invoice", {
   state: t.object({
@@ -44,6 +46,20 @@ export const Invoice = aggregate("Invoice", {
       }
       return { ...state, status: "issued" };
     },
+  },
+  examples: {
+    issue: [
+      {
+        name: "issues a draft",
+        given: { id: invoiceId, status: "draft" },
+        expect: { state: { id: invoiceId, status: "issued" } },
+      },
+      {
+        name: "issues only once",
+        given: { id: invoiceId, status: "issued" },
+        expect: { error: "alreadyIssued", data: { invoiceId } },
+      },
+    ],
   },
 });
 ```

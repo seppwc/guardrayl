@@ -63,10 +63,10 @@ export const consoleMailer = adapter(Mailer, {
 | `name` | Yes | A non-empty description |
 | `event` | Yes | The payload of the event |
 | `given` | No | [Port stubs](/docs/testing#given). A method of a write port that is in `calls` needs one only if `run()` uses its result |
-| `expect` | Yes | What the subscriber does: `{ calls, saved, events }`. Use `{}` for nothing |
+| `expect` | Yes | What the subscriber does: `{ calls, saved }`. Use `{}` for nothing |
 
 - `calls` lists the arguments of each call of a write port, by port and method. A call that is not listed fails the example, and so does a listed one that does not happen.
-- `saved` and `events` are the same as for a [command](/docs/testing#expect). A subscriber whose `uses` has a repository that can `save` must set `saved`.
+- `saved` is the same as for a [command](/docs/testing#expect). A subscriber whose `uses` has a repository that can `save` must set `saved`.
 - `idempotencyKey` is always `"example"`.
 - An example fails if `run()` throws.
 

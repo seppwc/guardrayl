@@ -21,6 +21,9 @@ import { TicketClosed } from "./ticket-events.ts";
 
 const MAX_DAYS_OPEN = 30;
 
+const beforeDecember = "2026-12-01" as Id<"stale-tickets">;
+const ticketId = "tkt_1" as Id<"ticket">;
+
 /** The open tickets from before a day. Its ID is that day, such as `2026-12-01`. */
 export const StaleTickets = aggregate("StaleTickets", {
   state: t.object({ id: t.id("stale-tickets"), tickets: ListedTicket.list }),
@@ -31,6 +34,18 @@ export const StaleTickets = aggregate("StaleTickets", {
       openTickets.forEach(({ id }) => emit(TicketClosed.create({ ticketId: id })));
       return { ...state, tickets: state.tickets.map((ticket) => ticket.close()) };
     },
+  },
+  examples: {
+    closeAll: [
+      {
+        name: "closes every ticket",
+        given: { id: beforeDecember, tickets: [{ id: ticketId, status: "open" }] },
+        expect: {
+          state: { id: beforeDecember, tickets: [{ id: ticketId, status: "closed" }] },
+          events: [TicketClosed.create({ ticketId })],
+        },
+      },
+    ],
   },
 });
 
@@ -67,7 +82,6 @@ Nothing marks it as scheduled. Staff could call it too.
 import { command, t, type Id } from "guardrayl";
 import { roles } from "~/access/roles.ts";
 import { StaleTickets, staleTicketsIdAt } from "../domain/stale-tickets.ts";
-import { TicketClosed } from "../domain/ticket-events.ts";
 import { Clock } from "../ports/clock.ts";
 import { StaleTicketsRepository } from "../ports/stale-tickets-repository.ts";
 
@@ -110,7 +124,6 @@ export const closeStaleTickets = command({
       expect: {
         output: { closed: 1 },
         saved: { id: beforeDecember, tickets: [{ id: ticketId, status: "closed" }] },
-        events: [TicketClosed.create({ ticketId })],
       },
     },
     {

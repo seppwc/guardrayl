@@ -95,6 +95,7 @@ export class CheckCommand implements CliCommand {
         ({ operationName, exampleName, message }) =>
           `${operationName} (${exampleName}): ${message}\n`,
       ),
+      ...examples.withoutExamples.map((name) => `warning: "${name}" has no example\n`),
       ...examples.uncoveredErrors.map(
         ({ operationName, error }) =>
           `warning: no example on "${operationName}" expects its declared error "${error}"\n`,

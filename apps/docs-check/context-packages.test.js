@@ -21,7 +21,7 @@ it("passes guardrayl check in the documented context package", async () => {
   const { diagnostics, examples } = await checkApp(packageDir);
 
   expect(describeAll(diagnostics)).toEqual([]);
-  expect(examples).toMatchObject({ failures: [], passed: 2 });
+  expect(examples).toMatchObject({ failures: [], passed: 4 });
 });
 
 describe.each([

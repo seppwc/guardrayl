@@ -79,10 +79,12 @@ See [Context Layout](/docs/building-blocks/layout) for what belongs in each fold
 
 ## 4. Model the domain
 
-An aggregate declares its `state` schema, typed `errors`, and `actions`. An action returns the next state, or a failure.
+An aggregate declares its `state` schema, typed `errors`, and `actions`. An action returns the next state, or a failure. Its `examples` show both, and `guardrayl check` runs them.
 
 ```ts filename="src/contexts/billing/domain/invoice.ts"
-import { aggregate, t } from "guardrayl";
+import { aggregate, t, type Id } from "guardrayl";
+
+const invoiceId = "inv_1" as Id<"invoice">;
 
 export const Invoice = aggregate("Invoice", {
   state: t.object({
@@ -99,6 +101,20 @@ export const Invoice = aggregate("Invoice", {
       }
       return { ...state, status: "issued" };
     },
+  },
+  examples: {
+    issue: [
+      {
+        name: "issues a draft",
+        given: { id: invoiceId, status: "draft" },
+        expect: { state: { id: invoiceId, status: "issued" } },
+      },
+      {
+        name: "issues only once",
+        given: { id: invoiceId, status: "issued" },
+        expect: { error: "alreadyIssued", data: { invoiceId } },
+      },
+    ],
   },
 });
 ```
@@ -233,7 +249,7 @@ If you started from `new app`, keep `pages: new URL("./pages", import.meta.url)`
 
 ```bash
 npx guardrayl check
-# Check passed: 3/3 examples passed
+# Check passed: 5/5 examples passed
 
 npx guardrayl dev --port 3000
 ```

@@ -86,6 +86,7 @@ describe("runExamples", () => {
       failed: 0,
       failures: [],
       uncoveredErrors: [],
+      withoutExamples: [],
     });
   });
 
@@ -141,6 +142,7 @@ describe("runExamples", () => {
       failed: 0,
       failures: [],
       uncoveredErrors: [],
+      withoutExamples: [],
     });
   });
 
@@ -306,11 +308,10 @@ describe("runExamples", () => {
     expect(result.failures[0]?.message).toContain("views.findTotal");
   });
 
-  it("passes when the saved state and events match", async () => {
+  it("passes when the saved state matches", async () => {
     const raise = createRaiseCommand({
       output: {},
       saved: { id: "c1", total: 1 },
-      events: [CounterRaised.create({ id: "c1" })],
     });
 
     const result = await runExamples({ "counting.raise": raise });
@@ -323,7 +324,6 @@ describe("runExamples", () => {
     const expected = {
       output: {},
       saved: { id: "c1", total: 1 },
-      events: [CounterRaised.create({ id: "c1" })],
     };
     const raiseStored = command({
       access: "public",
@@ -362,11 +362,6 @@ describe("runExamples", () => {
       problem: "the saved state differs",
       expected: { output: {}, saved: { id: "c1", total: 5 } },
       message: 'expected saved state {"id":"c1","total":5}',
-    },
-    {
-      problem: "an emitted event is not listed",
-      expected: { output: {}, saved: { id: "c1", total: 1 } },
-      message: "expected events []",
     },
     {
       problem: "the save is not described",

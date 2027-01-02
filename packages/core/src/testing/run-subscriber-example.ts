@@ -67,16 +67,13 @@ class PortCalls {
 
 function checkSave(
   uses: PortUses,
-  { saved, events }: RunnableSubscriberExample["expect"],
+  { saved }: RunnableSubscriberExample["expect"],
   recordedSave: RecordedSave | null,
 ): string | null {
   if (canSave(uses) && saved === undefined) {
     return `must declare expect.saved: the saved state, or null; it saved ${formatValue(recordedSave?.state ?? null)}`;
   }
-  return (
-    describeMismatch("saved state", saved ?? null, recordedSave?.state ?? null) ??
-    describeMismatch("events", events ?? [], recordedSave?.events ?? [])
-  );
+  return describeMismatch("saved state", saved ?? null, recordedSave?.state ?? null);
 }
 
 /** Runs one example and returns why it failed, or `null`. */
