@@ -7,6 +7,9 @@ import {
   type ValidationResult,
 } from "../../schema/t";
 import type { TypeIr } from "../../schema/type-ir";
+import { registerEntity } from "../drafts/draft";
+import type { DraftBrand, EntityDraftType } from "../drafts/draft-types";
+import { createEntityDraft } from "../drafts/entity-draft";
 import {
   assertMethods,
   buildValueDefinition,
@@ -58,10 +61,22 @@ type BoundEntityMethod<T extends EntityState, Methods, Fn> = Fn extends (
   ? (...args: Args) => R extends UpdatedEntity ? EntityInstance<T, Methods> : R
   : never;
 
+type DraftEntityMethod<T extends EntityState, Fn> = Fn extends (
+  ctx: EntityMethodContext<T>,
+  ...args: infer Args
+) => infer R
+  ? (...args: Args) => R extends UpdatedEntity ? void : R
+  : never;
+
+/** An entity in a draft. Its methods change it, instead of returning another one. */
+export type DraftEntity<T extends EntityState, Methods = NoMethods> = Readonly<T> & {
+  readonly [K in keyof Methods]: DraftEntityMethod<T, Methods[K]>;
+} & DraftBrand;
+
 /** Immutable data with an `id`, and the methods of its definition. */
 export type EntityInstance<T extends EntityState, Methods = NoMethods> = Readonly<T> & {
   readonly [K in keyof Methods]: BoundEntityMethod<T, Methods, Methods[K]>;
-};
+} & EntityDraftType<DraftEntity<T, Methods>>;
 
 export interface EntityDefinition<Name extends string, T extends EntityState, Methods = NoMethods>
   extends Schema<EntityInstance<T, Methods>> {
@@ -75,6 +90,10 @@ export interface EntityDefinition<Name extends string, T extends EntityState, Me
     message: string,
     path?: readonly (string | number)[],
   ): EntityDefinition<Name, T, Methods>;
+  find(
+    entities: readonly DraftEntity<T, Methods>[],
+    id: T["id"],
+  ): DraftEntity<T, Methods> | undefined;
   find(
     entities: readonly EntityInstance<T, Methods>[],
     id: T["id"],
@@ -141,27 +160,55 @@ function buildEntityDefinition<
 ): EntityDefinition<Name, T, Methods> {
   type Instance = EntityInstance<T, Methods>;
 
-  function toValueMethod(method: EntityMethodFn<T>): ValueMethodFn<T> {
-    return ({ value: current }, ...args) =>
-      method(
-        {
-          entity: current,
-          update: (changes) =>
-            create({
-              ...current,
-              ...changes,
-              id: current.id,
-            } as unknown as PlainData<T>) as unknown as UpdatedEntity,
+  /** Runs a method, and keeps track of the entity that `update()` made. */
+  function runMethod(
+    current: Readonly<T>,
+    methodName: string,
+    args: unknown[],
+  ): { returned: unknown; updated: Instance | null } {
+    let updated: Instance | null = null;
+    const method = methods[methodName] as EntityMethodFn<T>;
+    const returned = method(
+      {
+        entity: current,
+        update: (changes) => {
+          updated = create({
+            ...current,
+            ...changes,
+            id: current.id,
+          } as unknown as PlainData<T>);
+          return updated as unknown as UpdatedEntity;
         },
-        ...args,
-      );
+      },
+      ...args,
+    );
+    return { returned, updated };
+  }
+
+  function toValueMethod(methodName: string): ValueMethodFn<T> {
+    return ({ value: current }, ...args) => {
+      const { returned, updated } = runMethod(current, methodName, args);
+      if (updated !== null && (typeof returned !== "object" || returned === null)) {
+        throw new Error(
+          `${name}.${methodName}() would lose its change, because it does not return the updated entity. Call it on a draft.`,
+        );
+      }
+      return returned;
+    };
+  }
+
+  const methodNames = Object.keys(methods);
+
+  function startDraft(entity: Instance): object {
+    return createEntityDraft(entity, methodNames, (current, methodName, args) => {
+      const { returned, updated } = runMethod(current, methodName, args);
+      const isUpdate = updated !== null && returned === updated;
+      return { returned: isUpdate ? undefined : returned, entity: updated ?? current };
+    });
   }
 
   const valueMethods = Object.fromEntries(
-    Object.entries(methods).map(([methodName, method]) => [
-      methodName,
-      toValueMethod(method as EntityMethodFn<T>),
-    ]),
+    methodNames.map((methodName) => [methodName, toValueMethod(methodName)]),
   );
   const data = refinements.reduce(
     (definition, { predicate, message, path }) => definition.refine(predicate, message, path),
@@ -169,7 +216,11 @@ function buildEntityDefinition<
   );
 
   function parse(input: unknown): ValidationResult<Instance> {
-    return data.parse(input) as unknown as ValidationResult<Instance>;
+    const parsed = data.parse(input) as unknown as ValidationResult<Instance>;
+    if (parsed.ok) {
+      registerEntity(parsed.value, () => startDraft(parsed.value));
+    }
+    return parsed;
   }
 
   function create(input: PlainData<T>): Instance {
@@ -180,7 +231,7 @@ function buildEntityDefinition<
     return parsed.value;
   }
 
-  function find(entities: readonly Instance[], id: string): Instance | undefined {
+  function find<Item extends EntityState>(entities: readonly Item[], id: string): Item | undefined {
     return entities.find((entity) => entity.id === id);
   }
 

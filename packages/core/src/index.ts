@@ -40,7 +40,9 @@ export type {
   DerivedContext,
 } from "./domain/aggregates/aggregate-types";
 export { factory } from "./domain/factories/factory";
+export type { Draft, DraftBrand, EntityDraftType } from "./domain/drafts/draft-types";
 export { strategy, StrategyValidationError } from "./domain/strategies/strategy";
+export type { ChangingStrategyDefinition } from "./domain/strategies/changing-strategy";
 export { AggregateValidationError } from "./domain/aggregates/invariants";
 export type { Fail } from "./domain/results/failures";
 export type { Err, Ok, Result } from "./domain/results/result";

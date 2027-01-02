@@ -43,6 +43,7 @@ type App
 type AppOptions
 type AppParts
 type Authenticate
+type ChangingStrategyDefinition
 type CommandDefinition
 type CommandRepositoryMethods
 type ContextPackage
@@ -53,7 +54,10 @@ type CookieSession
 type CreatedValue
 type DerivedContext
 type DomainEvent
+type Draft
+type DraftBrand
 type EntityDefinition
+type EntityDraftType
 type EntityMethodContext
 type EntryPointCall
 type Err

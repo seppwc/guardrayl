@@ -1,18 +1,14 @@
-import { t, type Infer, type PlainData, type Schema, type ValidationIssue } from "../../schema/t";
+import { t, type Infer, type PlainData, type Schema } from "../../schema/t";
 import { deepFreeze } from "../freeze";
+import {
+  createChangingStrategy,
+  type ChangingStrategyConfig,
+  type ChangingStrategyDefinition,
+  type ParamsSchemas,
+} from "./changing-strategy";
+import { StrategyValidationError } from "./strategy-validation-error";
 
-export class StrategyValidationError extends Error {
-  readonly strategyName: string;
-  readonly issues: readonly ValidationIssue[];
-
-  constructor(strategyName: string, subject: "input" | "output", issues: readonly ValidationIssue[]) {
-    const summary = issues.map((issue) => issue.message).join("; ");
-    super(`Invalid ${subject} of ${strategyName}: ${summary}`);
-    this.name = "StrategyValidationError";
-    this.strategyName = strategyName;
-    this.issues = issues;
-  }
-}
+export { StrategyValidationError };
 
 type StrategyVariantFn<Input, Output> = (input: Readonly<Input>) => PlainData<Output>;
 
@@ -55,10 +51,41 @@ function assertVariantNames(strategyName: string, variantNames: readonly string[
 /**
  * Defines one decision that can be made in several ways. Call a variant as
  * `ShippingCost.flatRate(order)`, or pick it by name with
- * `ShippingCost.use(customer.state.shipping, order)`.
+ * `ShippingCost.use(customer.state.shipping, order)`. If the variants change something instead of
+ * working it out, give the schema of that as `changes`, and each variant gets a draft of it.
  */
 export function strategy<
   const Name extends string,
+  VariantName extends string,
+  State,
+  Params extends ParamsSchemas = Record<never, never>,
+>(
+  name: Name,
+  config: ChangingStrategyConfig<VariantName, State, Params>,
+): ChangingStrategyDefinition<Name, VariantName, State, Params>;
+export function strategy<
+  const Name extends string,
+  VariantName extends string,
+  InputSchema extends Schema<unknown>,
+  OutputSchema extends Schema<unknown>,
+>(
+  name: Name,
+  config: StrategyConfig<VariantName, InputSchema, OutputSchema>,
+): StrategyDefinition<Name, VariantName, Infer<InputSchema>, Infer<OutputSchema>>;
+export function strategy(
+  name: string,
+  config:
+    | ChangingStrategyConfig<string, unknown, ParamsSchemas>
+    | StrategyConfig<string, Schema<unknown>, Schema<unknown>>,
+): object {
+  assertVariantNames(name, Object.keys(config.variants));
+  return "changes" in config
+    ? createChangingStrategy(name, config)
+    : createDecidingStrategy(name, config);
+}
+
+function createDecidingStrategy<
+  Name extends string,
   VariantName extends string,
   InputSchema extends Schema<unknown>,
   OutputSchema extends Schema<unknown>,
@@ -70,7 +97,6 @@ export function strategy<
   type Output = Infer<OutputSchema>;
 
   const variantNames = Object.keys(config.variants) as VariantName[];
-  assertVariantNames(name, variantNames);
   const variant = t.enum(variantNames as [VariantName, ...VariantName[]]);
 
   function validate<T>(schema: Schema<unknown>, subject: "input" | "output", data: unknown): T {

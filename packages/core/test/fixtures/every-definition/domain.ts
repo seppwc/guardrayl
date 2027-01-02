@@ -78,3 +78,14 @@ export const money = Money.create({ cents: 1, currency: "EUR" });
 export const triedMoney = Money.tryCreate({ cents: 1, currency: "EUR" });
 export const line = Line.create({ id: "l" as Id<"line">, price: money, note: undefined });
 export const placedEvent = Placed.create({ orderId: "o" as Id<"order">, at: new Date() });
+
+export const LineChange = strategy("LineChange", {
+  changes: t.object({ lines: Line.list }),
+  params: { limit: t.object({ most: t.int() }) },
+  variants: {
+    limit: ({ lines }, { most }) => {
+      lines.length = Math.min(lines.length, most);
+    },
+    keep: () => {},
+  },
+});

@@ -1,4 +1,6 @@
 import type { Infer, PlainData, Schema } from "../../schema/t";
+import { finishDraft, startDraft } from "../drafts/draft";
+import type { Draft } from "../drafts/draft-types";
 import type { DomainEvent } from "../events/event";
 import { deepFreeze } from "../freeze";
 import { createPickableErrors } from "../results/declared-errors";
@@ -107,9 +109,15 @@ export function aggregate<
     args: unknown[],
   ): Result<void> {
     const emitted: DomainEvent[] = [];
+    const state = stateByInstance.get(instance) as Readonly<State>;
+    let draft: Draft<State> | undefined;
     const outcome = action(
       {
-        state: stateByInstance.get(instance) as Readonly<State>,
+        state,
+        get draft() {
+          draft ??= startDraft(state) as Draft<State>;
+          return draft;
+        },
         derived,
         fail,
         emit: (domainEvent) => {
@@ -122,7 +130,11 @@ export function aggregate<
       return outcome;
     }
 
-    stateByInstance.set(instance, validateState(outcome));
+    if (draft !== undefined && outcome !== draft) {
+      throw new Error(`An action of "${name}" used its draft, so it must return the draft or a failure.`);
+    }
+
+    stateByInstance.set(instance, validateState(draft === undefined ? outcome : finishDraft(draft)));
     recordEvents(instance, emitted);
     return ok(undefined);
   }

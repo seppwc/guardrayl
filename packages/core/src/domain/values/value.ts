@@ -162,6 +162,11 @@ function collectErrors<T>(refinements: readonly ValueRefinement<T>[]): Record<st
 /** The schema that each value was created with, which tells whether two are of the same kind. */
 const schemaByValue = new WeakMap<object, Schema<unknown>>();
 
+/** Whether a value definition created this, so that its data is frozen and has methods. */
+export function isValueInstance(data: object): boolean {
+  return schemaByValue.has(data);
+}
+
 /** Uses the `equals()` of a value, which its definition may have replaced. */
 function compareValues(left: object, right: object): boolean | undefined {
   const schema = schemaByValue.get(left);

@@ -1,4 +1,5 @@
 import type { Infer, PlainData, Schema } from "../../schema/t";
+import type { Draft } from "../drafts/draft-types";
 import type { DomainEvent } from "../events/event";
 import type { DeclaredErrors } from "../results/declared-errors";
 import type { ErrorSchemas, Fail } from "../results/failures";
@@ -51,6 +52,11 @@ export interface ActionContext<
   Derived = NoDerived,
 > {
   readonly state: Readonly<State>;
+  /**
+   * A copy of the state to change, as another way to write the next state. Return it at the end.
+   * If the action fails instead, the changes are lost.
+   */
+  readonly draft: Draft<State>;
   /** The derived functions of the aggregate, about the state before the action. */
   readonly derived: BoundDerived<State, Derived>;
   readonly fail: Fail<Errors>;
@@ -59,6 +65,7 @@ export interface ActionContext<
 
 type ActionOutcome<State, Errors extends ErrorSchemas> =
   | PlainData<State>
+  | Draft<State>
   | Err<Extract<keyof Errors, string>, unknown>;
 
 export type AggregateActionFn<
