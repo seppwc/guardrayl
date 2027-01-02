@@ -337,14 +337,12 @@ Keep in mind:
 - An entity never changes in place. `line.changeQuantity(3)` returns a new one, and nothing happens until an action puts it in the next state.
 - Only the aggregate has actions, so only it can `fail` or `emit`. Check what a caller can get wrong before you call a method that would throw.
 - `replace()` and `remove()` throw if no entity has that `id`. Call `find()` first, and return a failure.
-- If one action changes several entities, replace them together: `Account.replace(state.accounts, from, to)`. _(Unreleased: version 0.2.0 takes one at a time.)_
-- A method can return the changed entity together with something else, such as `return { account: update({ cents }), taken }`. _(Unreleased: in version 0.2.0, TypeScript does not know the fields and methods of an entity in there.)_
+- If one action changes several entities, replace them together: `Account.replace(state.accounts, from, to)`.
+- A method can return the changed entity together with something else, such as `return { account: update({ cents }), taken }`.
 - Add one with `[...state.lines, line]`. Pass its `id` in as an argument.
 - An entity is stored with its aggregate, and has no repository. If something has to be loaded or changed on its own, make it an aggregate. To also [change many of them at once](/docs/tutorials/bulk-changes), make another aggregate with a list.
 
 ## Factories
-
-> _(Unreleased)_ This describes `main`. In 0.2.0, one `factory()` lists every way to create in `methods`, which call `create.Order(state)`.
 
 `factory(name, config)` defines one way to create an aggregate. Use one when creation has its own rules, or emits an event. The aggregate protects its state from then on, and does not know how it was made. `guardrayl new factory ordering/order` creates one for `Order`.
 
@@ -420,7 +418,7 @@ if (started.ok) {
 | --- | --- | --- |
 | `creates` | Yes | The aggregate that it creates |
 | `input` | Yes | Schema for what it creates the aggregate from |
-| `params` | No | What only this factory needs, if a [registry](#registries-unreleased) picks it. `create()` takes it as its second argument |
+| `params` | No | What only this factory needs, such as when a [registry](#registries-of-factories) picks it. `create()` takes it as its second argument |
 | `errors` | Yes | Map of error name to payload schema; use `{}` for none |
 | `create` | Yes | A function that takes a context, the input, and the parameters, and returns the first state of the aggregate or a failure |
 
@@ -438,8 +436,6 @@ Keep in mind:
 - When an aggregate has a factory, [`use-factory`](/docs/tools/architecture-rules#rules) rejects its `create()` in the `run()` of a command or subscriber. You can still use it in `examples`.
 
 ## Strategies
-
-> _(Unreleased)_ This describes `main`. In 0.2.0, one `strategy()` lists every way to decide in `variants`, and there is no `registry()`.
 
 `strategy(name, config)` defines one way to make a decision, such as what shipping costs. Strategies with the same input and output can replace each other. `guardrayl new strategy ordering/flat-rate` creates one.
 
@@ -500,11 +496,9 @@ export function totalWithShipping(total: Price, shippingCost: ShippingCost): num
 }
 ```
 
-## Registries _(Unreleased)_
+## Registries
 
-> Available on `main`; not yet included in the latest published release.
-
-Often the choice between strategies is stored, or a user makes it. Stored data can hold a name, but not a strategy. `registry(name, strategies)` lists the ones that can be picked, and `get()` gives you the one for a name:
+Often the choice between strategies is stored, or a user makes it. Stored data can hold a name, but not a strategy. `registry(name, strategies)` lists the ones that can be picked, and `get()` gives you the one for a name. It works for [factories](#registries-of-factories) too:
 
 ```ts filename="src/contexts/ordering/domain/shipping-plans.ts"
 import { registry } from "guardrayl";
@@ -546,16 +540,73 @@ shippingPlan.decide({ total: { amountCents: 6000, currency: "EUR" } }).amountCen
 
 | Member | Behavior |
 | --- | --- |
-| `get(choice)` | Gives the strategy that `choice` picks, with its `name`, and a `decide(input)` that already has the parameters |
+| `get(choice)` | Gives the strategy or factory that `choice` picks, with its `name`, and a `decide(input)` or `create(input)` that already has the parameters |
 | `choice` | Schema for `{ kind, ...params }` |
 | `name` | The name you passed |
 
-- Factories can be picked too, if they create the same aggregate from the same input: `Memberships.get({ kind: "trial", days: 14 }).create({ id })`. Each can fail in its own ways.
-- If the code already knows which strategy it needs, call that strategy. You do not need a registry.
+- If the code already knows which strategy or factory it needs, call that one. You do not need a registry.
 - TypeScript rejects a strategy with another input or output than the first one in the list.
-- `get()` throws `RegistryValidationError` if no strategy has that name, or if a parameter is invalid.
-- `params` of a strategy in a registry has to be a `t.object()` schema, without a field named `kind`.
-- Renaming a strategy breaks choices that are already stored. Update those too.
+- `get()` throws `RegistryValidationError` if nothing in the registry has that name, or if a parameter is invalid.
+- `params` of a strategy or factory in a registry has to be a `t.object()` schema, without a field named `kind`.
+- Renaming a strategy or factory breaks choices that are already stored. Update those too.
+
+### Registries of factories
+
+If a user picks how something is created, list the factories instead. They must create the same aggregate from the same input. Anything that only one of them needs goes in its `params`:
+
+```ts filename="src/contexts/memberships/domain/memberships.ts"
+import { aggregate, factory, registry, t } from "guardrayl";
+
+const MAX_TRIAL_DAYS = 30;
+const PAID_DAYS = 365;
+
+export const Membership = aggregate("Membership", {
+  state: t.object({ id: t.id("membership"), daysLeft: t.int(), paid: t.boolean() }),
+  errors: {},
+  actions: {},
+});
+
+const NewMembership = t.object({ id: t.id("membership") });
+
+export const TrialMembership = factory("trial", {
+  creates: Membership,
+  input: NewMembership,
+  params: t.object({ days: t.int().min(1) }),
+  errors: { trialTooLong: t.void() },
+  create({ fail }, { id }, { days }) {
+    if (days > MAX_TRIAL_DAYS) return fail.trialTooLong();
+    return { id, daysLeft: days, paid: false };
+  },
+});
+
+export const PaidMembership = factory("paid", {
+  creates: Membership,
+  input: NewMembership,
+  errors: {},
+  create: (_ctx, { id }) => ({ id, daysLeft: PAID_DAYS, paid: true }),
+});
+
+export const Memberships = registry("Memberships", [TrialMembership, PaidMembership]);
+```
+
+`Memberships.choice` can be a field in the input of a command, and `get()` gives you the factory:
+
+```ts
+import type { Id } from "guardrayl";
+import { Memberships } from "../contexts/memberships/domain/memberships.ts";
+
+const started = Memberships.get({ kind: "trial", days: 14 }).create({
+  id: "mem_1" as Id<"membership">,
+});
+if (started.ok) {
+  started.value.state.daysLeft; // 14
+} else {
+  started.error; // "trialTooLong"
+}
+```
+
+- Each factory can have its own errors. The result can be a failure of any factory in the list.
+- TypeScript rejects a factory that creates another aggregate, because one repository could not save both. It also rejects a list that mixes strategies and factories.
 
 ## Which one do I need?
 
@@ -568,7 +619,7 @@ shippingPlan.decide({ total: { amountCents: 6000, currency: "EUR" } }).amountCen
 | A question that one aggregate can answer | A [derived function](#derived-functions) |
 | Rules for creating an aggregate | A [factory](#factories) |
 | One decision that can be made in several ways | A [strategy](#strategies) for each way |
-| A stored name that says which strategy applies | A [registry](#registries-unreleased) |
+| A stored name that says which strategy or factory applies | A [registry](#registries) |
 | One decision that is always made the same way | A function in `domain/` |
 
 A function needs nothing from Guardrayl, also when it looks at several aggregates:

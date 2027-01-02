@@ -74,8 +74,6 @@ export const Ticket = aggregate("Ticket", {
 
 Opening a ticket has a rule and an event of its own. Those belong to a factory, so the ticket does not have to know how it was made:
 
-> _(Unreleased)_ `factory()` has this form on `main`. The latest published release, 0.2.0, still uses [`methods`](/docs/building-blocks/domain#factories).
-
 ```ts filename="src/contexts/tickets/domain/ticket-factory.ts"
 import { factory, t } from "guardrayl";
 import { TicketOpened } from "./ticket-events.ts";

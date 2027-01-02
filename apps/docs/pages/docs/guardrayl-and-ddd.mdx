@@ -47,7 +47,7 @@ const byBank = NewBankPayment.create({ id, iban: "NL91ABNA0417164300" });
 
 **What you gain:** the names say how a payment can start, and TypeScript checks the input of each one. You also know which repository saves the result.
 
-**What it costs:** if the type comes from user input, your command has to choose the factory. If every factory creates the same type, a [registry](/docs/building-blocks/domain#registries-unreleased) can choose it for you.
+**What it costs:** if the type comes from user input, your command has to choose the factory. If every factory creates the same type from the same input, a [registry](/docs/building-blocks/domain#registries-of-factories) can choose it for you.
 
 If the type of object is the same and only a calculation differs, you do not need a factory. That is a [strategy](/docs/building-blocks/domain#strategies), and strategies that replace each other do take the same input.
 
